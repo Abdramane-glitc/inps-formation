@@ -80,7 +80,7 @@ class SuppressionCorbeilleTest extends TestCase
     {
         $agents = $this->agents(2);
         $b = $this->demande('Mauvaises dates', $agents);
-        $this->actingAs($this->rh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-03']);
+        $this->actingAs($this->rh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-03']);
         $a = ActionFormation::firstOrFail();
         $s = $a->session;
 
@@ -115,7 +115,7 @@ class SuppressionCorbeilleTest extends TestCase
         $a1 = $svc->accepterEtProgrammer($b, ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'], $this->rh);
         $this->actingAs($this->rh)->delete(route('suppression.unique', ['formations', $a1->id]));
         // Nouvelle acceptation avec d'autres dates : aucun conflit avec la formation supprimée
-        $this->actingAs($this->rh)->post(route('besoins.accepter', $b->fresh()), ['date_debut' => '2026-11-09', 'date_fin' => '2026-11-09'])->assertRedirect();
+        $this->actingAs($this->rh)->post(route('besoins.accepter', $b->fresh()), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-09', 'date_fin' => '2026-11-09'])->assertRedirect();
         $a2 = ActionFormation::where('besoin_id', $b->id)->firstOrFail();
         $this->assertSame(2, $a2->session->participantsActifs()->count());
         // Restaurer l'ancienne : elle revient sans demande, celle-ci ayant déjà une autre formation

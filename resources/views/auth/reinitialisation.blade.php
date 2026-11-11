@@ -5,7 +5,7 @@
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <x-champ nom="email" libelle="Adresse e-mail professionnelle" type="email" :valeur="$email" :requis="true" :attrs="['autocomplete' => 'username']" />
-        <x-champ nom="password" libelle="Nouveau mot de passe" type="password" :requis="true" :basculer="true" :aide="'Au moins '.config('inps.securite.mot_de_passe_longueur').' caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.'" :attrs="['autocomplete' => 'new-password']" />
+        <x-champ nom="password" libelle="Nouveau mot de passe" type="password" :requis="true" :basculer="true" :aide="'Au moins '.config('inps.securite.mot_de_passe_longueur', 8).' caractères, avec au moins une lettre et un chiffre (exemple : formation2026).'" :attrs="['autocomplete' => 'new-password']" />
         <x-champ nom="password_confirmation" libelle="Confirmer le mot de passe" type="password" :requis="true" :basculer="true" :attrs="['autocomplete' => 'new-password']" />
         <button class="btn btn-primaire btn-connexion">Enregistrer le mot de passe</button>
     </form>

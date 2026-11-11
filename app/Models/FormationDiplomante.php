@@ -59,7 +59,7 @@ class FormationDiplomante extends Model
 
     public function libelle(string $champ): string
     {
-        $listes = ['niveau' => self::NIVEAUX, 'mode' => self::MODES, 'prise_en_charge' => self::PRISES_EN_CHARGE, 'situation' => self::SITUATIONS];
+        $listes = ['niveau' => liste_choix('diplomante_niveaux'), 'mode' => liste_choix('diplomante_modes'), 'prise_en_charge' => liste_choix('diplomante_prises_en_charge'), 'situation' => self::SITUATIONS];
 
         return $listes[$champ][$this->{$champ}] ?? (string) $this->{$champ};
     }

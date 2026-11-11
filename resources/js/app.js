@@ -150,6 +150,8 @@ document.addEventListener('input', (e) => {
     if (!champ) return;
     // 29/10/2026 : chaque mot doit se retrouver, dans n'importe quel ordre (« oumar diarra » trouve « DIARRA Oumar »)
     const mots = simplifier(champ.value).split(/\s+/).filter(Boolean);
+    // 10/11/2026 : pendant une recherche, « Ajouter d'autres agents » s'ouvre pour montrer tous les résultats
+    if (mots.length) document.querySelectorAll(champ.dataset.filtreListe + ' details').forEach((d) => { d.open = true; });
     let visibles = 0;
     document.querySelectorAll(champ.dataset.filtreListe + ' [data-filtre-texte]').forEach((el) => {
         const texte = simplifier(el.dataset.filtreTexte);

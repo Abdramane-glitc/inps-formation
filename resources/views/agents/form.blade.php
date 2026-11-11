@@ -8,6 +8,7 @@
                 <x-champ nom="fonction" libelle="Fonction / poste" :valeur="$agent->fonction" />
                 <x-champ nom="nom" libelle="Nom" :valeur="$agent->nom" :requis="true" />
                 <x-champ nom="prenom" libelle="Prénom(s)" :valeur="$agent->prenom" :requis="true" />
+                <x-champ nom="civilite" libelle="Civilité (facultatif)" type="select" :valeur="$agent->civilite" :options="\App\Models\Agent::CIVILITES" vide="— Non renseignée —" aide="Imprimée sur les attestations (« MONSIEUR » / « MADAME »)." />
                 <x-choix-service id="agent" class="md:col-span-2" nom-direction="direction_id" :valeur-service="$agent->service_id" :valeur-direction="$agent->direction_id" />
                 <x-champ nom="statut_professionnel_id" libelle="Statut professionnel" type="select" :valeur="$agent->statut_professionnel_id" :options="$statuts->pluck('libelle', 'id')" />
                 <x-champ nom="email_pro" libelle="E-mail professionnel (facultatif)" type="email" :valeur="$agent->email_pro" />

@@ -19,21 +19,16 @@ use function Laravel\Prompts\text;
  */
 class CreerAdministrateur extends Command
 {
-    protected $signature = 'inps:creer-admin {--email=} {--nom=} {--drh : le compte reçoit aussi le rôle « Responsable DRH / formation » (organisation à deux profils)}';
+    // --drh : conservé pour les anciennes procédures ; sans effet depuis le 10/11/2026 (le profil DSI a déjà tous les droits).
+    protected $signature = 'inps:creer-admin {--email=} {--nom=} {--drh : sans effet (le compte DSI a déjà tous les droits)}';
 
-    protected $description = 'Créer un compte administrateur technique (saisie masquée du mot de passe)';
+    protected $description = 'Créer un compte DSI : tous les droits, gestion des comptes et des droits (saisie masquée du mot de passe)';
 
     public function handle(): int
     {
-        $role = Role::where('code', 'admin_technique')->first();
+        $role = Role::where('code', 'dsi')->first();
         if (! $role) {
-            $this->error('Rôle « admin_technique » absent : exécutez d\'abord « php artisan db:seed --class=ReferentielInitialSeeder ».');
-
-            return self::FAILURE;
-        }
-        $drh = $this->option('drh') ? Role::where('code', 'responsable_drh')->first() : null;
-        if ($this->option('drh') && ! $drh) {
-            $this->error('Rôle « responsable_drh » absent : exécutez d\'abord « php artisan db:seed ».');
+            $this->error('Rôle « dsi » absent : exécutez d\'abord « php artisan migrate » puis « php artisan db:seed --class=ReferentielInitialSeeder ».');
 
             return self::FAILURE;
         }
@@ -54,18 +49,15 @@ class CreerAdministrateur extends Command
 
             return self::FAILURE;
         }
-        DB::transaction(function () use ($email, $nom, $mdp, $role, $drh) {
+        DB::transaction(function () use ($email, $nom, $mdp, $role) {
             $u = new User(['name' => $nom, 'email' => $email, 'password' => $mdp]);
             $u->actif = true;
             $u->mot_de_passe_modifie_le = now();
             $u->save();
             $u->roles()->attach($role->id, ['attribue_le' => now()]);
-            if ($drh) {
-                $u->roles()->attach($drh->id, ['attribue_le' => now()]);
-            }
-            Audit::enregistrer('utilisateur.creation_admin_console', $u, "Création de l'administrateur technique {$email} en console", ['roles' => $u->roles()->pluck('code')->all()]);
+            Audit::enregistrer('utilisateur.creation_admin_console', $u, "Création du compte DSI {$email} en console", ['roles' => $u->roles()->pluck('code')->all()]);
         });
-        $this->info(($drh ? 'Compte RH (Responsable DRH + administrateur technique) créé : ' : 'Administrateur technique créé : ').$email);
+        $this->info('Compte DSI créé : '.$email);
 
         return self::SUCCESS;
     }

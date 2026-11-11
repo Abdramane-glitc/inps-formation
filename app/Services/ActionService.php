@@ -92,6 +92,8 @@ class ActionService
                 'organisme_id' => $donnees['organisme_id'] ?? null,
                 'date_debut' => $donnees['date_debut'],
                 'date_fin' => $donnees['date_fin'],
+                'heure_debut' => $donnees['heure_debut'] ?? $b->heure_debut_souhaitee,
+                'heure_fin' => $donnees['heure_fin'] ?? $b->heure_fin_souhaitee,
                 'lieu' => $donnees['lieu'] ?? null,
                 'places' => max(1, $b->agents->count()),
             ], $user, $b);

@@ -52,21 +52,26 @@ class BesoinFormationTest extends TestCase
             ->assertDontSee('Nombre de participants')->assertDontSee('Coût')->assertDontSee('Priorité')->assertDontSee('Année de référence');
         $this->actingAs($chef)->post('/besoins', $this->analyse() + ['intitule' => 'Sans raison', 'agents' => [$a1]])->assertSessionHasErrors('contexte');
         $this->actingAs($chef)->post('/besoins', $this->analyse() + ['intitule' => 'Sans agent', 'contexte' => 'X'])->assertSessionHasErrors('agents');
-        // Un agent d'un autre service n'est pas retenu : sans agent autorisé, la demande est refusée
-        $this->actingAs($chef)->post('/besoins', $this->analyse() + ['intitule' => 'Autre service', 'contexte' => 'X', 'agents' => [$autre]])->assertSessionHasErrors('agents');
+        // Un agent désactivé n'est pas retenu : sans agent valable, la demande est refusée
+        $inactif = Agent::find($autre);
+        $inactif->forceFill(['actif' => false])->save();
+        $this->actingAs($chef)->post('/besoins', $this->analyse() + ['intitule' => 'Agent inactif', 'contexte' => 'X', 'agents' => [$autre]])->assertSessionHasErrors('agents');
         $this->assertSame(0, BesoinFormation::count());
+        $inactif->forceFill(['actif' => true])->save();
 
         // Envoi direct à la RH (champs non autorisés ignorés) ; le nombre suit les agents cochés
         $this->actingAs($chef)->post('/besoins', $this->analyse() + ['intitule' => 'Excel avancé', 'contexte' => 'Erreurs de saisie', 'agents' => [$a1, $a2, $autre], 'nb_participants' => 10,
-            'periode_souhaitee' => 'Avant juin', 'statut' => 'acceptee', 'auteur_id' => $drh->id])->assertRedirect();
+            'date_debut_souhaitee' => '2026-12-07', 'heure_debut_souhaitee' => '08:30', 'heure_fin_souhaitee' => '12:30', 'statut' => 'acceptee', 'auteur_id' => $drh->id])->assertRedirect();
         $b = BesoinFormation::firstOrFail();
         $this->assertSame(StatutBesoin::Soumise, $b->statut);
         $this->assertSame('Envoyée', $b->statut->libelle());
         $this->assertSame($chef->id, $b->auteur_id);
         $this->assertSame($this->service1->id, $b->service_id, 'Service du responsable de structure.');
         $this->assertSame(2026, $b->annee, 'Année déterminée automatiquement.');
-        $this->assertEqualsCanonicalizing([$a1, $a2], $b->agents()->pluck('agents.id')->all(), 'Agent hors service écarté.');
-        $this->assertSame(2, $b->nb_participants, 'Le nombre est celui des agents cochés, pas la valeur envoyée.');
+        // 10/11/2026 : un agent d'un autre service peut être ajouté à la demande
+        $this->assertEqualsCanonicalizing([$a1, $a2, $autre], $b->agents()->pluck('agents.id')->all(), 'Agent d\'un autre service ajouté.');
+        $this->assertSame(3, $b->nb_participants, 'Le nombre est celui des agents cochés, pas la valeur envoyée.');
+        $this->assertSame('08:30', substr($b->heure_debut_souhaitee, 0, 5));
         $this->assertMatchesRegularExpression('/^BES-2026-\d{4}$/', $b->reference);
         $this->assertDatabaseHas('notifications', ['notifiable_id' => $drh->id]);
         $this->actingAs($chef)->put(route('besoins.update', $b), $this->analyse() + ['intitule' => 'Modifié', 'contexte' => 'X', 'agents' => [$a1]])->assertForbidden();
@@ -90,7 +95,7 @@ class BesoinFormationTest extends TestCase
 
         $actions = Decision::where('decidable_id', $b->id)->orderBy('id')->pluck('action')->all();
         $this->assertSame(['soumission', 'demande_complement', 'soumission', 'rejet'], $actions);
-        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertSessionHas('erreur');
+        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertSessionHas('erreur');
         $this->assertSame(0, ActionFormation::count());
     }
 
@@ -144,13 +149,13 @@ class BesoinFormationTest extends TestCase
         $this->actingAs($drh)->get(route('besoins.show', $b))->assertOk()->assertDontSee('Organiser la formation')->assertSee('Cabinet test');
 
         // Le responsable de structure ne peut pas accepter ; la RH doit fixer les dates
-        $this->actingAs($chef)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-04'])->assertForbidden();
+        $this->actingAs($chef)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-04'])->assertForbidden();
         $this->actingAs($drh)->post(route('besoins.accepter', $b), ['lieu' => 'Siège'])->assertSessionHasErrors(['date_debut', 'date_fin']);
-        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-04', 'date_fin' => '2026-11-02'])->assertSessionHasErrors('date_fin');
+        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-04', 'date_fin' => '2026-11-02'])->assertSessionHasErrors('date_fin');
         $this->assertSame(0, ActionFormation::count());
 
         // Un clic : demande acceptée, formation créée, agents inscrits
-        $rep = $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-04', 'lieu' => 'Salle du siège',
+        $rep = $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-04', 'lieu' => 'Salle du siège',
             'organisme_id' => $org->id, 'commentaire' => 'Bonne demande']);
         $a = ActionFormation::firstOrFail();
         $rep->assertRedirect(route('formations.show', $a));
@@ -171,7 +176,7 @@ class BesoinFormationTest extends TestCase
         $this->assertSame(1, \DB::table('notifications')->where('notifiable_id', $chef->id)->count(), 'Une seule notification au responsable de structure.');
 
         // Une seule formation par demande
-        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-12-01', 'date_fin' => '2026-12-01'])->assertSessionHas('erreur');
+        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-12-01', 'date_fin' => '2026-12-01'])->assertSessionHas('erreur');
         $this->assertSame(1, ActionFormation::count());
 
         // La fiche de la formation propose l'étape suivante ; le responsable de structure voit les dates
@@ -185,7 +190,7 @@ class BesoinFormationTest extends TestCase
         $drh = $this->utilisateur('responsable_drh');
         $b->forceFill(['statut' => StatutBesoin::Acceptee])->save();
         $this->actingAs($drh)->get(route('besoins.show', $b))->assertSee('Programmer la formation');
-        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertRedirect();
+        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertRedirect();
         $this->assertSame(StatutBesoin::Organisee, $b->fresh()->statut);
         $this->assertSame('interne', ActionFormation::firstOrFail()->type);
         $this->assertSame(1, ActionFormation::firstOrFail()->session->participantsActifs()->count());
@@ -247,7 +252,7 @@ class BesoinFormationTest extends TestCase
         $b = $this->demande('Trois agents', [$a1, $a2, $occupe]);
         $this->assertSame(3, $b->nb_participants);
 
-        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-04'])
+        $this->actingAs($drh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-04'])
             ->assertSessionHas('succes', fn ($m) => str_contains($m, '1 agent(s) de la demande n\'ont pas pu être inscrits'))
             ->assertSessionHas('avertissements', fn ($av) => count($av) === 1 && str_contains($av[0], 'chevauchent'));
         $a = ActionFormation::where('besoin_id', $b->id)->firstOrFail();

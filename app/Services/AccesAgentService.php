@@ -6,7 +6,7 @@ use App\Exceptions\RegleMetierException;
 use App\Models\Agent;
 use App\Models\Role;
 use App\Models\User;
-use App\Support\Profils;
+use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -55,7 +55,7 @@ class AccesAgentService
                     $u->roles()->attach($role->id, ['attribue_le' => now(), 'attribue_par' => $acteur?->id]);
                     $comptes++;
                 }
-                if (! $u->actif && Profils::estAgent($u->loadMissing('roles'))) {
+                if (! $u->actif && Roles::estAgent($u->loadMissing('roles'))) {
                     $u->actif = true; // agent de nouveau actif : son accès aussi
                 }
                 if ($nouveau || ! $u->aCodeValide()) {

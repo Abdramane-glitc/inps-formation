@@ -85,11 +85,13 @@ class DemoSeeder extends Seeder
             }
         }
 
-        // Comptes fictifs : les deux profils retenus par l'INPS.
-        //  - la RH gère tout (Responsable DRH / formation + administrateur technique) ;
-        //  - le responsable de structure déclare les besoins de son service. Les agents n'ont pas de compte.
+        // Comptes fictifs : les trois profils retenus par l'INPS (10/11/2026).
+        //  - la DSI a tous les droits et gère seule les comptes et les droits ;
+        //  - la RH gère les formations ;
+        //  - le responsable de structure déclare les besoins de son service.
         $profils = [
-            'responsable_drh' => ['Démo — Responsable RH', ['responsable_drh', 'admin_technique'], $srv['DEMO-SFO']->id, $dirs['DEMO-DRH']->id],
+            'dsi' => ['Démo — DSI', ['dsi'], null, null],
+            'responsable_drh' => ['Démo — Responsable RH', ['responsable_drh'], $srv['DEMO-SFO']->id, $dirs['DEMO-DRH']->id],
             'chef_service' => ['Démo — Responsable de structure', ['chef_service'], $srv['DEMO-SPR']->id, $dirs['DEMO-DP']->id],
         ];
         $comptes = [];
@@ -162,14 +164,19 @@ class DemoSeeder extends Seeder
         $act->creerFormation(['intitule' => 'Atelier : sécurité des postes de travail (démo)', 'domaine_id' => $dom['DEMO-INF']->id, 'type' => 'externe',
             'organisme_id' => $orgs[0]->id, 'date_debut' => $d3->toDateString(), 'date_fin' => $d3->toDateString(), 'lieu' => 'En ligne'], $drh);
 
-        // Plan annuel (1.7.0) : deux formations prévues, une programmée depuis le plan
+        // Plan de formation triennal (11/11/2026) : trois actions fictives, dont une programmée
         $plan = app(PlanService::class);
         $annee = (int) now()->year;
-        $plan->ajouterLigne($annee, ['intitule' => 'Accueil et relation avec les assurés (démo)', 'periode' => 'T4', 'service_id' => $srv['DEMO-SAF']->id, 'nb_agents' => 8, 'type' => 'interne'], $drh);
-        $plan->ajouterLigne($annee, ['intitule' => 'Gestion du temps et des priorités (démo)', 'periode' => 'annee', 'nb_agents' => 15], $drh);
-        $l = $plan->ajouterLigne($annee, ['intitule' => 'Archivage numérique (démo)', 'periode' => 'M'.now()->addMonths(1)->format('m'), 'nb_agents' => 6, 'type' => 'externe', 'organisme_id' => $orgs[0]->id], $drh);
+        $tri = $plan->plan($annee)->triennal;
+        $plan->enregistrerAction($tri, ['partie' => 'A', 'numero' => '1', 'intitule' => 'Accueil et relation avec les assurés (démo)', 'objectif' => 'Savoir accueillir et orienter (démo)',
+            'duree_jours' => 5, 'mode_budget' => 'par_agent', 'cout_par_agent' => 300000, 'service_id' => $srv['DEMO-SAF']->id,
+            'annees' => [$annee => ['effectif' => 8, 'periode' => 'T4', 'lieu' => 'CF']]], $drh);
+        $plan->enregistrerAction($tri, ['partie' => 'B', 'numero' => '1', 'intitule' => 'Gestion du temps et des priorités (démo)', 'duree_jours' => 3,
+            'mode_budget' => 'forfait', 'annees' => [$annee => ['effectif' => 15, 'lieu' => 'CF', 'montant' => 4500000]]], $drh);
+        $a = $plan->enregistrerAction($tri, ['partie' => 'B', 'numero' => '2', 'intitule' => 'Archivage numérique (démo)', 'duree_jours' => 2, 'mode_budget' => 'par_agent',
+            'cout_par_agent' => 250000, 'organisme_id' => $orgs[0]->id, 'annees' => [$annee => ['effectif' => 6, 'periode' => 'M'.now()->addMonths(1)->format('m'), 'lieu' => 'CF']]], $drh);
         $d4 = now()->addMonth()->startOfWeek()->addWeek();
-        $plan->programmer($l, ['date_debut' => $d4->toDateString(), 'date_fin' => $d4->toDateString(), 'lieu' => 'Siège (démo)'], $drh);
+        $plan->programmer($a->ligne($annee), ['date_debut' => $d4->toDateString(), 'date_fin' => $d4->toDateString(), 'heure_debut' => '08:30', 'heure_fin' => '16:00', 'lieu' => 'Siège (démo)'], $drh);
 
         // Formations diplômantes (2.5.0) : établissements fictifs, aucun montant
         foreach ([[$agentsSpr[0], 'master', 'Gestion des ressources humaines (démo)', 'Université Exemple de Bamako', $annee - 1, 2, 'cours_du_soir', 'inps_partielle', 'en_cours', null],

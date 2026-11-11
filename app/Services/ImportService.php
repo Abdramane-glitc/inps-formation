@@ -37,7 +37,7 @@ class ImportService
     public const COLONNES = [
         'agents' => [
             'obligatoires' => ['matricule', 'nom', 'prenom'],
-            'facultatives' => ['direction_code', 'service_code', 'fonction', 'statut_professionnel', 'email_pro', 'telephone_pro'],
+            'facultatives' => ['civilite', 'direction_code', 'service_code', 'fonction', 'statut_professionnel', 'email_pro', 'telephone_pro'],
         ],
         'historique' => [
             'obligatoires' => ['matricule', 'intitule', 'type', 'date_debut', 'date_fin', 'resultat'],
@@ -61,6 +61,8 @@ class ImportService
         'uacode_direction' => 'direction_code',
         'designation' => 'direction_nom',
         'sigle' => 'direction_sigle',
+        'sexe' => 'civilite',
+        'genre' => 'civilite',
     ];
 
     public const LIBELLES = ['agents' => 'Référentiel du personnel (agents)', 'historique' => 'Historique des formations suivies',
@@ -239,6 +241,14 @@ class ImportService
         }
         if (! empty($d['email_pro']) && ! filter_var($d['email_pro'], FILTER_VALIDATE_EMAIL)) {
             $m[] = 'Adresse e-mail professionnelle invalide.';
+        }
+        if (($d['civilite'] ?? '') !== '') {
+            $c = self::civilite($d['civilite']);
+            if ($c === null) {
+                $m[] = "Civilité non reconnue : « {$d['civilite']} » (attendu : M, F, Monsieur, Madame…).";
+            } else {
+                $d['civilite'] = $c;
+            }
         }
         $dir = null;
         if (! empty($d['direction_code']) && ! ($dir = $this->direction($d['direction_code']))) {
@@ -427,12 +437,24 @@ class ImportService
         return Service::create(['direction_id' => $dir->id, 'code' => $d['service_code'], 'nom' => $d['service_nom'], 'actif' => true]);
     }
 
+    /** Civilité ou sexe d'une extraction (M, H, F, Monsieur, Madame, Mme…) → « M » / « Mme », null si non reconnu. */
+    public static function civilite(string $v): ?string
+    {
+        $v = mb_strtoupper(trim(str_replace('.', '', Str::ascii($v))));
+
+        return match (true) {
+            in_array($v, ['M', 'H', 'MR', 'MONSIEUR', 'HOMME', 'MASCULIN'], true) => 'M',
+            in_array($v, ['F', 'MME', 'MLLE', 'MADAME', 'MADEMOISELLE', 'FEMME', 'FEMININ'], true) => 'Mme',
+            default => null,
+        };
+    }
+
     private function creerAgent(array $d): Agent
     {
         $dir = ! empty($d['direction_code']) ? $this->direction($d['direction_code'])?->id : null;
         $sv = ! empty($d['service_code']) ? Service::where('code', $d['service_code'])->first() : null;
         $a = new Agent([
-            'matricule' => $d['matricule'], 'nom' => $d['nom'], 'prenom' => $d['prenom'],
+            'matricule' => $d['matricule'], 'nom' => $d['nom'], 'prenom' => $d['prenom'], 'civilite' => ($d['civilite'] ?? '') ?: null,
             'direction_id' => $dir ?? $sv?->direction_id, 'service_id' => $sv?->id, 'fonction' => $d['fonction'] ?? null,
             'statut_professionnel_id' => ! empty($d['statut_professionnel']) ? Nomenclature::where('type', 'statut_professionnel')->where('code', $d['statut_professionnel'])->value('id') : null,
             'email_pro' => ($d['email_pro'] ?? '') ?: null, 'telephone_pro' => ($d['telephone_pro'] ?? '') ?: null, 'source' => 'import',

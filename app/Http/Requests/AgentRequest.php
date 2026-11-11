@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Agent;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,7 @@ class AgentRequest extends FormRequest
             'matricule' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9\-\/\.]{2,30}$/', Rule::unique('agents', 'matricule')->ignore($id)],
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:150'],
+            'civilite' => ['nullable', Rule::in(array_keys(Agent::CIVILITES))],
             'direction_id' => ['nullable', 'integer', 'exists:directions,id'],
             'service_id' => ['nullable', 'integer', Rule::exists('services', 'id')->when($this->input('direction_id'), fn ($r) => $r->where('direction_id', $this->input('direction_id')))],
             'fonction' => ['nullable', 'string', 'max:190'],

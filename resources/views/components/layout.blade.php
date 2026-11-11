@@ -12,36 +12,42 @@
     $compteurs = ['besoins.index' => $aDecider];
     $logo = \App\Support\Identite::url('logo');
     // [libellé, route, motif de route active, autorisé, icône]
+    // 11/11/2026 : libellés réglables dans Administration › Textes et libellés
+    $M = fn ($c) => \App\Support\Personnalisation::libelleMenu($c);
+    $S = fn ($c) => \App\Support\Personnalisation::libelleSection($c);
+    $nomApplication = \App\Support\Personnalisation::brut('menu.application', $sigle.' Formation');
     $menu = [
-        'Pilotage' => [
-            ['Tableau de bord', 'tableau-bord', 'tableau-bord', $p('tableau_bord.voir'), 'tableau'],
-            ['Mon espace', 'espace.index', 'espace.*', $p('espace.personnel'), 'espace'],
+        $S('pilotage') => [
+            [$M('tableau_bord'), 'tableau-bord', 'tableau-bord', $p('tableau_bord.voir'), 'tableau'],
+            [$M('espace'), 'espace.index', 'espace.*', $p('espace.personnel'), 'espace'],
         ],
-        'Gestion des formations' => [
-            ['Demandes', 'besoins.index', 'besoins.*', $p('besoins.voir_tous', 'besoins.voir_service'), 'besoins'],
-            ['Plan annuel', 'plan.index', 'plan.*', $p('actions.voir'), 'calendrier'],
-            ['Formations', 'formations.index', 'formations.*|sessions.*|participants.*|evaluations.chaud*|rapport-realisation.*', $p('actions.voir'), 'actions'],
-            ['Évaluations', 'evaluations.index', 'evaluations.index|evaluations.froid*', $p('evaluations.gerer', 'evaluations.froid'), 'evaluations'],
-            ['Attestations', 'attestations.index', 'attestations.*', $p('attestations.emettre'), 'attestations'],
-            ['Formations diplômantes', 'diplomantes.index', 'diplomantes.*', $p('diplomantes.gerer'), 'diplome'],
+        $S('gestion') => [
+            [$M('besoins'), 'besoins.index', 'besoins.*', $p('besoins.voir_tous', 'besoins.voir_service'), 'besoins'],
+            [$M('plan'), 'plan.index', 'plan.*', $p('actions.voir'), 'calendrier'],
+            [$M('formations'), 'formations.index', 'formations.*|sessions.*|participants.*|evaluations.chaud*|rapport-realisation.*', $p('actions.voir'), 'actions'],
+            [$M('evaluations'), 'evaluations.index', 'evaluations.index|evaluations.froid*', $p('evaluations.gerer', 'evaluations.froid'), 'evaluations'],
+            [$M('attestations'), 'attestations.index', 'attestations.*', $p('attestations.emettre'), 'attestations'],
+            [$M('diplomantes'), 'diplomantes.index', 'diplomantes.*', $p('diplomantes.gerer'), 'diplome'],
+            [$M('stages'), 'stages.index', 'stages.*', $p('stages.gerer'), 'stages'],
         ],
-        'Référentiels' => [
-            ['Personnel', 'agents.index', 'agents.*', $p('agents.voir_tous', 'agents.voir_service'), 'personnel'],
-            ['Importations', 'imports.index', 'imports.*', $p('agents.importer'), 'importations'],
-            ['Organismes', 'organismes.index', 'organismes.*', $p('organismes.voir'), 'organismes'],
-            ['Formateurs', 'formateurs.index', 'formateurs.*', $p('organismes.voir'), 'formateurs'],
+        $S('referentiels') => [
+            [$M('agents'), 'agents.index', 'agents.*', $p('agents.voir_tous', 'agents.voir_service'), 'personnel'],
+            [$M('imports'), 'imports.index', 'imports.*', $p('agents.importer'), 'importations'],
+            [$M('organismes'), 'organismes.index', 'organismes.*', $p('organismes.voir'), 'organismes'],
+            [$M('formateurs'), 'formateurs.index', 'formateurs.*', $p('organismes.voir'), 'formateurs'],
         ],
-        'Suivi' => [
-            ['Rapports', 'rapports.index', 'rapports.*', $p('rapports.voir'), 'rapports'],
+        $S('suivi') => [
+            [$M('rapports'), 'rapports.index', 'rapports.*', $p('rapports.voir'), 'rapports'],
         ],
-        'Administration' => [
-            ['Paramètres', 'admin.parametres.index', 'admin.parametres.*', $p('parametres.gerer'), 'parametres'],
-            ['Référentiels', ['admin.referentiels.index', 'directions'], 'admin.referentiels.*', $p('parametres.gerer'), 'referentiels'],
-            ['Utilisateurs', 'admin.utilisateurs.index', 'admin.utilisateurs.*', $p('utilisateurs.gerer'), 'utilisateurs'],
-            ['Profils et droits', 'admin.roles.index', 'admin.roles.*', $p('roles.gerer'), 'roles'],
-            ['Journal d\'audit', 'admin.audit.index', 'admin.audit.*', $p('audit.voir'), 'audit'],
-            ['Sauvegardes', 'admin.systeme.index', 'admin.systeme.*', $p('systeme.superviser'), 'systeme'],
-            ['Corbeille', 'corbeille.index', 'corbeille.*', $p('actions.gerer'), 'corbeille'],
+        $S('administration') => [
+            [$M('parametres'), 'admin.parametres.index', 'admin.parametres.*', $p('parametres.gerer'), 'parametres'],
+            [$M('textes'), 'admin.textes.index', 'admin.textes.*', $p('parametres.gerer'), 'textes'],
+            [$M('referentiels'), ['admin.referentiels.index', 'directions'], 'admin.referentiels.*', $p('parametres.gerer'), 'referentiels'],
+            [$M('utilisateurs'), 'admin.utilisateurs.index', 'admin.utilisateurs.*', $p('utilisateurs.gerer'), 'utilisateurs'],
+            [$M('roles'), 'admin.roles.index', 'admin.roles.*', $p('roles.gerer'), 'roles'],
+            [$M('audit'), 'admin.audit.index', 'admin.audit.*', $p('audit.voir'), 'audit'],
+            [$M('systeme'), 'admin.systeme.index', 'admin.systeme.*', $p('systeme.superviser'), 'systeme'],
+            [$M('corbeille'), 'corbeille.index', 'corbeille.*', $p('actions.gerer'), 'corbeille'],
         ],
     ];
     // Fil d'Ariane : rubrique active déduite du menu
@@ -63,7 +69,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#003B73">
-    <title>{{ $titre ? $titre.' — ' : '' }}INPS Formation</title>
+    <title>{{ $titre ? $titre.' — ' : '' }}{{ $nomApplication }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -77,7 +83,7 @@
                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-inps text-[11px] font-bold tracking-wide text-white" aria-hidden="true">{{ mb_substr($sigle, 0, 4) }}</span>
             @endif
             <span class="marque-texte leading-tight min-w-0">
-                <span class="block font-bold text-encre text-[15px]">{{ $sigle }} Formation</span>
+                <span class="block font-bold text-encre text-[15px]">{{ $nomApplication }}</span>
                 <span class="block text-[11.5px] text-encre-3 truncate" title="{{ $nomInstitution }}">{{ $nomInstitution }}</span>
             </span>
         </div>

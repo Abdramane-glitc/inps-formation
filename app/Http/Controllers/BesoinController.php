@@ -123,8 +123,10 @@ class BesoinController extends Controller
     {
         $this->authorize('instruire', $besoin);
         $d = $r->validate(['date_debut' => ['required', 'date'], 'date_fin' => ['required', 'date', 'after_or_equal:date_debut'],
+            // 10/11/2026 : les horaires sont imprimés sur la convocation, ils sont donc demandés dès la programmation
+            'heure_debut' => ['required', 'date_format:H:i'], 'heure_fin' => ['required', 'date_format:H:i', 'after:heure_debut'],
             'lieu' => ['nullable', 'string', 'max:255'], 'organisme_id' => ['nullable', 'integer', 'exists:organismes,id'],
-            'commentaire' => ['nullable', 'string', 'max:2000'], 'convoquer' => ['nullable', 'boolean']], [], ['date_debut' => 'date de début', 'date_fin' => 'date de fin']);
+            'commentaire' => ['nullable', 'string', 'max:2000'], 'convoquer' => ['nullable', 'boolean']], [], ['date_debut' => 'date de début', 'date_fin' => 'date de fin', 'heure_debut' => 'heure de début', 'heure_fin' => 'heure de fin']);
         if (! in_array($besoin->statut, [StatutBesoin::Soumise, StatutBesoin::Acceptee], true)) {
             return back()->with('erreur', "Action impossible : la demande est « {$besoin->statut->libelle()} ».");
         }
@@ -139,11 +141,14 @@ class BesoinController extends Controller
             : 'Demande acceptée : la formation est programmée et les agents de la demande sont inscrits.').($convocation ? ' '.$convocation : ''))->with('avertissements', $refus);
     }
 
-    /** Agents à former : limités au périmètre visible par l'utilisateur ; au moins un. */
+    /**
+     * Agents à former : n'importe quel agent actif (10/11/2026 : les agents du service demandeur sont proposés d'abord,
+     * les autres peuvent être ajoutés au besoin) ; au moins un.
+     */
     private function agentsAutorises(BesoinRequest $r): array
     {
         $ids = $r->validated()['agents'] ?? [];
-        $autorises = $ids ? Agent::visiblesPar($r->user())->where('actif', true)->whereIn('id', $ids)->pluck('id')->all() : [];
+        $autorises = $ids ? Agent::where('actif', true)->whereIn('id', $ids)->pluck('id')->all() : [];
         if ($autorises === []) {
             throw ValidationException::withMessages(['agents' => 'Cochez au moins un agent à former.']);
         }
@@ -154,18 +159,33 @@ class BesoinController extends Controller
     private function listes(Request $r): array
     {
         $u = $r->user();
-        $visibles = fn () => Agent::visiblesPar($u)->where('actif', true);
-        $nb = $visibles()->count();
-        // 29/10/2026 : liste complète de tous les agents visibles (l'ancienne limite à 1 000 cachait la plupart d'entre eux) ;
-        // au-delà de LISTE_MAX seulement, recherche dans tout le personnel côté serveur.
+        // 10/11/2026 : tout le personnel actif peut être ajouté à une demande ; les agents du service demandeur sont proposés
+        // d'abord (à défaut, ceux de sa direction : les agents ne sont pas encore tous rattachés à un service).
+        $actifs = fn () => Agent::where('actif', true);
+        $nb = $actifs()->count();
         $besoin = $r->route('besoin');
         $ids = collect(old('agents', $besoin instanceof BesoinFormation ? $besoin->agents()->pluck('agents.id')->all() : []))->map(fn ($v) => (int) $v)->all();
+        $agents = $nb <= self::LISTE_MAX ? $actifs()->with(['service', 'direction'])->orderBy('nom')->orderBy('prenom')->get(['id', 'matricule', 'nom', 'prenom', 'service_id', 'direction_id']) : null;
+
+        $serviceId = (int) old('service_id', $besoin instanceof BesoinFormation ? $besoin->service_id : $u->service_id);
+        $service = $serviceId ? Service::find($serviceId) : null;
+        [$prioritaires, $titre] = [collect(), null];
+        if ($agents !== null && $service) {
+            $prioritaires = $agents->where('service_id', $service->id)->pluck('id');
+            $titre = 'Agents du service '.$service->nom;
+            if ($prioritaires->isEmpty() && $service->direction_id) {
+                $prioritaires = $agents->where('direction_id', $service->direction_id)->pluck('id');
+                $titre = 'Agents de la direction '.($service->direction?->sigle ?: $service->direction?->nom);
+            }
+        }
 
         return [
             'services' => $u->aPermission('besoins.creer_tous_services') ? Service::actifs()->with('direction')->get() : collect(),
             'nbAgents' => $nb,
-            'agents' => $nb <= self::LISTE_MAX ? $visibles()->with(['service', 'direction'])->orderBy('nom')->orderBy('prenom')->get(['id', 'matricule', 'nom', 'prenom', 'service_id', 'direction_id']) : null,
-            'agentsChoisis' => $ids ? $visibles()->whereIn('id', $ids)->orderBy('nom')->orderBy('prenom')->get(['id', 'matricule', 'nom', 'prenom']) : collect(),
+            'agents' => $agents,
+            'agentsPrioritaires' => $prioritaires,
+            'titrePrioritaires' => $prioritaires->isNotEmpty() ? $titre : null,
+            'agentsChoisis' => $ids ? $actifs()->whereIn('id', $ids)->orderBy('nom')->orderBy('prenom')->get(['id', 'matricule', 'nom', 'prenom']) : collect(),
         ];
     }
 }

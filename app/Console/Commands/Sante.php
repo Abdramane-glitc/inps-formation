@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\ProtectionAudit;
+use App\Support\Roles;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -33,7 +34,7 @@ class Sante extends Command
             $migrations >= $fichiers ? $ok("Migrations appliquées ($migrations)") : $ko('Migrations en attente ('.($fichiers - $migrations).')');
             ProtectionAudit::estActive() ? $ok('Protection du journal d\'audit (déclencheurs)') : $warn('Déclencheurs du journal d\'audit absents (database/sql/protection_audit.sql)');
             DB::table('role_user')->join('roles', 'roles.id', '=', 'role_user.role_id')->join('users', 'users.id', '=', 'role_user.user_id')
-                ->where('roles.code', 'admin_technique')->where('users.actif', true)->exists() ? $ok('Au moins un administrateur technique actif') : $warn('Aucun administrateur technique actif (php artisan inps:creer-admin)');
+                ->where('roles.code', Roles::DSI)->where('users.actif', true)->exists() ? $ok('Au moins un compte DSI actif') : $warn('Aucun compte DSI actif (php artisan inps:creer-admin)');
         } catch (Throwable $e) {
             $ko('Base de données inaccessible : '.$e->getMessage());
         }

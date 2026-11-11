@@ -59,7 +59,7 @@ class AttestationController extends Controller
         abort_unless($attestation->estValide(), 410, 'Attestation annulée.');
         Audit::enregistrer('attestation.telechargement', $attestation, "Téléchargement de l'attestation {$attestation->reference}");
 
-        return $export->pdf('pdf.attestation', ['a' => $attestation->load('inscription.agent', 'inscription.session.action')], 'attestation-'.$attestation->reference);
+        return $export->pdf('pdf.attestation', ['a' => $attestation->load('inscription.agent.direction', 'inscription.session.action')], 'attestation-'.$attestation->reference);
     }
 
     public function annuler(Request $r, Attestation $attestation): RedirectResponse

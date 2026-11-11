@@ -10,7 +10,7 @@ use App\Models\Service;
 use App\Models\SessionFormation;
 use App\Services\Audit;
 use App\Services\ExportService;
-use App\Support\Profils;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -135,7 +135,7 @@ class AgentController extends Controller
         $agent->save();
         // 2.3.0 : un agent désactivé (départ, mutation…) perd aussi son accès d'agent à l'application
         $compte = $agent->user()->first();
-        if (! $agent->actif && $compte && Profils::estAgent($compte) && $compte->actif) {
+        if (! $agent->actif && $compte && Roles::estAgent($compte) && $compte->actif) {
             $compte->forceFill(['actif' => false])->save();
             DB::table('sessions')->where('user_id', $compte->id)->delete();
         }

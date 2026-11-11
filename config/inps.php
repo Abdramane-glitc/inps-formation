@@ -23,7 +23,7 @@ return [
 
     'securite' => [
         'tentatives_connexion' => (int) (env('LOGIN_MAX_ATTEMPTS') ?: 5), // par minute et par couple e-mail/IP
-        'mot_de_passe_longueur' => max(8, (int) (env('PASSWORD_MIN_LENGTH') ?: 12)),
+        'mot_de_passe_longueur' => max(8, (int) (env('PASSWORD_MIN_LENGTH') ?: 8)),
         'mot_de_passe_compromis' => (bool) env('PASSWORD_CHECK_PWNED', false), // nécessite un accès Internet
         'inactivite_minutes' => (int) (env('SESSION_LIFETIME') ?: 30),
     ],

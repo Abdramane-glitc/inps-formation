@@ -13,7 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\BesoinService;
 use App\Services\RapportService;
-use App\Support\Profils;
+use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -25,12 +25,10 @@ use Tests\TestCase;
  */
 class OrganisationDeuxProfilsTest extends TestCase
 {
+    /** Compte qui gère les comptes : DSI depuis le 10/11/2026 (avant : RH = Responsable DRH + Administrateur technique). */
     private function compteRh(): User
     {
-        $u = $this->utilisateur('responsable_drh');
-        $u->roles()->attach(Role::where('code', 'admin_technique')->value('id'));
-
-        return $u->fresh();
+        return $this->utilisateur('dsi')->fresh();
     }
 
     public function test_le_referentiel_initial_ne_comporte_plus_de_plan_annuel(): void
@@ -54,7 +52,7 @@ class OrganisationDeuxProfilsTest extends TestCase
         $ag = Agent::create(['matricule' => 'ODP-1', 'nom' => 'ACCUEIL', 'prenom' => 'A', 'service_id' => $this->service1->id]);
         $b = app(BesoinService::class)->creer(['intitule' => 'Accueil des assurés', 'contexte' => 'Réclamations'], $chef, [$ag->id]);
         $this->actingAs($rh)->get(route('besoins.show', $b))->assertOk()->assertSee('Accepter et programmer')->assertDontSee('Organiser la formation');
-        $this->actingAs($rh)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-03'])->assertRedirect();
+        $this->actingAs($rh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-03'])->assertRedirect();
         $this->assertSame(StatutBesoin::Organisee, $b->fresh()->statut);
         $a = ActionFormation::firstOrFail();
         $this->assertSame($b->id, $a->besoin_id);
@@ -68,7 +66,7 @@ class OrganisationDeuxProfilsTest extends TestCase
         $this->actingAs($rh)->get(route('admin.parametres.index'))->assertOk();
         $this->actingAs($rh)->get(route('admin.systeme.index'))->assertOk();
         $this->actingAs($rh)->post(route('admin.utilisateurs.store'), ['name' => 'Chef Pensions', 'email' => 'chef.pensions@exemple.invalid',
-            'service_id' => $this->service1->id, 'profil' => 'chef_service'])->assertRedirect();
+            'service_id' => $this->service1->id, 'role_id' => $this->role('chef_service')->id])->assertRedirect();
         $this->assertTrue(User::where('email', 'chef.pensions@exemple.invalid')->firstOrFail()->aRole('chef_service'));
 
         // Plus de budget ni de dépenses : ni menu, ni route, ni permission, ni montant à l'écran
@@ -91,7 +89,7 @@ class OrganisationDeuxProfilsTest extends TestCase
             ->expectsQuestion('Confirmation du mot de passe', 'Rh-Solide-2026!')
             ->assertSuccessful();
         $u = User::where('email', 'rh@exemple.invalid')->firstOrFail();
-        $this->assertTrue($u->aRole('admin_technique') && $u->aRole('responsable_drh'));
+        $this->assertTrue($u->aRole('dsi'), '« --drh » est sans effet depuis le 10/11/2026 : le compte DSI a tous les droits.');
         $this->assertTrue($u->aPermission('utilisateurs.gerer') && $u->aPermission('actions.gerer') && $u->aPermission('besoins.instruire'));
     }
 
@@ -200,23 +198,21 @@ class OrganisationDeuxProfilsTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'migration.formation_trois_etapes']);
     }
 
-    public function test_creation_d_un_compte_rh_et_profil_conserve_pour_un_compte_ancien(): void
+    public function test_creation_d_un_compte_rh_avec_un_seul_role(): void
     {
         $rh = $this->compteRh();
-        $this->actingAs($rh)->get(route('admin.utilisateurs.create'))->assertOk()->assertSee('Responsable de structure')->assertSee('Gère tout')
-            ->assertDontSee('Auditeur')->assertDontSee('Autorité de validation');
-        $this->actingAs($rh)->post(route('admin.utilisateurs.store'), ['name' => 'Deuxième RH', 'email' => 'rh2@exemple.invalid', 'profil' => 'rh'])->assertRedirect();
+        $this->actingAs($rh)->get(route('admin.utilisateurs.create'))->assertOk()->assertSee('Responsable de structure')->assertSee('Gère les formations')->assertSee('Tous les droits')
+            ->assertDontSee('Auditeur')->assertDontSee('Autorité de validation')->assertDontSee('Personnaliser');
+        $this->actingAs($rh)->post(route('admin.utilisateurs.store'), ['name' => 'Deuxième RH', 'email' => 'rh2@exemple.invalid', 'role_id' => $this->role('responsable_drh')->id])->assertRedirect();
         $u = User::where('email', 'rh2@exemple.invalid')->firstOrFail();
-        $this->assertEqualsCanonicalizing(['responsable_drh', 'admin_technique'], $u->roles->pluck('code')->all());
-        $this->assertSame('rh', Profils::de($u));
-        $this->actingAs($rh)->post(route('admin.utilisateurs.store'), ['name' => 'X', 'email' => 'x@exemple.invalid', 'profil' => 'auditeur'])->assertSessionHasErrors('profil');
-
-        // Compte antérieur avec un autre rôle : « Garder les droits actuels » ne change rien
-        $ancien = $this->utilisateur('auditeur');
-        $this->actingAs($rh)->get(route('admin.utilisateurs.edit', $ancien))->assertSee('Garder les droits actuels');
-        $this->actingAs($rh)->put(route('admin.utilisateurs.update', $ancien), ['name' => 'Renommé', 'email' => $ancien->email, 'profil' => 'conserver'])->assertSessionHas('succes');
-        $this->assertSame(['auditeur'], $ancien->fresh()->roles->pluck('code')->all());
-        $this->actingAs($rh)->get(route('admin.roles.index'))->assertSee('Auditeur / contrôleur : 1');
-        $this->actingAs($rh)->put(route('admin.utilisateurs.update', $u), ['name' => $u->name, 'email' => $u->email, 'profil' => 'conserver'])->assertSessionHasErrors('profil');
+        $this->assertSame(['responsable_drh'], $u->roles->pluck('code')->all());
+        $this->assertFalse($u->aPermission('utilisateurs.gerer'), 'Depuis le 10/11/2026, la RH ne gère plus les comptes (DSI).');
+        $this->assertSame('RH', Roles::affichage($u));
+        // Le rôle « Agent » ne s'attribue pas depuis Utilisateurs (comptes créés depuis Personnel)
+        $this->actingAs($rh)->post(route('admin.utilisateurs.store'), ['name' => 'X', 'email' => 'x@exemple.invalid', 'role_id' => $this->role('agent')->id])->assertSessionHasErrors('role_id');
+        // Changer de rôle remplace l'ancien : toujours un seul rôle
+        $this->actingAs($rh)->put(route('admin.utilisateurs.update', $u), ['name' => $u->name, 'email' => $u->email, 'role_id' => $this->role('chef_service')->id, 'service_id' => $this->service1->id])
+            ->assertSessionHas('succes');
+        $this->assertSame(['chef_service'], $u->fresh()->roles->pluck('code')->all());
     }
 }

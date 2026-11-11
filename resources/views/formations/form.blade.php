@@ -16,6 +16,9 @@
                 @if ($datesModifiables)
                     <x-champ nom="date_debut" libelle="Date de début" type="date" :valeur="$s->date_debut" :requis="true" />
                     <x-champ nom="date_fin" libelle="Date de fin" type="date" :valeur="$s->date_fin" :requis="true" />
+                    {{-- 10/11/2026 : horaires sortis des « détails facultatifs » : ils sont imprimés sur la convocation --}}
+                    <x-champ nom="heure_debut" libelle="Heure de début" type="time" :valeur="$s->heure_debut ? substr($s->heure_debut, 0, 5) : null" aide="Obligatoire avant de convoquer les participants." />
+                    <x-champ nom="heure_fin" libelle="Heure de fin" type="time" :valeur="$s->heure_fin ? substr($s->heure_fin, 0, 5) : null" />
                     <x-champ class="md:col-span-2" nom="lieu" libelle="Lieu" :valeur="$s->lieu" />
                 @endif
                 <x-champ nom="type" libelle="Formation" type="select" :valeur="$formation->type" :options="['interne' => 'Interne (assurée par l\'INPS)', 'externe' => 'Externe (organisme formateur)', 'mixte' => 'Mixte (formateurs internes et externes)']" :vide="false" :requis="true" />
@@ -49,14 +52,12 @@
             <div class="message message-info"><x-icone nom="info" class="h-5 w-5 flex-none" /><div>La formation est {{ mb_strtolower($s->statut->libelle()) }} : ses dates ne sont plus modifiables.</div></div>
         @endunless
 
-        <details class="carte" @if ($errors->hasAny(['domaine_id', 'objectifs_pedagogiques', 'description', 'heure_debut', 'heure_fin', 'duree_heures', 'public_cible'])) open @endif>
+        <details class="carte" @if ($errors->hasAny(['domaine_id', 'objectifs_pedagogiques', 'description', 'duree_heures', 'public_cible'])) open @endif>
             <summary class="cursor-pointer px-4 py-3 font-semibold text-sm">Plus de détails (facultatif)</summary>
             <div class="grille-form px-4 pb-4">
                 <x-champ nom="domaine_id" libelle="Domaine" type="select" :valeur="$formation->domaine_id" :options="$domaines->pluck('nom', 'id')" />
-                <x-champ nom="modalite" libelle="Modalité" type="select" :valeur="$formation->modalite ?? 'presentiel'" :options="\App\Models\ActionFormation::MODALITES" :vide="false" />
+                <x-champ nom="modalite" libelle="Modalité" type="select" :valeur="$formation->modalite ?? 'presentiel'" :options="liste_choix('formation_modalites')" :vide="false" />
                 @if ($datesModifiables)
-                    <x-champ nom="heure_debut" libelle="Heure de début" type="time" :valeur="$s->heure_debut ? substr($s->heure_debut, 0, 5) : null" />
-                    <x-champ nom="heure_fin" libelle="Heure de fin" type="time" :valeur="$s->heure_fin ? substr($s->heure_fin, 0, 5) : null" />
                     <x-champ nom="duree_heures" libelle="Durée totale (heures)" type="number" :valeur="$s->duree_heures" :attrs="['min' => 0.5, 'step' => 0.5]" />
                 @endif
                 <x-champ class="md:col-span-2" nom="public_cible" libelle="Public visé" :valeur="$formation->public_cible" />

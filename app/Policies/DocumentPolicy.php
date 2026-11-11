@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\FormationDiplomante;
 use App\Models\Organisme;
 use App\Models\SessionFormation;
+use App\Models\Stage;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -44,6 +45,7 @@ class DocumentPolicy
             $o instanceof SessionFormation => $u->aPermission('actions.voir') && $o->action?->estVisiblePar($u),
             $o instanceof Organisme => $u->aPermission('organismes.contrats'),
             $o instanceof FormationDiplomante => $u->aPermission('diplomantes.gerer'),
+            $o instanceof Stage => $u->aPermission('stages.gerer'),
             default => false,
         };
     }
@@ -55,6 +57,7 @@ class DocumentPolicy
             $o instanceof ActionFormation, $o instanceof SessionFormation => $u->aPermission('actions.gerer'),
             $o instanceof Organisme => $u->aPermission('organismes.contrats'),
             $o instanceof FormationDiplomante => $u->aPermission('diplomantes.gerer'),
+            $o instanceof Stage => $u->aPermission('stages.gerer'),
             default => false,
         };
     }

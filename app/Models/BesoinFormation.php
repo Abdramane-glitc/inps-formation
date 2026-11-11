@@ -25,7 +25,7 @@ class BesoinFormation extends Model
      */
     protected $fillable = [
         'annee', 'service_id', 'intitule', 'contexte',
-        'nb_participants', 'periode_souhaitee', // nb_participants : calculé à partir des agents cochés (1.5.0)
+        'nb_participants', 'periode_souhaitee', 'date_debut_souhaitee', 'date_fin_souhaitee', 'heure_debut_souhaitee', 'heure_fin_souhaitee', // nb_participants : calculé à partir des agents cochés (1.5.0)
         'causes', 'justification_formation', 'resultat_attendu', // analyse du besoin (1.8.0)
         'diag_savoir', 'diag_moyens', 'diag_temps', 'gravite', 'situation_actuelle', 'objectif_vise', 'solutions_essayees', // 2.1.0
     ];
@@ -69,7 +69,7 @@ class BesoinFormation extends Model
     /** @return list<string> */
     public function libellesSolutions(): array
     {
-        return array_values(array_map(fn ($c) => self::SOLUTIONS[$c], array_filter($this->solutions_essayees ?? [], fn ($c) => isset(self::SOLUTIONS[$c]))));
+        return array_values(array_map(fn ($c) => liste_choix('besoin_solutions')[$c], array_filter($this->solutions_essayees ?? [], fn ($c) => isset(self::SOLUTIONS[$c]))));
     }
 
     /**
@@ -103,6 +103,20 @@ class BesoinFormation extends Model
         return $c !== [] && ! array_filter($c, fn ($x) => self::CAUSES[$x][1]);
     }
 
+    /** Période souhaitée lisible (11/11/2026) : dates du calendrier, sinon l'ancien texte libre. */
+    public function periodeSouhaiteeLisible(): ?string
+    {
+        if ($this->date_debut_souhaitee) {
+            $fin = $this->date_fin_souhaitee;
+
+            return $fin && ! $fin->isSameDay($this->date_debut_souhaitee)
+                ? 'du '.date_fr($this->date_debut_souhaitee).' au '.date_fr($fin)
+                : 'le '.date_fr($this->date_debut_souhaitee);
+        }
+
+        return $this->periode_souhaitee;
+    }
+
     protected function casts(): array
     {
         return [
@@ -112,6 +126,8 @@ class BesoinFormation extends Model
             'soumis_le' => 'datetime',
             'duree_estimee_jours' => 'decimal:1',
             'annee' => 'integer',
+            'date_debut_souhaitee' => 'date',
+            'date_fin_souhaitee' => 'date',
         ];
     }
 

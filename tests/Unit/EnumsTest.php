@@ -29,10 +29,18 @@ class EnumsTest extends TestCase
                 $this->assertArrayHasKey($p, CataloguePermissions::PERMISSIONS, "$code → $p");
             }
         }
-        $this->assertCount(7, CataloguePermissions::ROLES);
-        // Aucun rôle ne détient toutes les permissions (pas de super-administrateur universel)
-        foreach (CataloguePermissions::ROLES as [, , $perms]) {
-            $this->assertLessThan(count(CataloguePermissions::PERMISSIONS), count($perms));
+        $this->assertSame(['dsi', 'responsable_drh', 'chef_service', 'agent'], array_keys(CataloguePermissions::ROLES), 'Rôles de départ (11/11/2026).');
+        foreach (CataloguePermissions::ANCIENS_ROLES as $code => [, , $perms]) {
+            foreach ($perms as $p) {
+                $this->assertArrayHasKey($p, CataloguePermissions::PERMISSIONS, "$code → $p");
+            }
         }
+        // Seul le rôle « dsi » détient tous les droits (décision du 10/11/2026) ; aucun autre rôle n'est universel
+        foreach (CataloguePermissions::ROLES as $code => [, , $perms]) {
+            $this->assertLessThan(count(CataloguePermissions::PERMISSIONS), count($perms), $code);
+        }
+        $this->assertNotContains('espace.personnel', CataloguePermissions::tousLesDroits());
+        $this->assertContains('utilisateurs.gerer', CataloguePermissions::tousLesDroits());
+        $this->assertCount(count(CataloguePermissions::PERMISSIONS) - count(CataloguePermissions::HORS_DSI), CataloguePermissions::tousLesDroits());
     }
 }

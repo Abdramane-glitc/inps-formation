@@ -3,14 +3,12 @@
 namespace App\Support;
 
 /**
- * Catalogue des permissions applicatives et proposition initiale de rôles.
- * Les rôles sont une PROPOSITION : l'administrateur technique adapte les attributions
- * depuis l'écran « Rôles et permissions » (voir docs/DECISIONS_A_VALIDER.md).
+ * Catalogue des permissions (droits) et rôles de départ.
  *
- * Organisation retenue par l'INPS (21/10/2026) : deux profils seulement.
- *  - la RH gère tout : son compte cumule « Responsable DRH / formation » et « Administrateur technique » ;
- *  - le responsable de structure déclare les besoins de son service.
- * Les autres rôles restent disponibles pour une organisation future, sans être attribués.
+ * Organisation simplifiée (11/11/2026) : les droits sont donnés aux rôles, les rôles aux utilisateurs, un seul rôle
+ * par personne. La DSI crée et modifie les rôles dans Administration › Rôles et droits ; elle seule gère les comptes
+ * et les rôles (droits RESERVES_DSI). Rôles de départ : DSI, RH, Responsable de structure, Agent.
+ * (Avant : profils composés de plusieurs rôles et droits personnalisés compte par compte.)
  *
  * Depuis la version 1.5.0, une formation se déroule en trois étapes (formation, participants, attestations) :
  * plus de présences jour par jour (permissions « presences.* » retirées). Les évaluations reviennent en 1.9.0 sous une
@@ -49,6 +47,8 @@ final class CataloguePermissions
 
         'attestations.emettre' => ['Formations', 'Émettre et annuler les attestations', true],
         'diplomantes.gerer' => ['Formations', 'Enregistrer et suivre les formations diplômantes des agents (licence, master, doctorat…)', false],
+        // 11/11/2026 : gestion des stages (service SFPPS)
+        'stages.gerer' => ['Stages', 'Gérer les stages : demandes, programmes, rapports, évaluations et attestations de stage', false],
 
         // 1.9.0 : évaluations à chaud (RH, depuis les fiches papier) et à 3–6 mois (responsable de structure)
         'evaluations.gerer' => ['Évaluations', 'Vérifier en fin de formation que les participants ont compris, et suivre les évaluations à 3–6 mois', false],
@@ -62,40 +62,91 @@ final class CataloguePermissions
 
         'parametres.gerer' => ['Paramétrage', 'Gérer les référentiels et paramètres métier', true],
         'utilisateurs.gerer' => ['Administration', 'Gérer les comptes utilisateurs', true],
-        'roles.gerer' => ['Administration', 'Attribuer le profil RH et consulter les droits', true],
+        'roles.gerer' => ['Administration', 'Gérer les rôles et décider des droits de chacun', true],
         'audit.voir' => ['Administration', 'Consulter le journal d\'audit', true],
         'audit.exporter' => ['Administration', 'Exporter le journal d\'audit', true],
         'systeme.superviser' => ['Administration', 'Superviser l\'état technique (santé, sauvegardes)', true],
     ];
 
-    /** Proposition initiale : code => [nom, description, permissions] */
+    /** Droits réservés au profil DSI : ils ne s'accordent pas un par un à un autre compte (10/11/2026). */
+    public const RESERVES_DSI = ['utilisateurs.gerer', 'roles.gerer'];
+
+    /**
+     * Droits propres à un rôle de terrain, laissés hors du rôle « dsi » : l'espace personnel de l'agent, et les droits
+     * « de son service » du responsable de structure (ils déclenchent les notifications destinées aux responsables ;
+     * la DSI voit déjà tout avec les droits « tous les services »).
+     */
+    public const HORS_DSI = ['espace.personnel', 'agents.voir_service', 'besoins.voir_service', 'evaluations.froid'];
+
+    /** Droits du rôle « dsi » : tout le catalogue, sauf HORS_DSI. @return list<string> */
+    public static function tousLesDroits(): array
+    {
+        return array_values(array_diff(array_keys(self::PERMISSIONS), self::HORS_DSI));
+    }
+
+    /**
+     * Rôles de départ (11/11/2026 : droits → rôles → utilisateurs, un seul rôle par personne). Ils sont créés une fois ;
+     * ensuite la DSI les modifie dans Administration › Rôles et droits et peut en créer d'autres.
+     * « dsi » reçoit toujours tous les droits (voir tousLesDroits) ; « dsi » et « agent » ne se modifient ni ne se suppriment.
+     * code => [nom, description, permissions]
+     */
     public const ROLES = [
+        'dsi' => ['DSI', 'Direction des systèmes d\'information : tous les droits ; seule à gérer les comptes et les rôles.', []],
+        'responsable_drh' => ['RH', 'Gère les formations : demandes, formations, participants, convocations, attestations, personnel, rapports et paramètres.', [
+            'tableau_bord.voir', 'agents.voir_tous', 'agents.gerer', 'agents.importer', 'agents.exporter',
+            'besoins.voir_tous', 'besoins.creer', 'besoins.creer_tous_services', 'besoins.instruire',
+            'actions.voir', 'actions.gerer',
+            'organismes.voir', 'organismes.gerer', 'organismes.contrats', 'inscriptions.gerer',
+            'attestations.emettre', 'documents.confidentiels', 'rapports.voir',
+            'parametres.gerer', 'evaluations.gerer', 'diplomantes.gerer', 'stages.gerer',
+        ]],
+        'chef_service' => ['Responsable de structure', 'Fait les demandes de formation de son service et suit les formations de ses agents.', [
+            'agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid',
+        ]],
+        'agent' => ['Agent', 'Consulte ses formations et ses convocations, et voit si son attestation est délivrée.', [
+            'espace.personnel',
+        ]],
+    ];
+
+    /** Rôles qui ne se modifient ni ne se suppriment depuis l'application. */
+    public const VERROUILLES = ['dsi', 'agent'];
+
+    /** Droits qui obligent à indiquer le service de la personne (ils portent sur « son service »). */
+    public const DROITS_DE_SERVICE = ['agents.voir_service', 'besoins.voir_service', 'evaluations.froid'];
+
+    /**
+     * Anciens rôles (avant le 11/11/2026), supprimés de la base s'ils ne sont plus attribués. Gardés ici pour mémoire
+     * et pour les tests qui les utilisent encore. code => [nom, description, permissions]
+     */
+    public const ANCIENS_ROLES = [
         'admin_technique' => ['Administrateur technique', 'Configuration technique, comptes, permissions et supervision.', [
             'utilisateurs.gerer', 'roles.gerer', 'audit.voir', 'audit.exporter', 'systeme.superviser', 'tableau_bord.voir',
         ]],
         'admin_fonctionnel' => ['Administrateur fonctionnel', 'Référentiels, paramètres métier et organisation.', [
             'parametres.gerer', 'tableau_bord.voir', 'agents.voir_tous', 'agents.gerer', 'agents.importer', 'organismes.voir', 'organismes.gerer',
         ]],
-        'responsable_drh' => ['Responsable DRH / formation', 'Gestionnaire principal : demandes, organisation des formations, participants, évaluations, attestations, paramètres et rapports.', [
-            'tableau_bord.voir', 'agents.voir_tous', 'agents.gerer', 'agents.importer', 'agents.exporter',
-            'besoins.voir_tous', 'besoins.creer', 'besoins.creer_tous_services', 'besoins.instruire',
-            'actions.voir', 'actions.gerer',
-            'organismes.voir', 'organismes.gerer', 'organismes.contrats', 'inscriptions.gerer',
-            'attestations.emettre', 'documents.confidentiels', 'rapports.voir',
-            'parametres.gerer', 'evaluations.gerer', 'diplomantes.gerer',
-        ]],
-        'chef_service' => ['Responsable de structure', 'Création et suivi des demandes relevant de son service.', [
-            'agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid',
-        ]],
         'autorite_validation' => ['Autorité de validation', 'Consultation des demandes, des formations et des rapports.', [
             'tableau_bord.voir', 'besoins.voir_tous', 'actions.voir', 'rapports.voir',
-        ]],
-        'agent' => ['Agent', 'Consultation de ses propres formations et documents autorisés.', [
-            'espace.personnel',
         ]],
         'auditeur' => ['Auditeur / contrôleur', 'Consultation des éléments autorisés, sans modification métier.', [
             'tableau_bord.voir', 'agents.voir_tous', 'besoins.voir_tous', 'actions.voir', 'organismes.voir',
             'rapports.voir', 'audit.voir', 'audit.exporter',
         ]],
     ];
+
+    /**
+     * Droits que la DSI peut cocher dans un rôle, groupés par thème : tout le catalogue, sauf l'espace personnel
+     * des agents et les droits réservés à la DSI. @return array<string, array<string, string>> module => [code => libellé]
+     */
+    public static function droitsAttribuables(): array
+    {
+        $groupes = [];
+        foreach (self::PERMISSIONS as $code => [$module, $libelle]) {
+            if ($code !== 'espace.personnel' && ! in_array($code, self::RESERVES_DSI, true)) {
+                $groupes[$module][$code] = $libelle;
+            }
+        }
+
+        return $groupes;
+    }
 }

@@ -12,7 +12,20 @@
                     <x-champ nom="service_id" libelle="Service demandeur" type="select" :valeur="$besoin->service_id" :options="\App\Models\Service::optionsParDirection()" :requis="true" />
                 @endif
                 <x-champ nom="intitule" libelle="Formation souhaitée" :valeur="$besoin->intitule" :requis="true" aide="Le nom de la formation, en quelques mots. Exemple : « Excel pour le suivi des cotisations »." />
-                <x-champ class="max-w-sm" nom="periode_souhaitee" libelle="Période souhaitée" :valeur="$besoin->periode_souhaitee" aide="Exemple : avant juin, 2e trimestre…" />
+                <fieldset class="max-w-sm">
+                    <legend class="text-sm font-semibold">Période souhaitée</legend>
+                    <div class="grid grid-cols-2 gap-3 mt-1">
+                        <x-champ nom="date_debut_souhaitee" libelle="Du" type="date" :valeur="$besoin->date_debut_souhaitee" :attrs="['min' => now()->format('Y-m-d')]" />
+                        <x-champ nom="date_fin_souhaitee" libelle="Au" type="date" :valeur="$besoin->date_fin_souhaitee" :attrs="['min' => now()->format('Y-m-d')]" />
+                    </div>
+                    <p class="aide">Facultatif : cliquez dans la case pour choisir les dates dans le calendrier. Pour un seul jour, remplissez seulement « Du ».</p>
+                    @if (! $besoin->date_debut_souhaitee && $besoin->periode_souhaitee)<p class="aide">Période indiquée auparavant : « {{ $besoin->periode_souhaitee }} ».</p>@endif
+                </fieldset>
+                <div class="grid grid-cols-2 gap-3 max-w-sm">
+                    <x-champ nom="heure_debut_souhaitee" libelle="Heure de début" type="time" :valeur="$besoin->heure_debut_souhaitee ? substr($besoin->heure_debut_souhaitee, 0, 5) : null" />
+                    <x-champ nom="heure_fin_souhaitee" libelle="Heure de fin" type="time" :valeur="$besoin->heure_fin_souhaitee ? substr($besoin->heure_fin_souhaitee, 0, 5) : null" />
+                </div>
+                <p class="aide -mt-2 max-w-sm">Facultatif : les horaires souhaités pour la formation (exemple : de 08:30 à 16:00).</p>
             </div>
         </x-carte>
 
@@ -39,7 +52,7 @@
                 <fieldset>
                     <legend class="font-semibold">Quelle est la gravité du problème ? <span class="text-erreur" aria-hidden="true">*</span></legend>
                     <div class="flex flex-wrap gap-x-5 gap-y-1 mt-1 text-sm">
-                        @foreach (\App\Models\BesoinFormation::GRAVITES as $v => $lib)<label class="font-normal flex gap-2 items-center"><input type="radio" name="gravite" value="{{ $v }}" @checked(old('gravite', $besoin->gravite) === $v)> {{ $lib }}</label>@endforeach
+                        @foreach (liste_choix('besoin_gravites') as $v => $lib)<label class="font-normal flex gap-2 items-center"><input type="radio" name="gravite" value="{{ $v }}" @checked(old('gravite', $besoin->gravite) === $v)> {{ $lib }}</label>@endforeach
                     </div>
                     @error('gravite')<p class="erreur-champ"><x-icone nom="erreur" class="h-3.5 w-3.5 mt-0.5" />{{ $message }}</p>@enderror
                 </fieldset>
@@ -54,7 +67,7 @@
                     <legend class="font-semibold">Qu'avez-vous déjà essayé pour régler ce problème ? <span class="text-erreur" aria-hidden="true">*</span></legend>
                     @php $solutions = collect(old('solutions_essayees', $besoin->solutions_essayees ?? [])); @endphp
                     <div class="flex flex-wrap gap-x-5 gap-y-1 mt-1 text-sm">
-                        @foreach (\App\Models\BesoinFormation::SOLUTIONS as $v => $lib)<label class="font-normal flex gap-2 items-center"><input type="checkbox" name="solutions_essayees[]" value="{{ $v }}" @checked($solutions->contains($v))> {{ $lib }}</label>@endforeach
+                        @foreach (liste_choix('besoin_solutions') as $v => $lib)<label class="font-normal flex gap-2 items-center"><input type="checkbox" name="solutions_essayees[]" value="{{ $v }}" @checked($solutions->contains($v))> {{ $lib }}</label>@endforeach
                     </div>
                     @error('solutions_essayees')<p class="erreur-champ"><x-icone nom="erreur" class="h-3.5 w-3.5 mt-0.5" />{{ $message }}</p>@enderror
                 </fieldset>
@@ -65,10 +78,10 @@
 
         <x-carte titre="Agents à former">
             @if ($nbAgents > 0)
-                <x-choix-agents :liste="$agents" :choisis="$agentsChoisis" :url="route('agents.choisir')" id="agents" :erreur="$errors->has('agents')" />
+                <x-choix-agents :liste="$agents" :choisis="$agentsChoisis" :prioritaires="$agentsPrioritaires" :titre-prioritaires="$titrePrioritaires" :url="route('agents.choisir')" id="agents" :erreur="$errors->has('agents')" />
                 @error('agents')<p class="erreur-champ"><x-icone nom="erreur" class="h-3.5 w-3.5 mt-0.5" />{{ $message }}</p>@else<p class="aide">{{ $agents !== null ? 'Cochez chaque agent à former.' : 'Ajoutez chaque agent à former.' }} Le nombre de participants est calculé automatiquement.</p>@enderror
             @else
-                <div class="message message-alerte"><x-icone nom="attention" class="h-5 w-5 flex-none" /><div>Aucun agent n'est enregistré pour votre service : demandez à la RH de les ajouter dans « Personnel ».</div></div>
+                <div class="message message-alerte"><x-icone nom="attention" class="h-5 w-5 flex-none" /><div>Aucun agent n'est enregistré : demandez à la RH de les ajouter dans « Personnel ».</div></div>
             @endif
         </x-carte>
 

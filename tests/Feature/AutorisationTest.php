@@ -8,7 +8,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\BesoinService;
-use App\Support\Profils;
+use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -80,7 +80,7 @@ class AutorisationTest extends TestCase
     {
         $chef = $this->utilisateur('chef_service');
         $b = $this->besoin($this->service1->id, $chef);
-        $this->actingAs($chef)->post(route('besoins.accepter', $b), ['date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertForbidden();
+        $this->actingAs($chef)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => '2026-11-02', 'date_fin' => '2026-11-02'])->assertForbidden();
         $this->actingAs($chef)->post(route('besoins.transition', $b), ['action' => 'rejet', 'commentaire' => 'Non'])->assertForbidden();
         $this->assertSame('soumise', $b->fresh()->statut->value);
     }
@@ -102,15 +102,16 @@ class AutorisationTest extends TestCase
 
     public function test_un_administrateur_ne_peut_pas_modifier_ses_propres_roles(): void
     {
-        $admin = $this->utilisateur('admin_technique');
+        $admin = $this->utilisateur('dsi');
+        $dsi = $this->role('dsi')->id;
         $drh = Role::where('code', 'responsable_drh')->value('id');
-        $this->actingAs($admin)->put(route('admin.utilisateurs.update', $admin), ['name' => $admin->name, 'email' => $admin->email, 'profil' => 'rh'])
-            ->assertSessionHas('erreur', 'Vous ne pouvez pas modifier votre propre profil.');
+        $this->actingAs($admin)->put(route('admin.utilisateurs.update', $admin), ['name' => $admin->name, 'email' => $admin->email, 'role_id' => $drh])
+            ->assertSessionHas('erreur', 'Vous ne pouvez pas modifier votre propre rôle.');
         $this->assertFalse($admin->fresh()->roles->contains('id', $drh));
-        // Un champ « roles » envoyé à la main est ignoré
-        $this->actingAs($admin)->put(route('admin.utilisateurs.update', $admin), ['name' => $admin->name, 'email' => $admin->email, 'profil' => 'conserver', 'roles' => [$drh]])
+        // Un champ « roles » envoyé à la main est ignoré ; son propre nom se modifie
+        $this->actingAs($admin)->put(route('admin.utilisateurs.update', $admin), ['name' => 'Renommé', 'email' => $admin->email, 'role_id' => $dsi, 'roles' => [$drh]])
             ->assertSessionHas('succes');
-        $this->assertFalse($admin->fresh()->roles->contains('id', $drh));
+        $this->assertSame(['dsi'], $admin->fresh()->roles->pluck('code')->all());
     }
 
     public function test_attribution_d_un_role_d_administration_reservee_a_roles_gerer(): void
@@ -120,18 +121,18 @@ class AutorisationTest extends TestCase
         $gest = $this->utilisateur('gestion_comptes');
         $cible = $this->utilisateur('auditeur'); // un compte d'agent se gère depuis Personnel (2.3.0)
         $this->actingAs($gest)->put(route('admin.utilisateurs.update', $cible), ['name' => $cible->name, 'email' => $cible->email,
-            'profil' => 'rh'])->assertForbidden();
-        $this->assertFalse($cible->fresh()->roles->contains('code', 'admin_technique'));
+            'role_id' => $this->role('dsi')->id])->assertForbidden();
+        $this->assertFalse($cible->fresh()->roles->contains('code', 'dsi'));
         // Un rôle métier reste attribuable
         $this->actingAs($gest)->put(route('admin.utilisateurs.update', $cible), ['name' => $cible->name, 'email' => $cible->email,
-            'profil' => 'chef_service', 'service_id' => $this->service1->id])->assertSessionHas('succes');
+            'role_id' => $this->role('chef_service')->id, 'service_id' => $this->service1->id])->assertSessionHas('succes');
         $this->assertSame(['chef_service'], $cible->fresh()->roles->pluck('code')->all());
         $this->assertDatabaseHas('audit_logs', ['action' => 'utilisateur.droits', 'objet_id' => $cible->id]);
     }
 
     public function test_le_dernier_administrateur_technique_ne_peut_etre_desactive(): void
     {
-        $admin1 = $this->utilisateur('admin_technique');
+        $admin1 = $this->utilisateur('dsi');
         $gest = Role::create(['code' => 'comptes', 'nom' => 'Comptes']);
         $gest->permissions()->sync(Permission::whereIn('code', ['utilisateurs.gerer', 'roles.gerer'])->pluck('id'));
         $autre = $this->utilisateur('comptes');
@@ -140,18 +141,15 @@ class AutorisationTest extends TestCase
         $this->actingAs($admin1)->post(route('admin.utilisateurs.activation', $admin1), ['actif' => 0])->assertSessionHas('erreur');
     }
 
-    public function test_les_roles_ne_sont_plus_modifiables_depuis_l_application(): void
+    public function test_seule_la_dsi_gere_les_roles(): void
     {
-        $admin = $this->utilisateur('admin_technique');
-        $role = Role::where('code', 'admin_technique')->first();
-        foreach (['admin.roles.store', 'admin.roles.edit', 'admin.roles.update', 'admin.roles.destroy'] as $nom) {
-            $this->assertFalse(\Route::has($nom), $nom);
-        }
-        $this->actingAs($admin)->put('/administration/roles/'.$role->id, ['nom' => 'X', 'permissions' => Permission::pluck('id')->all()])->assertNotFound();
-        $this->assertFalse($admin->fresh()->aPermission('actions.gerer'));
-        // Lecture seule : qui peut faire quoi
-        $this->actingAs($admin)->get(route('admin.roles.index'))->assertOk()->assertSee('Qui peut faire quoi')
-            ->assertSee('Décider des demandes')->assertDontSee('Nouveau rôle')->assertDontSee('Supprimer');
+        // Depuis le 11/11/2026, les rôles se créent et se modifient depuis l'application, par la DSI seulement
+        $rh = $this->utilisateur('responsable_drh');
+        $this->actingAs($rh)->get(route('admin.roles.index'))->assertForbidden();
+        $this->actingAs($rh)->post(route('admin.roles.store'), ['nom' => 'X', 'droits' => ['actions.gerer']])->assertForbidden();
+        $this->assertDatabaseMissing('roles', ['nom' => 'X']);
+        $this->actingAs($this->utilisateur('dsi'))->get(route('admin.roles.index'))->assertOk()->assertSee('Qui peut faire quoi')
+            ->assertSee('Décider des demandes')->assertSee('Nouveau rôle');
     }
 
     public function test_desactivation_d_un_compte_ferme_ses_sessions(): void
@@ -166,16 +164,17 @@ class AutorisationTest extends TestCase
 
     public function test_mot_de_passe_temporaire_genere_par_l_administrateur(): void
     {
-        $admin = $this->utilisateur('admin_technique');
-        $this->actingAs($admin)->post(route('admin.utilisateurs.store'), ['name' => 'Sans service', 'email' => 'x@exemple.invalid', 'profil' => 'chef_service'])
+        $admin = $this->utilisateur('dsi');
+        $chef = $this->role('chef_service')->id;
+        $this->actingAs($admin)->post(route('admin.utilisateurs.store'), ['name' => 'Sans service', 'email' => 'x@exemple.invalid', 'role_id' => $chef])
             ->assertSessionHasErrors('service_id');
-        $this->actingAs($admin)->post(route('admin.utilisateurs.store'), ['name' => 'Nouveau', 'email' => 'nouveau@exemple.invalid', 'profil' => 'chef_service', 'service_id' => $this->service1->id])
+        $this->actingAs($admin)->post(route('admin.utilisateurs.store'), ['name' => 'Nouveau', 'email' => 'nouveau@exemple.invalid', 'role_id' => $chef, 'service_id' => $this->service1->id])
             ->assertSessionHas('mot_de_passe_temporaire');
         $u = User::where('email', 'nouveau@exemple.invalid')->first();
         $this->assertTrue($u->doit_changer_mot_de_passe);
         $this->assertTrue($u->aPermission('besoins.creer'));
         $this->assertSame($this->service1->direction_id, $u->direction_id, 'Direction déduite du service.');
-        $this->assertSame('Responsable de structure', Profils::affichage($u));
+        $this->assertSame('Responsable de structure', Roles::affichage($u));
     }
 
     public function test_permission_retiree_du_role_prend_effet(): void

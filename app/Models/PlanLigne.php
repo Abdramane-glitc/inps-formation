@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Formation prévue au plan annuel. Son état se déduit de la formation qui la réalise (actions_formation.ligne_plan_id) :
+ * Formation prévue au plan d'une année (depuis le 11/11/2026 : l'année d'une action du plan triennal). Son état se déduit de la formation qui la réalise (actions_formation.ligne_plan_id) :
  * prévue (aucune formation), programmée, terminée ou annulée.
  */
 class PlanLigne extends Model
@@ -18,7 +18,12 @@ class PlanLigne extends Model
 
     protected $table = 'plan_annuel_lignes';
 
-    protected $fillable = ['intitule', 'periode', 'service_id', 'nb_agents', 'type', 'organisme_id', 'observations'];
+    protected $fillable = ['intitule', 'periode', 'lieu', 'service_id', 'nb_agents', 'montant', 'type', 'organisme_id', 'observations'];
+
+    protected function casts(): array
+    {
+        return ['nb_agents' => 'integer', 'montant' => 'integer'];
+    }
 
     /** code => libellé, dans l'ordre de l'année */
     public const PERIODES = [
@@ -34,6 +39,23 @@ class PlanLigne extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanAnnuel::class, 'plan_id');
+    }
+
+    /** Action du plan triennal dont cette ligne est l'année (11/11/2026). */
+    public function action(): BelongsTo
+    {
+        return $this->belongsTo(PlanAction::class, 'plan_action_id')->withTrashed();
+    }
+
+    /** Budget de l'année en FCFA : effectif × coût par agent, ou montant fixe ; null s'il manque une donnée. */
+    public function budget(): ?int
+    {
+        $a = $this->action;
+        if ($a && $a->mode_budget === 'par_agent') {
+            return $a->cout_par_agent && $this->nb_agents ? $this->nb_agents * $a->cout_par_agent : null;
+        }
+
+        return $this->montant ?: null;
     }
 
     public function service(): BelongsTo

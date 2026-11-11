@@ -63,6 +63,10 @@ class ConvocationService
         if (in_array($s->statut, [StatutSession::Terminee, StatutSession::Annulee], true)) {
             throw new RegleMetierException('La formation est '.mb_strtolower($s->statut->libelle()).' : il n\'y a plus de convocation à envoyer.');
         }
+        if (! $s->heure_debut || ! $s->heure_fin) {
+            // 10/11/2026 : la convocation indique l'heure ; on ne convoque plus avec « Horaires : à préciser »
+            throw new RegleMetierException('Indiquez d\'abord les horaires de la formation (heure de début et de fin, dans « Modifier ») : ils figurent sur la convocation.');
+        }
         $etat = $this->etat($s);
         $rectificative = $etat['a_reconvoquer'];
         $q = $s->participantsActifs()->with(['agent.service', 'agent.user']);
@@ -169,6 +173,6 @@ class ConvocationService
     {
         $s->loadMissing(['action', 'formateurs']);
 
-        return $this->export->pdfBinaire('pdf.convocation', ['s' => $s, 'inscriptions' => $inscriptions->each(fn (Inscription $i) => $i->loadMissing('agent.service')), 'rectificative' => $rectificative]);
+        return $this->export->pdfBinaire('pdf.convocation', ['s' => $s, 'inscriptions' => $inscriptions->each(fn (Inscription $i) => $i->loadMissing(['agent.service', 'agent.direction'])), 'rectificative' => $rectificative]);
     }
 }

@@ -77,9 +77,10 @@ class ActionFormation extends Model
         }
         $sid = $u->service_id;
 
+        // Formations demandées par son service, ou suivies par des agents de son périmètre (même règle que Agent::visiblesPar)
         return $q->where(fn ($w) => $w->whereHas('besoin', fn ($b) => $b->where('service_id', $sid))
             ->orWhereHas('sessions.inscriptions', fn ($i) => $i->whereIn('statut', SessionFormation::STATUTS_OCCUPANT_PLACE)
-                ->whereHas('agent', fn ($a) => $a->where('service_id', $sid))));
+                ->whereHas('agent', fn ($a) => $a->visiblesPar($u))));
     }
 
     public function estVisiblePar(User $u): bool

@@ -2,57 +2,52 @@
 
 ## 1. Premier démarrage
 
-### Organisation retenue : deux profils
+### Organisation retenue : droits → rôles → utilisateurs (11/11/2026)
 
-L'INPS a retenu (21/10/2026) une organisation à **deux profils** :
+Les **droits** se donnent aux **rôles**, et chaque **compte a un seul rôle**. Rôles de départ :
 
-| Profil | Rôles attribués au compte | Ce qu'il fait |
-|---|---|---|
-| **RH** (gestionnaire principal) | « Responsable DRH / formation » **et** « Administrateur technique » | Tout : reçoit et décide des demandes, accepte et programme les formations, gère les participants et les attestations, gère les paramètres, les comptes et les sauvegardes |
-| **Responsable de structure** | « Responsable de structure » | Déclare et suit les demandes de formation de son service |
+| Rôle | Ce qu'il fait |
+|---|---|
+| **DSI** | A tous les droits. **Seule** à créer et gérer les comptes et à créer et modifier les rôles ; supervise le journal et les sauvegardes. Ne se modifie pas |
+| **RH** | Reçoit et décide des demandes, programme les formations, gère les participants, les convocations, les attestations, le personnel, les rapports et les paramètres. **Ne gère pas les comptes** |
+| **Responsable de structure** | Déclare et suit les demandes de formation de son service (service obligatoire) |
+| **Agent** | « Mon espace » des agents ; attribué depuis Personnel › Accès des agents. Ne se modifie pas |
 
-Les agents n'ont pas de compte : ils figurent dans le référentiel du personnel et la RH les inscrit aux formations.
-Les autres rôles (administrateur fonctionnel, autorité de validation, auditeur, agent) restent disponibles
-pour une organisation future, sans être attribués.
+La DSI crée d'autres rôles au besoin (Administration → Rôles et droits). Le premier compte DSI se crée en console :
+`php artisan inps:creer-admin`. La DSI peut donner le rôle DSI à un autre compte ; le dernier compte DSI actif ne peut être
+ni désactivé ni privé de son rôle. « Gérer les comptes utilisateurs » et « Gérer les rôles et décider des droits de chacun »
+sont réservés au rôle DSI : ils ne se cochent dans aucun autre rôle.
+(Historique : jusqu'au 11/11/2026, des « profils » regroupaient plusieurs rôles et des droits pouvaient être personnalisés
+compte par compte ; la mise à jour a converti ces cas en rôles, sans rien changer aux droits de chacun. Les anciens rôles
+non attribués — administrateur technique, administrateur fonctionnel, autorité de validation, auditeur — ont été supprimés.)
 
 ### Étapes
 
-1. `php artisan migrate --seed --force` : crée les tables, les 27 permissions, les rôles techniques (dont ceux des deux profils), les nomenclatures et paramètres par défaut.
+1. `php artisan migrate --seed --force` : crée les tables, les permissions, les rôles de départ, les nomenclatures et paramètres par défaut.
    Aucun compte n'est créé.
-2. `php artisan inps:creer-admin --drh` : crée le **compte RH** (profil RH ; e-mail, nom,
-   mot de passe saisi deux fois de façon masquée et contrôlé par la politique). Sans `--drh`, la commande crée un administrateur technique seul.
+2. `php artisan inps:creer-admin` : crée le **compte DSI** (e-mail, nom, mot de passe saisi deux fois de façon masquée et
+   contrôlé par la politique).
 3. Se connecter avec ce compte : identité institutionnelle, référentiels (directions, services, années), import du personnel.
-4. Créer les comptes des responsables de structure (*Administration › Utilisateurs*) avec le profil « Responsable de structure » **et leur service** :
-   un responsable de structure ne voit que les demandes, les agents et les formations de son service.
-5. Pour une deuxième personne de la RH : créer son compte avec le profil « RH ».
-
+4. Créer les comptes (*Administration › Utilisateurs*) : la RH avec le rôle « RH » ; les responsables de structure avec le
+   rôle « Responsable de structure » **et leur service**.
 ## 2. Comptes utilisateurs (permission « Gérer les comptes »)
 
 Administration → Utilisateurs.
 
-- **Créer** : nom, e-mail, **profil** (RH ou Responsable de structure) direction puis service (deux listes : la direction choisie limite les services proposés ; service obligatoire pour un responsable de structure).
+- **Créer** : nom, e-mail, **rôle** (un seul), direction puis service (deux listes : la direction choisie limite les services
+  proposés ; service obligatoire si le rôle contient un droit « de son service », comme Responsable de structure).
   Un **mot de passe temporaire** est affiché une seule fois ; l'utilisateur devra le changer à sa première connexion.
+- **Changer de rôle** : choisir un autre rôle dans la fiche ; l'ancien est remplacé (toujours un seul rôle).
 - **Générer un mot de passe temporaire** : en cas d'oubli lorsque la messagerie n'est pas configurée. Les sessions de l'utilisateur sont fermées.
 - **Désactiver** : l'utilisateur est déconnecté immédiatement ; son historique est conservé.
 - **Supprimer le compte** : seulement pour un compte créé par erreur et **jamais utilisé** (aucune connexion, aucune demande) ;
   la suppression est définitive et journalisée. Sinon, désactiver.
-- Un compte créé avant la version 1.6.0 avec une autre combinaison de rôles affiche « Garder les droits actuels » ; choisir RH ou Responsable de structure pour l'aligner.
-- Garde-fous : on ne modifie pas son propre profil ; on ne désactive ni ne supprime son propre compte ; le dernier administrateur est protégé ;
-  le profil RH (droits d'administration) ne peut être attribué que par un détenteur de « Attribuer le profil RH ».
-- **Personnaliser les droits** (2.0.0) : dans la fiche du compte, bloc « Personnaliser les droits de ce compte ».
-  Cocher « Donner à ce compte des droits différents de ceux de son profil », puis cocher ou décocher les droits (classés par
-  module ; sous chaque droit, le ou les profils qui l'ont par défaut). Le profil reste le point de départ : seuls les écarts
-  sont enregistrés (droits ajoutés, droits retirés). Décocher « Donner à ce compte des droits différents » rend exactement les
-  droits du profil ; choisir un autre profil remet ses droits par défaut. Exemple : une assistante RH avec le profil Responsable de
-  structure, plus « Ajouter et retirer les participants » et « Voir les demandes de tous les services ».
-  Garde-fous : **on ne donne pas un droit qu'on n'a pas soi-même** ; les droits d'administration (gérer les comptes, attribuer
-  le profil RH, superviser) ne s'ajoutent ni ne se retirent sans « Attribuer le profil RH et consulter les droits » ; on ne
-  modifie pas ses propres droits ; le dernier compte capable de gérer les comptes ne peut pas perdre ce droit.
-  Les comptes personnalisés portent la mention « (droits personnalisés) » et sont listés dans Profils et droits.
+- Garde-fous : on ne modifie pas son propre rôle ; on ne désactive ni ne supprime son propre compte ; le dernier compte DSI
+  actif est protégé ; le rôle DSI ne s'attribue ou ne se retire que par la DSI.
+- **Un besoin particulier** (par exemple une assistante RH) : créer un rôle sur mesure dans Rôles et droits, puis l'attribuer.
 - **Formations diplômantes (2.5.0)** : droit « Enregistrer et suivre les formations diplômantes des agents »
-  (`diplomantes.gerer`), donné au profil RH. Il peut être ajouté à un autre compte avec les droits personnalisés.
-- **Nom du profil (2.5.0)** : « Chef de service » devient « Responsable de structure » ; rien ne change pour les comptes
-  existants (même code technique `chef_service`, mêmes droits).
+  (`diplomantes.gerer`), donné au rôle RH ; il peut être coché dans un autre rôle.
+- **Nom du rôle (2.5.0)** : « Chef de service » devient « Responsable de structure » (même code technique `chef_service`).
 - **Années (Référentiels, 2.5.0)** : seulement l'année et « Demandes ouvertes » (case décochée = l'année n'est plus
   proposée dans les demandes).
 - **Sauvegardes** : laisser `BACKUP_PATH` vide (ou supprimer la ligne) range les sauvegardes dans
@@ -69,19 +64,19 @@ Administration → Utilisateurs.
   `php artisan inps:code-agent MATRICULE` affiche un nouveau code.
 - Toutes les opérations sont journalisées.
 
-## 3. Profils et droits (lecture seule depuis la version 1.6.0 ; droits personnalisés listés depuis la 2.0.0)
+## 3. Rôles et droits (11/11/2026, réservé à la DSI)
 
-Administration → Profils et droits. Deux profils fixes, décidés par l'INPS le 22/10/2026 :
+Administration → Rôles et droits.
 
-| Profil | Rôles techniques attribués | Ce qu'il fait |
-|---|---|---|
-| **RH** | Responsable DRH / formation + Administrateur technique | Tout : demandes, formations, participants, attestations, personnel, rapports, paramètres, comptes, journal, sauvegardes, corbeille |
-| **Responsable de structure** | Responsable de structure | Demandes de son service ; consultation des agents et des formations de son service |
-
-L'écran présente le tableau « Qui peut faire quoi », lu en base à partir des rôles réellement attribués. La création, la modification
-et la suppression de rôles depuis l'application sont retirées. Les autres rôles du catalogue (administrateur fonctionnel, autorité de validation,
-auditeur, agent) restent en base pour une organisation future, sans être proposés ; un encadré signale les comptes qui en ont encore.
-Les codes techniques des permissions (`besoins.instruire`, `actions.gerer`…) sont inchangés ; seuls leurs libellés ont été simplifiés.
+- La liste des rôles : description, nombre de droits, nombre de comptes actifs (cliquer pour voir les comptes).
+- **Nouveau rôle** : un nom, une description, puis cocher les droits, rangés par thème. Le rôle est ensuite proposé dans la
+  fiche des comptes.
+- **Modifier** : cocher ou décocher des droits ; **tous les comptes qui ont ce rôle reçoivent aussitôt les nouveaux droits**.
+- **Supprimer** : seulement si plus aucun compte n'a ce rôle (changer d'abord le rôle de ces comptes).
+- Les rôles **DSI** (tous les droits) et **Agent** ne se modifient ni ne se suppriment.
+- Le tableau « Qui peut faire quoi » montre, droit par droit, les rôles qui l'ont.
+- Toute création, modification ou suppression de rôle est enregistrée dans le journal.
+Les codes techniques des permissions (`besoins.instruire`, `actions.gerer`…) sont inchangés.
 
 ## 4. Paramètres (permission « Gérer les référentiels et paramètres »)
 
@@ -113,6 +108,20 @@ un aplat bleu institutionnel et une trame architecturale abstraite.
 
 La couleur de l'interface (par défaut #003B73) se modifie dans le même groupe ; une valeur invalide est ignorée.
 
+## 4 b. Textes et libellés (11/11/2026, permission « Gérer les référentiels et paramètres »)
+
+Administration › Textes et libellés permet de changer des textes **sans toucher au code** :
+
+- **Textes des documents** (attestation, convocation) : titres, texte principal, phrase de fin. Les mots entre accolades
+  sont des repères remplacés par les vraies informations (`{agent}`, `{formation}`, `{periode}`…). Ce qui est entre
+  crochets `[ ]` n'apparaît que si l'information existe : `[ à {lieu}]` donne « à Bamako » ou disparaît.
+- **Menu** : nom de l'application, rubriques et entrées du menu de gauche (les titres dans les pages ne changent pas).
+- **Listes de choix** : texte de chaque choix (parties A/B du plan, gravité, solutions essayées, modalité, niveau, mode et
+  prise en charge des formations diplômantes). Le nombre de choix et leurs codes ne changent pas : les règles restent valables.
+
+Un champ vidé revient au texte d'origine. Chaque enregistrement est inscrit au journal (« Textes et libellés modifiés »).
+Les règles de fonctionnement (validations, calculs, droits) restent dans le code, volontairement.
+
 ## 5. Référentiels
 
 **Structure de l'INPS (1.6.1).** Les directions et services peuvent être créés en une fois : Personnel › Importations ›
@@ -134,11 +143,26 @@ erreur, doublon). Sinon, la ligne indique où il est utilisé (« Utilisé : 12 
 en décochant « Actif ». Les utilisations sont lues dans la structure de la base (toutes les tables qui y font référence) ;
 pour une année, ce sont les demandes, formations et plans de cette année. Chaque suppression est journalisée.
 
-## 6. Plan annuel
+## 6. Plan de formation (triennal, 11/11/2026)
 
-**Depuis la version 1.7.0**, un plan annuel simple est disponible (menu « Plan annuel », géré par la RH avec la permission
-« Créer, modifier, terminer et annuler les formations ») : formations prévues par période, « Programmer », validation en un
-clic sans circuit, export PDF/Excel ; voir `docs/GUIDE_UTILISATEUR.md` § 2 b. Le responsable de structure le consulte pour son service.
+Le plan de formation couvre **toujours 3 ans** (2025-2027, 2028-2030…), comme le fichier Excel de l'INPS. Menu « Plan de
+formation », géré avec la permission « Créer, modifier, terminer et annuler les formations ».
+
+- **Vue 3 ans** : les actions en deux parties (A — formateurs internes, B — cabinets privés), avec pour chaque année l'effectif,
+  la période, le lieu et le budget ; totaux par partie, par année et total général.
+- **Budget obligatoire** : soit « coût par agent × effectif » (ex. 600 000 FCFA par agent), soit un montant fixe par année.
+  Une action sans budget est signalée « À compléter ».
+- **Validation une seule fois pour les 3 ans** : bouton « Valider le plan », refusé tant qu'une action n'a pas de budget.
+  Une action ajoutée après validation est signalée « Ajoutée après validation ».
+- **Vue d'une année** (onglets 2025, 2026…) : « Programmer » fixe dates et heures et crée la formation.
+- **Import du fichier INPS** : Vue 3 ans → « Importer le plan depuis Excel » → aperçu (rien n'est enregistré) → « Importer ».
+  Les formules du fichier ne sont jamais exécutées : `=E6*600000` est lu comme « 600 000 par agent ». Les thèmes sans
+  effectif ni budget sont importés « budget à compléter ».
+- **Export** : Excel dans la présentation INPS (budgets en formules, totaux en SOMME) et PDF.
+- Une demande acceptée s'inscrit au plan depuis sa fiche : « Accepter et inscrire au plan » (partie, année, budget).
+
+Reprise : la migration `2026_11_11_003100_plan_triennal` rattache chaque ancien plan annuel à son cycle de 3 ans ; chaque
+ancienne ligne devient une action (A si interne, sinon B) avec un budget à compléter.
 
 Historique : décision INPS du 21/10/2026 : pour simplifier, le plan annuel et ses circuits de validation ont été retirés. Une demande acceptée
 est directement organisée en formation par la RH. Les menus « Plans annuels » et « Circuits de validation » n'existent plus.
@@ -153,6 +177,26 @@ ce qu'ils ont appris). Les deux évaluations suivent le même modèle depuis la 
 Le rappel « Évaluation de la mise en pratique » est émis par la tâche quotidienne `php artisan inps:echeances`
 (une fois par formation et par service) ; un service sans responsable de structure actif renvoie le rappel à la RH.
 Le délai par défaut (6 mois) est à confirmer (`DECISIONS_A_VALIDER.md`, ligne 10 b).
+
+## 6 c. Stages (11/11/2026, permission « Gérer les stages »)
+
+Menu « Stages » (service SFPPS de la DRH). Un stagiaire n'est pas un agent : ses informations sont sur la fiche du stage.
+
+1. **Nouvelle demande de stage** : stagiaire (nom, téléphone, niveau, filière, école), type de stage, date de la demande.
+   Les structures d'accueil (direction, service ou autre structure, dates, encadreur) peuvent être ajoutées tout de suite ou plus tard.
+2. **Accepter** (il faut au moins une structure d'accueil) ou **Refuser** (avec un motif). Un stage accepté peut être
+   **annulé** (désistement) tant que l'attestation n'est pas délivrée ; une demande refusée ou un stage annulé peut être **rouvert**.
+3. **Programme de stage (PDF)** au modèle de la DRH : durée, structures, répartition, deux signataires, ampliations, note sur le rapport.
+4. **Rapport déposé** : date de dépôt. Le rapport est attendu au plus tard N jours après la fin (Paramètres › Stages, 30 par défaut) ;
+   au-delà, le stage passe en « Rapport en retard ». Le rapport lui-même peut être joint dans « Documents ».
+5. **Évaluation** : la RH reporte la fiche papier de l'encadreur (12 critères notés sur 5, par demi-point). Sous-totaux sur 20 et
+   total sur 60 calculés ; appréciation proposée d'après le total (48 et plus : Très satisfaisant ; 36 : Satisfaisant ; 30 : Passable ;
+   moins : Insuffisant), modifiable. **Fiche d'évaluation (PDF)** : vierge pour l'encadreur, ou remplie.
+6. **Attestation de stage** : délivrée seulement quand le rapport est déposé (référence ATS-AAAA-NNNN), imprimée au modèle INPS.
+
+Réglages : Paramètres › Stages (nom du service, contacts en bas des documents, délai du rapport, titres et noms des deux signataires,
+ampliations) ; Textes et libellés (note « NB » du programme, texte de l'attestation de stage, types de stage, appréciations).
+La liste se filtre par étape (demande reçue, à venir, en cours, rapport attendu, en retard, déposé, attestation délivrée) et s'exporte en Excel.
 
 ## 7. Journal d'audit (permission « Consulter le journal d'audit »)
 

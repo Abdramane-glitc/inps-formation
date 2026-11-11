@@ -13,6 +13,7 @@ use App\Models\BesoinFormation;
 use App\Models\Formateur;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Roles;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -219,9 +220,9 @@ class SuppressionService
         if (BesoinFormation::withTrashed()->where('auteur_id', $cible->id)->exists()) {
             return 'il est l\'auteur de demandes';
         }
-        $admin = Role::where('code', 'admin_technique')->first();
-        if ($admin && $cible->roles()->whereKey($admin->id)->exists()
-            && $admin->users()->where('users.actif', true)->where('users.id', '!=', $cible->id)->doesntExist()) {
+        $admins = Role::where('code', Roles::DSI)->pluck('id');
+        if ($cible->roles()->whereIn('roles.id', $admins)->exists()
+            && User::where('actif', true)->whereKeyNot($cible->id)->whereHas('roles', fn ($q) => $q->whereIn('roles.id', $admins))->doesntExist()) {
             return 'c\'est le dernier compte d\'administration';
         }
 

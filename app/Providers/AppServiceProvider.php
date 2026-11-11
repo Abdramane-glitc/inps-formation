@@ -30,8 +30,10 @@ use App\Models\Nomenclature;
 use App\Models\Organisme;
 use App\Models\Parametre;
 use App\Models\Permission;
+use App\Models\PlanAction;
 use App\Models\PlanAnnuel;
 use App\Models\PlanLigne;
+use App\Models\PlanTriennal;
 use App\Models\Presence;
 use App\Models\PresenceCorrection;
 use App\Models\RappelEnvoye;
@@ -40,6 +42,9 @@ use App\Models\Seance;
 use App\Models\Service;
 use App\Models\SessionChangement;
 use App\Models\SessionFormation;
+use App\Models\Stage;
+use App\Models\StageAffectation;
+use App\Models\StageEvaluation;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -78,10 +83,12 @@ class AppServiceProvider extends ServiceProvider
             'annee' => AnneeReference::class, 'nomenclature' => Nomenclature::class, 'parametre' => Parametre::class,
             'formateur' => Formateur::class, 'contact_organisme' => ContactOrganisme::class, 'convention' => Convention::class,
             'appreciation' => AppreciationPrestataire::class, 'permission' => Permission::class, 'decision' => Decision::class,
-            'plan_annuel' => PlanAnnuel::class, 'plan_ligne' => PlanLigne::class, 'seance' => Seance::class,
+            'plan_annuel' => PlanAnnuel::class, 'plan_ligne' => PlanLigne::class,
+            'plan_triennal' => PlanTriennal::class, 'plan_action' => PlanAction::class, 'seance' => Seance::class,
             'session_changement' => SessionChangement::class, 'inscription_evenement' => InscriptionEvenement::class,
             'presence' => Presence::class, 'presence_correction' => PresenceCorrection::class,
-            'attestation_intervenant' => AttestationIntervenant::class, 'diplomante' => FormationDiplomante::class,
+            'attestation_intervenant' => AttestationIntervenant::class, 'diplomante' => FormationDiplomante::class, 'stage' => Stage::class,
+            'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class,
             'evaluation_satisfaction' => EvaluationSatisfaction::class, 'evaluation_acquis' => EvaluationAcquis::class,
             'evaluation_impact' => EvaluationImpact::class, 'import_ligne' => ImportLigne::class,
             'envoi_email' => EnvoiEmail::class, 'rappel' => RappelEnvoye::class, 'audit_log' => AuditLog::class,
@@ -91,9 +98,11 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Politique de mot de passe (longueur paramétrable, complexité, contrôle des fuites optionnel).
+        // Politique de mot de passe (longueur paramétrable, contrôle des fuites optionnel).
+        // 10/11/2026, décision de l'utilisateur : allégée à 8 caractères avec au moins une lettre et un chiffre
+        // (avant : 12 caractères avec majuscule, minuscule, chiffre et symbole).
         Password::defaults(function () {
-            $r = Password::min(config('inps.securite.mot_de_passe_longueur', 12))->letters()->mixedCase()->numbers()->symbols();
+            $r = Password::min(config('inps.securite.mot_de_passe_longueur', 8))->letters()->numbers();
 
             return config('inps.securite.mot_de_passe_compromis') ? $r->uncompromised() : $r;
         });

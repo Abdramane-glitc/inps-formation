@@ -26,6 +26,7 @@ class Document extends Model
         'session' => SessionFormation::class,
         'organisme' => Organisme::class,
         'diplomante' => FormationDiplomante::class,
+        'stage' => Stage::class,
     ];
 
     protected function casts(): array

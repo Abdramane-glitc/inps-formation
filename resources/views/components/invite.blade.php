@@ -10,6 +10,7 @@
     $couleur = \App\Models\Parametre::valeur('institution.couleur_principale', '#003B73');
     $couleur = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $couleur) ? $couleur : '#003B73';
     $sigle = \App\Models\Parametre::valeur('institution.sigle', 'INPS');
+    $nomApplication = \App\Support\Personnalisation::brut('menu.application', $sigle.' Formation');
     $photo = \App\Support\Identite::url('photo');
     $logo = \App\Support\Identite::url('logo');
     $direction = \App\Models\Parametre::valeur('institution.direction_rh', 'Direction des Ressources humaines');
@@ -21,7 +22,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#021B36">
-    <title>{{ $titre ? $titre.' — ' : '' }}INPS Formation</title>
+    <title>{{ $titre ? $titre.' — ' : '' }}{{ $nomApplication }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="invite-corps">
@@ -59,7 +60,7 @@
                 @else
                     <span class="invite-logo invite-logo-texte" aria-hidden="true">{{ mb_substr($sigle, 0, 4) }}</span>
                 @endif
-                <span class="invite-nom"><strong>INPS Formation</strong><span>Institut National de Prévoyance Sociale du Mali</span></span>
+                <span class="invite-nom"><strong>{{ $nomApplication }}</strong><span>Institut National de Prévoyance Sociale du Mali</span></span>
             </div>
 
             {{ $slot }}

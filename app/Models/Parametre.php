@@ -24,6 +24,7 @@ class Parametre extends Model
         'notifications' => 'Notifications et échéances',
         'exports' => 'Paramètres d\'exportation',
         'conservation' => 'Durées de conservation',
+        'stages' => 'Stages',
     ];
 
     public static function valeur(string $cle, mixed $defaut = null): mixed

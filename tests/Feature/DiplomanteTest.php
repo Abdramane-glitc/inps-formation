@@ -102,7 +102,7 @@ class DiplomanteTest extends TestCase
     {
         $this->assertSame('Responsable de structure', Role::where('code', 'chef_service')->value('nom'));
         $rh = $this->utilisateur('responsable_drh');
-        $rh->roles()->attach(Role::where('code', 'admin_technique')->value('id'));
+        $rh->roles()->attach($this->role('admin_technique')->id);
         $this->actingAs($rh)->get(route('admin.utilisateurs.create'))->assertOk()->assertSee('Responsable de structure')->assertDontSee('Chef de service');
         $this->actingAs($rh)->get(route('admin.roles.index'))->assertOk()->assertSee('Responsable de structure')->assertDontSee('Chef de service');
     }

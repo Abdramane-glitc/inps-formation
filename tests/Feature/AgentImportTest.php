@@ -282,7 +282,8 @@ class AgentImportTest extends TestCase
         $this->actingAs($chef)->get('/agents?service_id='.$this->service2->id)->assertOk()->assertDontSee('AUTRE1')->assertSee('MIEN1');
         $this->actingAs($chef)->get('/agents')->assertSee('Agents de votre service : Service test 1')
             ->assertDontSee('Service test 2')->assertDontSee('name="direction_id"', false);
-        $this->actingAs($chef)->get(route('besoins.create'))->assertSee('MIEN1')->assertDontSee('AUTRE1');
+        // 10/11/2026 : dans une demande, les agents du service viennent d'abord ; les autres sont rangés dans « Ajouter d'autres agents »
+        $this->actingAs($chef)->get(route('besoins.create'))->assertSeeInOrder(['Agents du service Service test 1', 'MIEN1', 'Ajouter d\'autres agents', 'AUTRE1']);
         $this->actingAs($this->utilisateur('responsable_drh'))->get('/agents')->assertSee('<optgroup label="Direction de test">', false);
     }
 }

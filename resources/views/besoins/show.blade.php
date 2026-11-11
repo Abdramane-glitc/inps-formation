@@ -41,19 +41,27 @@
                 <x-dialogue-motif id="accepter" :url="route('besoins.accepter', $b)" titre="Accepter et programmer la formation" bouton="Accepter et programmer" libelle="Accepter et programmer" :motif-requis="false" nom-motif="commentaire" classe-bouton="btn btn-primaire">
                     <p class="text-encre-2">La formation « {{ $b->intitule }} » sera créée et {{ $b->agents->count() ?: 'aucun' }} agent(s) de la demande y seront inscrits.</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label for="accepter_d">Date de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_d" type="date" name="date_debut" required></div>
-                        <div><label for="accepter_f">Date de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_f" type="date" name="date_fin" required></div>
+                        <div><label for="accepter_d">Date de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_d" type="date" name="date_debut" required value="{{ $b->date_debut_souhaitee?->format('Y-m-d') }}"></div>
+                        <div><label for="accepter_f">Date de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_f" type="date" name="date_fin" required value="{{ ($b->date_fin_souhaitee ?? $b->date_debut_souhaitee)?->format('Y-m-d') }}"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label for="accepter_hd">Heure de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_hd" type="time" name="heure_debut" required value="{{ $b->heure_debut_souhaitee ? substr($b->heure_debut_souhaitee, 0, 5) : '' }}"></div>
+                        <div><label for="accepter_hf">Heure de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="accepter_hf" type="time" name="heure_fin" required value="{{ $b->heure_fin_souhaitee ? substr($b->heure_fin_souhaitee, 0, 5) : '' }}"></div>
                     </div>
                     <div><label for="accepter_l">Lieu</label><input id="accepter_l" type="text" name="lieu" maxlength="255" placeholder="Exemple : salle de formation du siège"></div>
                     <div><label for="accepter_o">Organisme formateur</label><select id="accepter_o" name="organisme_id"><option value="">Aucun (formation interne)</option>@foreach ($organismes as $o)<option value="{{ $o->id }}">{{ $o->raison_sociale }}</option>@endforeach</select></div>
                     @include('formations._convoquer-aussitot')
                 </x-dialogue-motif>
-                <x-dialogue-motif id="plan" :url="route('besoins.plan', $b)" titre="Accepter et inscrire au plan annuel" bouton="Accepter et inscrire au plan" libelle="Inscrire au plan" :motif-requis="false" nom-motif="commentaire" classe-bouton="btn btn-secondaire">
+                <x-dialogue-motif id="plan" :url="route('besoins.plan', $b)" titre="Accepter et inscrire au plan" bouton="Accepter et inscrire au plan" libelle="Inscrire au plan" :motif-requis="false" nom-motif="commentaire" classe-bouton="btn btn-secondaire">
                     <p class="text-encre-2">La demande est acceptée ; la formation est prévue au plan, et la RH la programmera plus tard (dates). Le service demandeur est informé.</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label for="plan_a">Plan de l'année</label><select id="plan_a" name="annee">@foreach ([now()->year, now()->year + 1] as $an)<option @selected($an == $b->annee)>{{ $an }}</option>@endforeach</select></div>
-                        <div><label for="plan_p">Période prévue <span class="text-erreur" aria-hidden="true">*</span></label><select id="plan_p" name="periode" required>@foreach (\App\Models\PlanLigne::PERIODES as $k => $v)<option value="{{ $k }}" @selected($k === 'annee')>{{ $v }}</option>@endforeach</select></div>
+                        <div><label for="plan_a">Plan de l'année</label><select id="plan_a" name="annee">@php $anPlan = $b->date_debut_souhaitee?->year ?? $b->annee; @endphp @foreach (collect([now()->year, now()->year + 1, $anPlan])->unique()->sort() as $an)<option @selected($an == $anPlan)>{{ $an }}</option>@endforeach</select></div>
+                        <div><label for="plan_p">Période prévue <span class="text-erreur" aria-hidden="true">*</span></label><select id="plan_p" name="periode" required>@foreach (\App\Models\PlanLigne::PERIODES as $k => $v)<option value="{{ $k }}" @selected($k === ($b->date_debut_souhaitee ? 'M'.$b->date_debut_souhaitee->format('m') : 'annee'))>{{ $v }}</option>@endforeach</select></div>
+                        <div class="col-span-2"><label for="plan_pa">Partie <span class="text-erreur" aria-hidden="true">*</span></label><select id="plan_pa" name="partie" required>@foreach (liste_choix('plan_parties') as $k => $v)<option value="{{ $k }}" @selected($k === 'B')>{{ $k }} — {{ $v }}</option>@endforeach</select></div>
+                        <div><label for="plan_m">Budget <span class="text-erreur" aria-hidden="true">*</span></label><select id="plan_m" name="mode_budget" required>@foreach (\App\Models\PlanAction::MODES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                        <div><label for="plan_c">Coût par agent ou montant (FCFA) <span class="text-erreur" aria-hidden="true">*</span></label><input id="plan_c" type="number" min="1" name="valeur_budget" required></div>
                     </div>
+                    <p class="aide">« Coût par agent » : le budget = {{ $b->agents()->count() ?: $b->nb_participants }} agent(s) × ce coût. « Montant fixe » : le montant total de l'année.</p>
                 </x-dialogue-motif>
                 @endpermission
                 <x-dialogue-motif id="completer" :url="route('besoins.transition', $b)" titre="Demander des précisions" bouton="Demander des précisions" libelle="Renvoyer au responsable de structure" :champs="['action' => 'demande_complement']" nom-motif="commentaire" classe-bouton="btn btn-secondaire" />
@@ -64,7 +72,7 @@
     @elseif ($b->statut === S::AuPlan)
         @php $lp = $b->lignePlan()->with('plan')->first(); @endphp
         <section class="prochaine"><div><h2>{{ auth()->user()->aPermission('actions.gerer') ? 'Prochaine étape' : 'Demande acceptée' }}</h2>
-            <p>Inscrite au plan annuel {{ $lp?->plan?->annee }} — période prévue : {{ $lp?->libellePeriode() ?? '—' }}</p>
+            <p>Inscrite au plan de formation {{ $lp?->plan?->annee }} — période prévue : {{ $lp?->libellePeriode() ?? '—' }}</p>
             <p class="detail">{{ auth()->user()->aPermission('actions.gerer') ? 'Programmez la formation depuis le plan (« Programmer ») quand les dates sont connues.' : 'Les dates seront fixées par la RH ; vous serez notifié.' }}</p></div>
             @if ($lp && auth()->user()->aPermission('actions.voir'))<a class="btn {{ auth()->user()->aPermission('actions.gerer') ? 'btn-primaire' : 'btn-secondaire' }}" href="{{ route('plan.index', ['annee' => $lp->plan->annee]) }}">Voir le plan</a>@endif</section>
     @elseif ($b->statut === S::Rejetee)
@@ -76,8 +84,12 @@
                 <x-dialogue-motif id="programmer" :url="route('besoins.accepter', $b)" titre="Programmer la formation" bouton="Programmer la formation" libelle="Programmer" :motif-requis="false" nom-motif="commentaire" classe-bouton="btn btn-primaire">
                     <p class="text-encre-2">La formation « {{ $b->intitule }} » sera créée et {{ $b->agents->count() ?: 'aucun' }} agent(s) de la demande y seront inscrits.</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label for="programmer_d">Date de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_d" type="date" name="date_debut" required></div>
-                        <div><label for="programmer_f">Date de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_f" type="date" name="date_fin" required></div>
+                        <div><label for="programmer_d">Date de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_d" type="date" name="date_debut" required value="{{ $b->date_debut_souhaitee?->format('Y-m-d') }}"></div>
+                        <div><label for="programmer_f">Date de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_f" type="date" name="date_fin" required value="{{ ($b->date_fin_souhaitee ?? $b->date_debut_souhaitee)?->format('Y-m-d') }}"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label for="programmer_hd">Heure de début <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_hd" type="time" name="heure_debut" required value="{{ $b->heure_debut_souhaitee ? substr($b->heure_debut_souhaitee, 0, 5) : '' }}"></div>
+                        <div><label for="programmer_hf">Heure de fin <span class="text-erreur" aria-hidden="true">*</span></label><input id="programmer_hf" type="time" name="heure_fin" required value="{{ $b->heure_fin_souhaitee ? substr($b->heure_fin_souhaitee, 0, 5) : '' }}"></div>
                     </div>
                     <div><label for="programmer_l">Lieu</label><input id="programmer_l" type="text" name="lieu" maxlength="255" placeholder="Exemple : salle de formation du siège"></div>
                     <div><label for="programmer_o">Organisme formateur</label><select id="programmer_o" name="organisme_id"><option value="">Aucun (formation interne)</option>@foreach ($organismes as $o)<option value="{{ $o->id }}">{{ $o->raison_sociale }}</option>@endforeach</select></div>
@@ -115,7 +127,7 @@
                         <dt>Les agents savent-ils faire ?</dt><dd>{{ \App\Models\BesoinFormation::DIAG_SAVOIR[$b->diag_savoir] ?? '—' }}</dd>
                         <dt>Ont-ils les moyens ?</dt><dd>{{ \App\Models\BesoinFormation::DIAG_OUI_NON[$b->diag_moyens] ?? '—' }}</dd>
                         <dt>Ont-ils le temps ?</dt><dd>{{ \App\Models\BesoinFormation::DIAG_OUI_NON[$b->diag_temps] ?? '—' }}</dd>
-                        <dt>Gravité</dt><dd>{{ \App\Models\BesoinFormation::GRAVITES[$b->gravite] ?? '—' }}</dd>
+                        <dt>Gravité</dt><dd>{{ liste_choix('besoin_gravites')[$b->gravite] ?? '—' }}</dd>
                         <dt>Mesure</dt><dd>Aujourd'hui : {{ $b->situation_actuelle ?? '—' }}<br>Objectif : {{ $b->objectif_vise ?? '—' }}</dd>
                         <dt>Déjà essayé</dt><dd>{{ implode(', ', $b->libellesSolutions()) ?: '—' }}</dd>
                         <dt>Pourquoi une formation ?</dt><dd class="whitespace-pre-line">{{ $b->justification_formation ?? '—' }}</dd>
@@ -131,7 +143,8 @@
                         <dt>Pourquoi cette formation ?</dt><dd class="whitespace-pre-line">{{ $b->contexte ?? '—' }}</dd>
                     @endif
                     <dt>Agents à former</dt><dd>@if ($b->agents->isNotEmpty()){{ $b->agents->count() }} : {{ $b->agents->map(fn ($a) => $a->nom_complet)->implode(', ') }}@else{{ $b->nb_participants ? $b->nb_participants.' (agents non désignés)' : '—' }}@endif</dd>
-                    <dt>Période souhaitée</dt><dd>{{ $b->periode_souhaitee ?? '—' }}</dd>
+                    <dt>Période souhaitée</dt><dd>{{ $b->periodeSouhaiteeLisible() ?? '—' }}</dd>
+                    <dt>Horaires souhaités</dt><dd>{{ $b->heure_debut_souhaitee ? 'de '.substr($b->heure_debut_souhaitee, 0, 5).' à '.substr($b->heure_fin_souhaitee, 0, 5) : '—' }}</dd>
                     {{-- Champs des demandes enregistrées avant la version 1.4.0 : affichés seulement s'ils sont renseignés --}}
                     @foreach (['Domaine' => $b->domaine?->nom, 'Priorité' => $b->priorite?->libelle, 'Type souhaité' => $b->typeFormation?->libelle,
                         'Compétences visées' => $b->competences_visees, 'Objectifs' => $b->objectifs, 'Publics concernés' => $b->publics_concernes,

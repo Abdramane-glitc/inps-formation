@@ -4,11 +4,13 @@ namespace Tests;
 
 use App\Models\AnneeReference;
 use App\Models\Direction;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\SessionFormation;
 use App\Models\User;
 use App\Services\ActionService;
+use App\Support\CataloguePermissions;
 use Database\Seeders\ReferentielInitialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -46,16 +48,32 @@ abstract class TestCase extends BaseTestCase
             'service_id' => ($service ?? $this->service1)->id], $attributs));
         $u->actif = true;
         $u->save();
-        $u->roles()->attach(Role::where('code', $role)->value('id'));
+        $u->roles()->attach($this->role($role)->id);
 
         return $u;
     }
 
-    /** Crée une formation (action + session unique) et renvoie sa session. Par défaut : interne, le lundi 5 octobre 2026, 10 places. */
+    /**
+     * Rôle par son code. Les anciens rôles (supprimés de la base le 11/11/2026) sont recréés à la demande pour les tests
+     * qui les utilisent encore comme jeux de droits.
+     */
+    protected function role(string $code): Role
+    {
+        $r = Role::where('code', $code)->first();
+        if (! $r && isset(CataloguePermissions::ANCIENS_ROLES[$code])) {
+            [$nom, $desc, $perms] = CataloguePermissions::ANCIENS_ROLES[$code];
+            $r = Role::create(['code' => $code, 'nom' => $nom, 'description' => $desc]);
+            $r->permissions()->sync(Permission::whereIn('code', $perms)->pluck('id'));
+        }
+
+        return $r ?? Role::where('code', $code)->firstOrFail();
+    }
+
+    /** Crée une formation (action + session unique) et renvoie sa session. Par défaut : interne, le lundi 5 octobre 2026 de 08:30 à 16:00, 10 places. */
     protected function nouvelleFormation(User $u, array $donnees = []): SessionFormation
     {
         $a = app(ActionService::class)->creerFormation(array_merge(['intitule' => 'Formation test', 'type' => 'interne', 'modalite' => 'presentiel',
-            'date_debut' => '2026-10-05', 'date_fin' => '2026-10-05', 'places' => 10], $donnees), $u);
+            'date_debut' => '2026-10-05', 'date_fin' => '2026-10-05', 'heure_debut' => '08:30', 'heure_fin' => '16:00', 'places' => 10], $donnees), $u);
 
         return $a->session()->firstOrFail();
     }

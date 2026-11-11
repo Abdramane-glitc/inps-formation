@@ -38,7 +38,10 @@ class BesoinRequest extends FormRequest
             'solutions_essayees.*' => ['string', Rule::in(array_keys(BesoinFormation::SOLUTIONS))],
             'justification_formation' => ['required', 'string', 'max:3000'],
             'resultat_attendu' => ['required', 'string', 'max:3000'],
-            'periode_souhaitee' => ['nullable', 'string', 'max:100'],
+            'date_debut_souhaitee' => ['nullable', 'date', 'required_with:date_fin_souhaitee'],
+            'date_fin_souhaitee' => ['nullable', 'date', 'after_or_equal:date_debut_souhaitee'],
+            'heure_debut_souhaitee' => ['nullable', 'date_format:H:i', 'required_with:heure_fin_souhaitee'],
+            'heure_fin_souhaitee' => ['nullable', 'date_format:H:i', 'required_with:heure_debut_souhaitee', 'after:heure_debut_souhaitee'],
             'agents' => ['required', 'array', 'min:1', 'max:500'],
             'agents.*' => ['integer', 'exists:agents,id'],
         ];
@@ -50,7 +53,8 @@ class BesoinRequest extends FormRequest
             'diag_temps' => 'le temps', 'gravite' => 'gravité', 'situation_actuelle' => 'situation actuelle', 'objectif_vise' => 'objectif visé',
             'solutions_essayees' => 'solutions déjà essayées',
             'justification_formation' => 'raison pour laquelle une formation réglerait le problème', 'resultat_attendu' => 'ce que les agents devront savoir faire',
-            'agents' => 'agents à former', 'periode_souhaitee' => 'période souhaitée'];
+            'agents' => 'agents à former', 'date_debut_souhaitee' => 'date de début souhaitée', 'date_fin_souhaitee' => 'date de fin souhaitée',
+            'heure_debut_souhaitee' => 'heure de début', 'heure_fin_souhaitee' => 'heure de fin'];
     }
 
     public function messages(): array

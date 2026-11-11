@@ -7,6 +7,7 @@ use App\Models\Agent;
 use App\Models\BesoinFormation;
 use App\Models\FormationDiplomante;
 use App\Models\Organisme;
+use App\Models\Stage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,6 +54,12 @@ class RechercheController extends Controller
                         ->orWhereHas('agent', fn ($a) => $a->where('nom', 'like', $t)->orWhere('matricule', 'like', $t)))
                     ->latest()->limit(self::LIMITE)->get()
                     ->map(fn ($d) => [$d->libelle('niveau').' — '.$d->intitule, $d->agent->nom_complet.' — '.$d->etablissement, route('diplomantes.show', $d)]);
+            }
+            if ($u->aPermission('stages.gerer')) {
+                $resultats['Stagiaires'] = Stage::where(fn ($w) => $w->where('nom', 'like', $t)->orWhere('prenom', 'like', $t)
+                    ->orWhere('reference', 'like', $t)->orWhere('telephone', 'like', $t))
+                    ->latest()->limit(self::LIMITE)->get()
+                    ->map(fn ($s) => [$s->nom_complet, $s->reference.' — '.Stage::ETAPES[$s->etape()][0], route('stages.show', $s)]);
             }
             $resultats = array_filter($resultats, fn ($l) => $l->isNotEmpty());
         }

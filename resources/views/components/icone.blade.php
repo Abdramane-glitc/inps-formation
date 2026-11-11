@@ -19,6 +19,8 @@
         'formateurs' => '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
         'rapports' => '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
         'parametres' => '<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+        'stages' => '<path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/>',
+        'textes' => '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
         'referentiels' => '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
         'utilisateurs' => '<circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 11.3-7.3"/><circle cx="18" cy="17" r="3"/><path d="M18 12v2M18 20v2M22 17h-2M16 17h-2"/>',
         'roles' => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',

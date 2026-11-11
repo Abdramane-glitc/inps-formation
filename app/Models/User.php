@@ -77,45 +77,20 @@ class User extends Authenticatable
         return $this->belongsTo(Direction::class);
     }
 
-    /** Écarts de droits par rapport au profil (2.0.0) : pivot « accorde » vrai (ajouté) ou faux (retiré). */
-    public function permissionsPersonnalisees(): BelongsToMany
-    {
-        return $this->belongsToMany(Permission::class, 'permission_user')->withPivot(['accorde', 'attribue_par'])->withTimestamps();
-    }
-
-    /** Droits du profil (rôles), avant personnalisation. @return array<string,bool> */
-    public function permissionsDuProfil(): array
-    {
-        return Permission::query()
-            ->join('permission_role', 'permissions.id', '=', 'permission_role.permission_id')
-            ->join('role_user', 'role_user.role_id', '=', 'permission_role.role_id')
-            ->where('role_user.user_id', $this->id)
-            ->pluck('permissions.code')
-            ->mapWithKeys(fn ($c) => [$c => true])
-            ->all();
-    }
-
-    /** Droits ajoutés (true) ou retirés (false) au profil pour ce compte (2.0.0). @return array<string,bool> */
-    public function droitsPersonnalises(): array
-    {
-        return Permission::query()->join('permission_user', 'permissions.id', '=', 'permission_user.permission_id')
-            ->where('permission_user.user_id', $this->id)->pluck('permission_user.accorde', 'permissions.code')
-            ->map(fn ($v) => (bool) $v)->all();
-    }
-
-    /** Droits effectifs : ceux du profil, plus les droits ajoutés, moins les droits retirés. @return array<string,bool> */
+    /**
+     * Droits du compte : ceux de son rôle (11/11/2026 : droits → rôles → utilisateurs ; les droits personnalisés
+     * compte par compte de la version 2.0.0 ont été repris dans des rôles). @return array<string,bool>
+     */
     public function permissionCodes(): array
     {
         if ($this->permissionsCache === null) {
-            $codes = $this->permissionsDuProfil();
-            foreach ($this->droitsPersonnalises() as $code => $accorde) {
-                if ($accorde) {
-                    $codes[$code] = true;
-                } else {
-                    unset($codes[$code]);
-                }
-            }
-            $this->permissionsCache = $codes;
+            $this->permissionsCache = Permission::query()
+                ->join('permission_role', 'permissions.id', '=', 'permission_role.permission_id')
+                ->join('role_user', 'role_user.role_id', '=', 'permission_role.role_id')
+                ->where('role_user.user_id', $this->id)
+                ->pluck('permissions.code')
+                ->mapWithKeys(fn ($c) => [$c => true])
+                ->all();
         }
 
         return $this->permissionsCache;

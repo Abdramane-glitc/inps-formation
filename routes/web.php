@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ParametreController;
 use App\Http\Controllers\Admin\ReferentielController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SystemeController;
+use App\Http\Controllers\Admin\TexteController;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\ApresFormationController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\StageController;
 use App\Http\Controllers\SuppressionController;
 use App\Http\Controllers\TableauBordController;
 use App\Models\Document;
@@ -155,6 +157,28 @@ Route::middleware('auth')->group(function () {
         Route::get('/formations/{formation}/rapport-realisation.pdf', [ApresFormationController::class, 'rapportPdf'])->name('rapport-realisation.pdf');
     });
     // Formations diplômantes des agents (2.5.0) — RH seulement
+    // 11/11/2026 : gestion des stages (service SFPPS)
+    Route::middleware('permission:stages.gerer')->group(function () {
+        Route::get('/stages', [StageController::class, 'index'])->name('stages.index');
+        Route::get('/stages/export', [StageController::class, 'export'])->name('stages.export');
+        Route::get('/stages/creer', [StageController::class, 'create'])->name('stages.create');
+        Route::post('/stages', [StageController::class, 'store'])->name('stages.store');
+        Route::get('/stages/{stage}', [StageController::class, 'show'])->whereNumber('stage')->name('stages.show');
+        Route::get('/stages/{stage}/modifier', [StageController::class, 'edit'])->name('stages.edit');
+        Route::put('/stages/{stage}', [StageController::class, 'update'])->name('stages.update');
+        Route::delete('/stages/{stage}', [StageController::class, 'destroy'])->name('stages.destroy');
+        Route::post('/stages/{stage}/accepter', [StageController::class, 'accepter'])->name('stages.accepter');
+        Route::post('/stages/{stage}/refuser', [StageController::class, 'refuser'])->name('stages.refuser');
+        Route::post('/stages/{stage}/annuler', [StageController::class, 'annuler'])->name('stages.annuler');
+        Route::post('/stages/{stage}/rouvrir', [StageController::class, 'rouvrir'])->name('stages.rouvrir');
+        Route::post('/stages/{stage}/rapport', [StageController::class, 'rapport'])->name('stages.rapport');
+        Route::get('/stages/{stage}/evaluation', [StageController::class, 'evaluation'])->name('stages.evaluation');
+        Route::put('/stages/{stage}/evaluation', [StageController::class, 'enregistrerEvaluation'])->name('stages.evaluation.enregistrer');
+        Route::post('/stages/{stage}/attestation', [StageController::class, 'attestation'])->name('stages.attestation');
+        Route::get('/stages/{stage}/programme.pdf', [StageController::class, 'pdfProgramme'])->name('stages.pdf.programme');
+        Route::get('/stages/{stage}/evaluation.pdf', [StageController::class, 'pdfEvaluation'])->name('stages.pdf.evaluation');
+        Route::get('/stages/{stage}/attestation.pdf', [StageController::class, 'pdfAttestation'])->name('stages.pdf.attestation');
+    });
     Route::middleware('permission:diplomantes.gerer')->group(function () {
         Route::get('/formations-diplomantes', [DiplomanteController::class, 'index'])->name('diplomantes.index');
         Route::get('/formations-diplomantes/export', [DiplomanteController::class, 'export'])->name('diplomantes.export');
@@ -210,15 +234,24 @@ Route::middleware('auth')->group(function () {
         Route::get('/rapports/{code}/export/{format}', [RapportController::class, 'export'])->whereIn('format', ['xlsx', 'pdf'])->name('rapports.export');
     });
 
-    // Plan annuel simple (1.7.0) : consultation (RH ; responsable de structure limité à son service), gestion par la RH
+    // Plan de formation (11/11/2026 : plan triennal ; plan annuel simple depuis la 1.7.0) : vue d'une année (RH ; responsable de
+    // structure limité à son service), vue 3 ans, import et export réservés à la RH
     Route::middleware('permission:actions.voir')->get('/plan-annuel', [PlanController::class, 'index'])->name('plan.index');
     Route::middleware('permission:actions.voir')->get('/plan-annuel/{annee}/export/{format}', [PlanController::class, 'export'])->where('annee', '20[0-9]{2}|2100')->whereIn('format', ['xlsx', 'pdf'])->name('plan.export');
     Route::middleware('permission:actions.gerer')->group(function () {
-        Route::post('/plan-annuel/lignes', [PlanController::class, 'store'])->name('plan.lignes.store');
-        Route::put('/plan-annuel/lignes/{ligne}', [PlanController::class, 'update'])->name('plan.lignes.update');
+        Route::get('/plan-triennal/{debut?}', [PlanController::class, 'triennal'])->where('debut', '20[0-9]{2}')->name('plan.triennal');
+        Route::get('/plan-triennal/{plan}/export/{format}', [PlanController::class, 'exportTriennal'])->whereNumber('plan')->whereIn('format', ['xlsx', 'pdf'])->name('plan.triennal.export');
+        Route::get('/plan-triennal/{plan}/actions/creer', [PlanController::class, 'creerAction'])->whereNumber('plan')->name('plan.actions.create');
+        Route::post('/plan-triennal/{plan}/actions', [PlanController::class, 'enregistrerAction'])->whereNumber('plan')->name('plan.actions.store');
+        Route::get('/plan-triennal/actions/{action}/modifier', [PlanController::class, 'modifierAction'])->name('plan.actions.edit');
+        Route::put('/plan-triennal/actions/{action}', [PlanController::class, 'mettreAJourAction'])->name('plan.actions.update');
+        Route::delete('/plan-triennal/actions/{action}', [PlanController::class, 'supprimerAction'])->name('plan.actions.destroy');
+        Route::post('/plan-triennal/{plan}/validation', [PlanController::class, 'validerPlan'])->whereNumber('plan')->name('plan.valider');
+        Route::post('/plan-triennal/import', [PlanController::class, 'importer'])->name('plan.import');
+        Route::get('/plan-triennal/import/{jeton}', [PlanController::class, 'apercuImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.apercu');
+        Route::post('/plan-triennal/import/{jeton}', [PlanController::class, 'confirmerImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.confirmer');
         Route::delete('/plan-annuel/lignes/{ligne}', [PlanController::class, 'destroy'])->name('plan.lignes.destroy');
         Route::post('/plan-annuel/lignes/{ligne}/programmation', [PlanController::class, 'programmer'])->name('plan.lignes.programmer');
-        Route::post('/plan-annuel/{annee}/validation', [PlanController::class, 'validerPlan'])->where('annee', '20[0-9]{2}|2100')->name('plan.valider');
         Route::post('/besoins/{besoin}/plan', [PlanController::class, 'inscrireDemande'])->name('besoins.plan');
     });
 
@@ -242,7 +275,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/utilisateurs/{utilisateur}/reinitialiser', [UtilisateurController::class, 'reinitialiserMotDePasse'])->name('utilisateurs.reinitialiser');
         });
         Route::middleware('permission:roles.gerer')->group(function () {
-            Route::get('/roles', [RoleController::class, 'index'])->name('roles.index'); // « Profils et droits », en lecture seule (1.6.0)
+            // Rôles et droits (11/11/2026) : la DSI crée, modifie et supprime les rôles
+            Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+            Route::get('/roles/creer', [RoleController::class, 'create'])->name('roles.create');
+            Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+            Route::get('/roles/{role}/modifier', [RoleController::class, 'edit'])->name('roles.edit');
+            Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+            Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
         });
         Route::middleware('permission:audit.voir')->group(function () {
             Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
@@ -256,6 +295,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:parametres.gerer')->group(function () {
             Route::get('/parametres', [ParametreController::class, 'index'])->name('parametres.index');
             Route::put('/parametres', [ParametreController::class, 'update'])->name('parametres.update');
+            Route::get('/textes', [TexteController::class, 'index'])->name('textes.index');
+            Route::put('/textes', [TexteController::class, 'update'])->name('textes.update');
             Route::get('/referentiels/{type}', [ReferentielController::class, 'index'])->name('referentiels.index');
             Route::post('/referentiels/{type}', [ReferentielController::class, 'store'])->name('referentiels.store');
             Route::put('/referentiels/{type}/{id}', [ReferentielController::class, 'update'])->whereNumber('id')->name('referentiels.update');

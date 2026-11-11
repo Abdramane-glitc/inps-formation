@@ -1,29 +1,54 @@
+{{-- Convocation au modèle de l'INPS (10/11/2026) : même présentation officielle que l'attestation (pdf._modele_inps),
+     une page par participant. Les informations pratiques (dates, horaires, lieu…) restent en tableau pour être lues d'un coup d'œil. --}}
 @php
     $a = $s->action;
+    $T = \App\Support\Personnalisation::class;
+    $date = fn ($d) => $d->locale('fr')->translatedFormat('d F Y');
     $heures = $s->heure_debut ? 'de '.substr((string) $s->heure_debut, 0, 5).' à '.substr((string) $s->heure_fin, 0, 5) : 'à préciser';
+    $periode = $s->date_debut->isSameDay($s->date_fin)
+        ? 'le '.$date($s->date_debut)
+        : 'du '.$date($s->date_debut).' au '.$date($s->date_fin);
 @endphp
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">@include('pdf._style')
-<style> p { font-size: 11pt; line-height: 1.6; } td, th { font-size: 10.5pt; } .titre { text-align: center; font-size: 18pt; letter-spacing: 1px; margin: 18px 0 4px; } </style></head><body>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">@include('pdf._style')@include('pdf._modele_inps')
+<style>
+    .infos { width: 100%; margin: 2mm 0 6mm; }
+    .infos th, .infos td { font-size: 11pt; padding: 5px 8px; border: 1px solid #555; background: none; }
+    .infos th { width: 28%; text-align: left; }
+</style></head><body>
 @include('pdf._pied')
-{{-- Modèle proposé le 27/10/2026, à valider par l'INPS (docs/DECISIONS_A_VALIDER.md) --}}
+@if ($institution['logo_data'])<div class="filigrane"><img src="{{ $institution['logo_data'] }}" alt=""></div>@endif
 @foreach ($inscriptions as $i)
+@php
+    $ag = $i->agent;
+    $civilite = $ag->civiliteMajuscules();
+    $structure = $ag->service?->nom ?? ($ag->direction ? $ag->direction->nom.($ag->direction->sigle ? ' ('.$ag->direction->sigle.')' : '') : null);
+    $convoque = $ag->civilite === 'Mme' ? 'convoquée' : ($ag->civilite === 'M' ? 'convoqué' : 'convoqué(e)');
+    // 11/11/2026 : textes réglables dans Administration › Textes et libellés
+    $valeurs = ['institution' => $institution['nom'], 'sigle' => $institution['sigle'], 'direction_rh' => $institution['direction'],
+        'agent' => [($civilite ? $civilite.' ' : '').$ag->prenom.' '.mb_strtoupper($ag->nom), true], 'matricule' => $ag->matricule,
+        'fonction' => $ag->fonction, 'structure' => $structure, 'convoque' => $convoque, 'formation' => ['« '.$a->intitule.' »', true],
+        'periode' => $periode, 'horaires' => $s->heure_debut ? $heures : '', 'lieu' => $s->lieu];
+@endphp
 <div @if (! $loop->last) class="saut" @endif>
-@include('pdf._entete')
-<p class="titre"><strong>{{ $rectificative ? 'CONVOCATION RECTIFICATIVE' : 'CONVOCATION' }}</strong></p>
-<p style="text-align: center" class="petit">Formation {{ $a->reference }}</p>
-<p>À : <strong>{{ $i->agent->prenom }} {{ mb_strtoupper($i->agent->nom) }}</strong>, matricule {{ $i->agent->matricule }}@if ($i->agent->service), {{ $i->agent->service->nom }}@endif</p>
-<p>Vous êtes convoqué(e) à la formation <strong>« {{ $a->intitule }} »</strong>, aux dates et au lieu indiqués ci-dessous.@if ($rectificative) Cette convocation remplace la précédente : les dates, les horaires ou le lieu ont changé.@endif</p>
-<table>
-    <tr><th style="width: 28%">Dates</th><td>Du {{ $s->date_debut->format('d/m/Y') }} au {{ $s->date_fin->format('d/m/Y') }}</td></tr>
-    <tr><th>Horaires</th><td>{{ $heures }}</td></tr>
+@include('pdf._entete_inps', ['dateDocument' => now(), 'filigrane' => false])
+
+<div class="titre"><span>{{ $T::simple($rectificative ? 'convocation.titre_rectificative' : 'convocation.titre') }}</span></div>
+
+<p class="texte">{{ $T::texte('convocation.corps', $valeurs) }}@if ($rectificative) {{ $T::texte('convocation.rectificative', $valeurs) }}@endif</p>
+
+<table class="infos">
+    <tr><th>Dates</th><td>{{ ucfirst($periode) }}</td></tr>
+    <tr><th>Horaires</th><td><strong>{{ $heures }}</strong></td></tr>
     <tr><th>Lieu</th><td>{{ $s->lieu ?: 'à préciser' }}</td></tr>
     @if ($s->formateurs->isNotEmpty())<tr><th>Formateur(s)</th><td>{{ $s->formateurs->map(fn ($f) => $f->nom_complet)->implode(', ') }}</td></tr>@endif
     @if ($a->organisme)<tr><th>Organisme</th><td>{{ $a->organisme->raison_sociale }}</td></tr>@endif
 </table>
-<p style="margin-top: 14px">Nous vous prions de vous présenter à l'heure indiquée. Votre responsable de structure est informé de cette convocation.
-    En cas d'empêchement, prévenez sans délai la {{ $institution['direction'] }}.</p>
-<p style="margin-top: 24px">Fait le {{ now()->format('d/m/Y') }}</p>
-<p style="text-align: right"><strong>{{ \App\Models\Parametre::valeur('institution.signataire_attestation') ?: 'Le signataire habilité (à configurer)' }}</strong></p>
+
+<p class="texte">{{ $T::texte('convocation.fin', $valeurs) }}</p>
+
+@include('pdf._signature_inps')
+
+<p style="margin-top: 8mm; font-family: 'DejaVu Sans', sans-serif; font-size: 7pt; color: #555; text-align: center">Formation {{ $a->reference }}</p>
 </div>
 @endforeach
 </body></html>

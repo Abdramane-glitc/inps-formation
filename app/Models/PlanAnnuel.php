@@ -23,6 +23,12 @@ class PlanAnnuel extends Model
         return $this->hasMany(PlanLigne::class, 'plan_id');
     }
 
+    /** Plan triennal qui contient cette année (11/11/2026). */
+    public function triennal(): BelongsTo
+    {
+        return $this->belongsTo(PlanTriennal::class, 'plan_triennal_id');
+    }
+
     public function validePar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'valide_par');

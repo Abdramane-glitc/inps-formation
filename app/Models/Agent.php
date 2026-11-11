@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Agent extends Model
 {
     protected $fillable = [
-        'matricule', 'nom', 'prenom', 'direction_id', 'service_id', 'fonction',
+        'matricule', 'nom', 'prenom', 'civilite', 'direction_id', 'service_id', 'fonction',
         'statut_professionnel_id', 'email_pro', 'telephone_pro', 'source', 'reference_externe',
     ];
 
@@ -54,6 +54,15 @@ class Agent extends Model
         return $this->hasOne(User::class);
     }
 
+    /** Civilités possibles (10/11/2026) : facultatives, la liste du personnel n'en contient pas. */
+    public const CIVILITES = ['M' => 'Monsieur', 'Mme' => 'Madame'];
+
+    /** « MONSIEUR » / « MADAME » pour les documents officiels, ou chaîne vide si la civilité n'est pas connue. */
+    public function civiliteMajuscules(): string
+    {
+        return mb_strtoupper(self::CIVILITES[$this->civilite] ?? '');
+    }
+
     public function getNomCompletAttribute(): string
     {
         return mb_strtoupper($this->nom).' '.$this->prenom;
@@ -66,10 +75,24 @@ class Agent extends Model
             return $q;
         }
         if ($user->aPermission('agents.voir_service') && $user->service_id) {
-            return $q->where('service_id', $user->service_id);
+            // 11/11/2026 : les agents de son service, plus ceux de sa direction qui n'ont pas encore de service
+            // (aujourd'hui aucun agent n'est rattaché à un service). Dès qu'un agent est rattaché à un autre service,
+            // il sort du périmètre : la règle se resserre d'elle-même avec le rattachement.
+            $direction = Service::whereKey($user->service_id)->value('direction_id');
+
+            return $q->where(fn ($w) => $w->where('agents.service_id', $user->service_id)
+                ->when($direction, fn ($w) => $w->orWhere(fn ($x) => $x->whereNull('agents.service_id')->where('agents.direction_id', $direction))));
         }
 
         return $q->whereRaw('1 = 0');
+    }
+
+    /** L'agent est-il dans le périmètre « de son service » de ce responsable (même règle que visiblesPar) ? */
+    public function estDuPerimetreDe(User $u): bool
+    {
+        return $u->aPermission('agents.voir_service') && $u->service_id
+            && ($this->service_id === $u->service_id
+                || ($this->service_id === null && $this->direction_id !== null && $this->direction_id === Service::whereKey($u->service_id)->value('direction_id')));
     }
 
     public function scopeRecherche(Builder $q, ?string $terme): Builder

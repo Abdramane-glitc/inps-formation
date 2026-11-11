@@ -7,14 +7,13 @@ use App\Models\Agent;
 use App\Models\AuditLog;
 use App\Models\EnvoiEmail;
 use App\Models\Parametre;
-use App\Models\Role;
 use App\Models\User;
 use App\Services\AccesAgentService;
 use App\Services\ActionService;
 use App\Services\BesoinService;
 use App\Services\ConvocationService;
 use App\Services\InscriptionService;
-use App\Support\Profils;
+use App\Support\Roles;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -25,12 +24,10 @@ use Tests\TestCase;
  */
 class AccesConvocationTest extends TestCase
 {
+    /** Compte qui gère les comptes : DSI depuis le 10/11/2026 (avant : RH = Responsable DRH + Administrateur technique). */
     private function compteRh(): User
     {
-        $u = $this->utilisateur('responsable_drh');
-        $u->roles()->attach(Role::where('code', 'admin_technique')->value('id'));
-
-        return $u->fresh();
+        return $this->utilisateur('dsi')->fresh();
     }
 
     /** 2.4.0 : code d'activation à 6 chiffres affiché à la RH ; l'agent active son compte et choisit son mot de passe. */
@@ -45,7 +42,7 @@ class AccesConvocationTest extends TestCase
         // « Donner un code » : comptes créés, codes de 6 chiffres affichés ; recliquer ne change rien
         $this->actingAs($rh)->post(route('agents.acces.generer'), ['agents' => [$a1->id, $a2->id]])->assertSessionHas('succes', fn ($m) => str_contains($m, '2 code(s)'));
         $u2 = $a2->fresh()->user;
-        $this->assertTrue(Profils::estAgent($u2));
+        $this->assertTrue(Roles::estAgent($u2));
         $this->assertMatchesRegularExpression('/^\d{6}$/', $u2->code_activation);
         $this->assertSame('awa.kone@exemple.invalid', $a1->fresh()->user->email);
         $this->assertNull($u2->email);
@@ -60,7 +57,7 @@ class AccesConvocationTest extends TestCase
         $this->assertStringNotContainsString($code, (string) DB::table('users')->where('id', $u2->id)->value('code_activation'));
         // Les comptes d'agents restent hors de la liste des utilisateurs
         $this->actingAs($rh)->get(route('admin.utilisateurs.index'))->assertDontSee('SIDIBE Ali');
-        $this->actingAs($rh)->get(route('admin.utilisateurs.index', ['profil' => 'agent']))->assertSee('SIDIBE Ali')->assertSee('matricule MAT-002');
+        $this->actingAs($rh)->get(route('admin.utilisateurs.index', ['role' => 'agent']))->assertSee('SIDIBE Ali')->assertSee('matricule MAT-002');
         auth()->logout();
 
         // Connexion tentée avant l'activation : orientation vers « Activer mon compte »
@@ -221,7 +218,7 @@ class AccesConvocationTest extends TestCase
             'solutions_essayees' => ['aucune'], 'justification_formation' => 'C', 'resultat_attendu' => 'D'];
         $b = app(BesoinService::class)->creer(['intitule' => 'Accueil des assurés', 'contexte' => 'Réclamations'] + $analyse, $chef, [$avecCompte->id, $sansAdresse->id]);
 
-        $this->actingAs($rh)->post(route('besoins.accepter', $b), ['date_debut' => today()->addDays(15)->toDateString(), 'date_fin' => today()->addDays(16)->toDateString(), 'lieu' => 'Salle C'])
+        $this->actingAs($rh)->post(route('besoins.accepter', $b), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => today()->addDays(15)->toDateString(), 'date_fin' => today()->addDays(16)->toDateString(), 'lieu' => 'Salle C'])
             ->assertSessionHas('succes', fn ($m) => str_contains($m, 'Participants convoqués : 2 participant(s)') && str_contains($m, '1 e-mail(s) envoyé(s)')
                 && str_contains($m, '1 participant(s) sans adresse e-mail'));
         $s = $b->fresh()->formation->session;
@@ -241,7 +238,7 @@ class AccesConvocationTest extends TestCase
 
         // Case décochée : la formation est programmée sans convocation
         $b2 = app(BesoinService::class)->creer(['intitule' => 'Archivage', 'contexte' => 'Retards'] + $analyse, $chef, [$sansAdresse->id]);
-        $this->actingAs($rh)->post(route('besoins.accepter', $b2), ['date_debut' => today()->addDays(40)->toDateString(), 'date_fin' => today()->addDays(40)->toDateString(), 'convoquer' => '0'])
+        $this->actingAs($rh)->post(route('besoins.accepter', $b2), ['heure_debut' => '08:30', 'heure_fin' => '16:00', 'date_debut' => today()->addDays(40)->toDateString(), 'date_fin' => today()->addDays(40)->toDateString(), 'convoquer' => '0'])
             ->assertSessionHas('succes', fn ($m) => ! str_contains($m, 'convoqués'));
         $this->assertNull($b2->fresh()->formation->session->convoquee_le);
     }

@@ -7,7 +7,7 @@
             <fieldset class="grille-form">
                 <legend class="font-semibold mb-2">Agent et diplôme</legend>
                 <x-champ class="md:col-span-2" nom="agent_id" libelle="Agent" type="select" :valeur="$d->agent_id" :options="$agents->mapWithKeys(fn ($a) => [$a->id => $a->matricule.' — '.$a->nom_complet])" :requis="true" />
-                <x-champ nom="niveau" libelle="Niveau du diplôme" type="select" :valeur="$d->niveau" :options="D::NIVEAUX" :requis="true" />
+                <x-champ nom="niveau" libelle="Niveau du diplôme" type="select" :valeur="$d->niveau" :options="liste_choix('diplomante_niveaux')" :requis="true" />
                 <x-champ nom="intitule" libelle="Intitulé ou spécialité" :valeur="$d->intitule" :requis="true" aide="Par exemple : Master en gestion des ressources humaines." />
             </fieldset>
             <fieldset class="grille-form">
@@ -20,8 +20,8 @@
                 <legend class="font-semibold mb-2">Déroulement</legend>
                 <x-champ nom="annee_debut" libelle="Année académique (année de début)" type="number" :valeur="$d->annee_debut" :requis="true" :attrs="['min' => 1980, 'max' => 2100]" aide="2026 pour l'année 2026-2027." />
                 <x-champ nom="duree_annees" libelle="Durée prévue (années)" type="number" :valeur="$d->duree_annees" :attrs="['min' => 1, 'max' => 10]" />
-                <x-champ nom="mode" libelle="Mode" type="select" :valeur="$d->mode" :options="D::MODES" :vide="false" :requis="true" />
-                <x-champ nom="prise_en_charge" libelle="Prise en charge" type="select" :valeur="$d->prise_en_charge" :options="D::PRISES_EN_CHARGE" :requis="true" />
+                <x-champ nom="mode" libelle="Mode" type="select" :valeur="$d->mode" :options="liste_choix('diplomante_modes')" :vide="false" :requis="true" />
+                <x-champ nom="prise_en_charge" libelle="Prise en charge" type="select" :valeur="$d->prise_en_charge" :options="liste_choix('diplomante_prises_en_charge')" :requis="true" />
                 <x-champ nom="situation" libelle="Situation" type="select" :valeur="$d->situation" :options="D::SITUATIONS" :vide="false" :requis="true" />
                 <x-champ nom="date_obtention" libelle="Date d'obtention du diplôme" type="date" :valeur="$d->date_obtention" aide="Seulement si la situation est « Diplôme obtenu »." />
                 <x-champ class="md:col-span-2" nom="observations" libelle="Observations" type="textarea" :valeur="$d->observations" />

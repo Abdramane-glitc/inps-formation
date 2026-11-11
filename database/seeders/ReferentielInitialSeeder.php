@@ -6,6 +6,7 @@ use App\Models\Nomenclature;
 use App\Models\Parametre;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use App\Support\CataloguePermissions;
 use Illuminate\Database\Seeder;
 
@@ -21,15 +22,20 @@ class ReferentielInitialSeeder extends Seeder
         foreach (CataloguePermissions::PERMISSIONS as $code => [$module, $libelle, $sensible]) {
             Permission::updateOrCreate(['code' => $code], ['module' => $module, 'libelle' => $libelle, 'sensible' => $sensible]);
         }
+        // 11/11/2026 : les rôles appartiennent ensuite à la DSI. Les rôles de départ ne sont créés qu'à la première installation (aucun compte)
+        // (une mise à jour ne recrée pas un rôle supprimé par la DSI) ; DSI et Agent, indispensables, sont toujours présents.
+        $installationNeuve = ! User::query()->exists(); // aucun compte : première installation
         foreach (CataloguePermissions::ROLES as $code => [$nom, $desc, $perms]) {
             $role = Role::where('code', $code)->first();
-            if (! $role) {
+            if (! $role && ($installationNeuve || in_array($code, CataloguePermissions::VERROUILLES, true))) {
                 $role = new Role(['code' => $code, 'nom' => $nom, 'description' => $desc]);
                 $role->systeme = true;
                 $role->save();
                 $role->permissions()->sync(Permission::whereIn('code', $perms)->pluck('id'));
             }
         }
+        // La DSI « coiffe le tout » (10/11/2026) : son rôle reçoit tous les droits, y compris ceux ajoutés par une mise à jour.
+        Role::where('code', 'dsi')->first()?->permissions()->sync(Permission::whereIn('code', CataloguePermissions::tousLesDroits())->pluck('id'));
 
         // Nomenclatures génériques : libellés proposés, à valider/adapter par l'INPS.
         $nomenclatures = [
@@ -54,7 +60,10 @@ class ReferentielInitialSeeder extends Seeder
             ['institution.couleur_principale', '#003B73', 'string', 'institution', 'Couleur principale de l\'interface (code hexadécimal)', 'Bleu institutionnel INPS : #003B73.', false],
             ['institution.logo', null, 'file', 'institution', 'Logo officiel (PNG/JPG)', 'Logo officiel de l\'INPS (PNG ou JPG).', false],
             ['institution.photo_connexion', null, 'file', 'institution', 'Photographie du siège (page de connexion)', 'Photographie officielle du siège de l\'INPS, format paysage, 1600 px de large minimum (JPG/PNG/WebP). Ne pas utiliser l\'image d\'un autre bâtiment.', false],
-            ['institution.signataire_attestation', null, 'string', 'institution', 'Qualité du signataire des attestations', 'Exemple : « Le Directeur des Ressources humaines ». Imprimé sur les convocations et les attestations.', false],
+            ['institution.signataire_attestation', null, 'string', 'institution', 'Titre du signataire des attestations', 'Titre du signataire, imprimé sur les convocations et les attestations. Exemple : « LA DIRECTRICE DES RESSOURCES HUMAINES ».', false],
+            ['institution.signataire_formule', 'P/LE DIRECTEUR GENERAL P/O', 'string', 'institution', 'Formule de délégation au-dessus de la signature', 'Imprimée sur les attestations au-dessus du titre du signataire. Exemple : « P/LE DIRECTEUR GENERAL P/O ».', false],
+            ['institution.signataire_nom', null, 'string', 'institution', 'Nom du signataire des attestations', 'Imprimé sous le titre du signataire. Exemple : « MADAME … » ou « M. … ». Laisser vide pour signer à la main.', false],
+            ['institution.ville', 'Bamako', 'string', 'institution', 'Ville (« Fait à … »)', 'Imprimée en haut à droite des attestations : « Bamako, le … ».', false],
 
             ['notifications.email_actif', '0', 'bool', 'notifications', 'Envoyer aussi les notifications par e-mail', 'Nécessite un serveur SMTP configuré dans .env. Les notifications internes restent actives dans tous les cas.', false],
             ['notifications.delai_rappel_session_jours', '7', 'int', 'notifications', 'Rappel « formation à venir » (jours avant le début)', null, false],

@@ -143,7 +143,7 @@ class AuthentificationTest extends TestCase
             ->expectsQuestion('Confirmation du mot de passe', 'Admin-Solide-2026!')
             ->assertSuccessful();
         $u = User::where('email', 'admin@exemple.invalid')->firstOrFail();
-        $this->assertTrue($u->aPermission('utilisateurs.gerer'));
-        $this->assertFalse($u->aPermission('actions.gerer'), 'L\'administrateur technique n\'a pas d\'accès métier par défaut.');
+        $this->assertTrue($u->aRole('dsi'), 'Le premier compte créé en console est un compte DSI (10/11/2026).');
+        $this->assertTrue($u->aPermission('utilisateurs.gerer') && $u->aPermission('roles.gerer') && $u->aPermission('actions.gerer'));
     }
 }
