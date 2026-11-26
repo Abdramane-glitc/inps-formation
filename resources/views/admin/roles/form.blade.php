@@ -18,7 +18,7 @@
         </x-carte>
         <x-carte titre="Droits du rôle">
             <p class="aide mb-3">Les droits « de son service » ne montrent que le service de la personne : un compte avec ce rôle devra alors avoir un service.
-                La gestion des comptes et des rôles reste réservée à la DSI.</p>
+                La gestion des comptes et des rôles reste réservée à l'administrateur.</p>
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($droits as $module => $liste)
                     <fieldset>

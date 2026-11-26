@@ -97,7 +97,7 @@ class RoleController extends Controller
             'description' => ['nullable', 'string', 'max:255'],
             'droits' => ['nullable', 'array'],
             'droits.*' => ['string', Rule::in($attribuables)],
-        ], ['nom.unique' => 'Un rôle porte déjà ce nom.', 'droits.*.in' => 'Ce droit ne peut pas être donné à un rôle (réservé à la DSI).'],
+        ], ['nom.unique' => 'Un rôle porte déjà ce nom.', 'droits.*.in' => 'Ce droit ne peut pas être donné à un rôle (réservé à l\'administrateur).'],
             ['nom' => 'nom du rôle']);
     }
 

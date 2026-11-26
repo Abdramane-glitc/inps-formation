@@ -90,7 +90,7 @@ class DemoSeeder extends Seeder
         //  - la RH gère les formations ;
         //  - le responsable de structure déclare les besoins de son service.
         $profils = [
-            'dsi' => ['Démo — DSI', ['dsi'], null, null],
+            'dsi' => ['Démo — Administrateur', ['dsi'], null, null],
             'responsable_drh' => ['Démo — Responsable RH', ['responsable_drh'], $srv['DEMO-SFO']->id, $dirs['DEMO-DRH']->id],
             'chef_service' => ['Démo — Responsable de structure', ['chef_service'], $srv['DEMO-SPR']->id, $dirs['DEMO-DP']->id],
         ];

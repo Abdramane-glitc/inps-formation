@@ -20,9 +20,9 @@ use function Laravel\Prompts\text;
 class CreerAdministrateur extends Command
 {
     // --drh : conservé pour les anciennes procédures ; sans effet depuis le 10/11/2026 (le profil DSI a déjà tous les droits).
-    protected $signature = 'inps:creer-admin {--email=} {--nom=} {--drh : sans effet (le compte DSI a déjà tous les droits)}';
+    protected $signature = 'inps:creer-admin {--email=} {--nom=} {--drh : sans effet (le compte Administrateur a déjà tous les droits)}';
 
-    protected $description = 'Créer un compte DSI : tous les droits, gestion des comptes et des droits (saisie masquée du mot de passe)';
+    protected $description = 'Créer un compte Administrateur : tous les droits, gestion des comptes et des droits (saisie masquée du mot de passe)';
 
     public function handle(): int
     {
@@ -55,9 +55,9 @@ class CreerAdministrateur extends Command
             $u->mot_de_passe_modifie_le = now();
             $u->save();
             $u->roles()->attach($role->id, ['attribue_le' => now()]);
-            Audit::enregistrer('utilisateur.creation_admin_console', $u, "Création du compte DSI {$email} en console", ['roles' => $u->roles()->pluck('code')->all()]);
+            Audit::enregistrer('utilisateur.creation_admin_console', $u, "Création du compte Administrateur {$email} en console", ['roles' => $u->roles()->pluck('code')->all()]);
         });
-        $this->info('Compte DSI créé : '.$email);
+        $this->info('Compte Administrateur créé : '.$email);
 
         return self::SUCCESS;
     }

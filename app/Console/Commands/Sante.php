@@ -34,7 +34,7 @@ class Sante extends Command
             $migrations >= $fichiers ? $ok("Migrations appliquées ($migrations)") : $ko('Migrations en attente ('.($fichiers - $migrations).')');
             ProtectionAudit::estActive() ? $ok('Protection du journal d\'audit (déclencheurs)') : $warn('Déclencheurs du journal d\'audit absents (database/sql/protection_audit.sql)');
             DB::table('role_user')->join('roles', 'roles.id', '=', 'role_user.role_id')->join('users', 'users.id', '=', 'role_user.user_id')
-                ->where('roles.code', Roles::DSI)->where('users.actif', true)->exists() ? $ok('Au moins un compte DSI actif') : $warn('Aucun compte DSI actif (php artisan inps:creer-admin)');
+                ->where('roles.code', Roles::DSI)->where('users.actif', true)->exists() ? $ok('Au moins un compte Administrateur actif') : $warn('Aucun compte Administrateur actif (php artisan inps:creer-admin)');
         } catch (Throwable $e) {
             $ko('Base de données inaccessible : '.$e->getMessage());
         }

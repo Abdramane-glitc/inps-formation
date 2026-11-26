@@ -165,7 +165,7 @@ class UtilisateurController extends Controller
     private function verifierRoleAttribuable(User $acteur, int $roleId): void
     {
         if (! $acteur->aPermission('roles.gerer') && Role::whereKey($roleId)->where('code', Roles::DSI)->exists()) {
-            abort(403, 'Seule la DSI peut attribuer ou retirer le rôle DSI.');
+            abort(403, 'Seul l\'administrateur peut attribuer ou retirer le rôle Administrateur.');
         }
     }
 
@@ -178,7 +178,7 @@ class UtilisateurController extends Controller
         }
         $autres = User::where('actif', true)->whereKeyNot($u->id)->whereHas('roles', fn ($q) => $q->whereIn('roles.id', $admins))->count();
         if ($autres === 0) {
-            abort(422, 'Impossible : ce compte est le dernier compte DSI actif.');
+            abort(422, 'Impossible : ce compte est le dernier compte Administrateur actif.');
         }
     }
 

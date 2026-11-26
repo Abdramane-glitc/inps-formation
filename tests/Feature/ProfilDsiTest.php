@@ -28,7 +28,7 @@ class ProfilDsiTest extends TestCase
 
         $this->actingAs($rh)->get(route('admin.utilisateurs.index'))->assertForbidden();
         $this->actingAs($rh)->get(route('admin.utilisateurs.create'))->assertForbidden();
-        $this->actingAs($dsi)->get(route('admin.utilisateurs.create'))->assertOk()->assertSee('DSI')->assertSee('Tous les droits');
+        $this->actingAs($dsi)->get(route('admin.utilisateurs.create'))->assertOk()->assertSee('Administrateur')->assertSee('Tous les droits');
 
         // La DSI peut donner le profil DSI à un autre compte (la personne peut changer)
         $this->actingAs($dsi)->post(route('admin.utilisateurs.store'), ['name' => 'Autre DSI', 'email' => 'dsi2@exemple.invalid', 'role_id' => $this->role('dsi')->id])->assertRedirect();
@@ -85,5 +85,21 @@ class ProfilDsiTest extends TestCase
         (require database_path('migrations/2026_11_10_002800_profil_dsi.php'))->up();
 
         $this->assertTrue($essai->fresh()->aPermission('utilisateurs.gerer'), 'Personne ne perd l\'accès aux comptes.');
+    }
+
+    /** 26/11/2026 : le rôle « DSI » s'appelle « Administrateur » ; le code technique « dsi » ne change pas. */
+    public function test_le_role_dsi_s_appelle_administrateur(): void
+    {
+        $this->assertSame('Administrateur', $this->role('dsi')->nom);
+
+        // Base mise à jour depuis une version précédente : la migration renomme le rôle
+        $this->role('dsi')->forceFill(['nom' => 'DSI'])->save();
+        (require database_path('migrations/2026_11_26_003500_role_dsi_devient_administrateur.php'))->up();
+        $this->assertSame('Administrateur', $this->role('dsi')->fresh()->nom);
+
+        // Un rôle renommé autrement par l'administrateur n'est pas touché
+        $this->role('dsi')->forceFill(['nom' => 'Super administrateur'])->save();
+        (require database_path('migrations/2026_11_26_003500_role_dsi_devient_administrateur.php'))->up();
+        $this->assertSame('Super administrateur', $this->role('dsi')->fresh()->nom);
     }
 }

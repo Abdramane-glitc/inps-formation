@@ -8,15 +8,15 @@ Les **droits** se donnent aux **rôles**, et chaque **compte a un seul rôle**. 
 
 | Rôle | Ce qu'il fait |
 |---|---|
-| **DSI** | A tous les droits. **Seule** à créer et gérer les comptes et à créer et modifier les rôles ; supervise le journal et les sauvegardes. Ne se modifie pas |
+| **Administrateur** (ancien nom : DSI) | A tous les droits. **Seul** à créer et gérer les comptes et à créer et modifier les rôles ; supervise le journal et les sauvegardes. Ne se modifie pas |
 | **RH** | Reçoit et décide des demandes, programme les formations, gère les participants, les convocations, les attestations, le personnel, les rapports et les paramètres. **Ne gère pas les comptes** |
 | **Responsable de structure** | Déclare et suit les demandes de formation de son service (service obligatoire) |
 | **Agent** | « Mon espace » des agents ; attribué depuis Personnel › Accès des agents. Ne se modifie pas |
 
-La DSI crée d'autres rôles au besoin (Administration → Rôles et droits). Le premier compte DSI se crée en console :
-`php artisan inps:creer-admin`. La DSI peut donner le rôle DSI à un autre compte ; le dernier compte DSI actif ne peut être
+L'administrateur crée d'autres rôles au besoin (Administration → Rôles et droits). Le premier compte Administrateur se crée en console :
+`php artisan inps:creer-admin`. L'administrateur peut donner le rôle Administrateur à un autre compte ; le dernier compte Administrateur actif ne peut être
 ni désactivé ni privé de son rôle. « Gérer les comptes utilisateurs » et « Gérer les rôles et décider des droits de chacun »
-sont réservés au rôle DSI : ils ne se cochent dans aucun autre rôle.
+sont réservés au rôle Administrateur : ils ne se cochent dans aucun autre rôle.
 (Historique : jusqu'au 11/11/2026, des « profils » regroupaient plusieurs rôles et des droits pouvaient être personnalisés
 compte par compte ; la mise à jour a converti ces cas en rôles, sans rien changer aux droits de chacun. Les anciens rôles
 non attribués — administrateur technique, administrateur fonctionnel, autorité de validation, auditeur — ont été supprimés.)
@@ -25,7 +25,7 @@ non attribués — administrateur technique, administrateur fonctionnel, autorit
 
 1. `php artisan migrate --seed --force` : crée les tables, les permissions, les rôles de départ, les nomenclatures et paramètres par défaut.
    Aucun compte n'est créé.
-2. `php artisan inps:creer-admin` : crée le **compte DSI** (e-mail, nom, mot de passe saisi deux fois de façon masquée et
+2. `php artisan inps:creer-admin` : crée le **compte Administrateur** (e-mail, nom, mot de passe saisi deux fois de façon masquée et
    contrôlé par la politique).
 3. Se connecter avec ce compte : identité institutionnelle, référentiels (directions, services, années), import du personnel.
 4. Créer les comptes (*Administration › Utilisateurs*) : la RH avec le rôle « RH » ; les responsables de structure avec le
@@ -42,8 +42,8 @@ Administration → Utilisateurs.
 - **Désactiver** : l'utilisateur est déconnecté immédiatement ; son historique est conservé.
 - **Supprimer le compte** : seulement pour un compte créé par erreur et **jamais utilisé** (aucune connexion, aucune demande) ;
   la suppression est définitive et journalisée. Sinon, désactiver.
-- Garde-fous : on ne modifie pas son propre rôle ; on ne désactive ni ne supprime son propre compte ; le dernier compte DSI
-  actif est protégé ; le rôle DSI ne s'attribue ou ne se retire que par la DSI.
+- Garde-fous : on ne modifie pas son propre rôle ; on ne désactive ni ne supprime son propre compte ; le dernier compte Administrateur
+  actif est protégé ; le rôle Administrateur ne s'attribue ou ne se retire que par un administrateur.
 - **Un besoin particulier** (par exemple une assistante RH) : créer un rôle sur mesure dans Rôles et droits, puis l'attribuer.
 - **Formations diplômantes (2.5.0)** : droit « Enregistrer et suivre les formations diplômantes des agents »
   (`diplomantes.gerer`), donné au rôle RH ; il peut être coché dans un autre rôle.
@@ -64,7 +64,7 @@ Administration → Utilisateurs.
   `php artisan inps:code-agent MATRICULE` affiche un nouveau code.
 - Toutes les opérations sont journalisées.
 
-## 3. Rôles et droits (11/11/2026, réservé à la DSI)
+## 3. Rôles et droits (11/11/2026, réservé à l'administrateur)
 
 Administration → Rôles et droits.
 
@@ -73,7 +73,7 @@ Administration → Rôles et droits.
   fiche des comptes.
 - **Modifier** : cocher ou décocher des droits ; **tous les comptes qui ont ce rôle reçoivent aussitôt les nouveaux droits**.
 - **Supprimer** : seulement si plus aucun compte n'a ce rôle (changer d'abord le rôle de ces comptes).
-- Les rôles **DSI** (tous les droits) et **Agent** ne se modifient ni ne se suppriment.
+- Les rôles **Administrateur** (tous les droits) et **Agent** ne se modifient ni ne se suppriment.
 - Le tableau « Qui peut faire quoi » montre, droit par droit, les rôles qui l'ont.
 - Toute création, modification ou suppression de rôle est enregistrée dans le journal.
 Les codes techniques des permissions (`besoins.instruire`, `actions.gerer`…) sont inchangés.

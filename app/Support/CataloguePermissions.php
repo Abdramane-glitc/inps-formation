@@ -91,7 +91,7 @@ final class CataloguePermissions
      * code => [nom, description, permissions]
      */
     public const ROLES = [
-        'dsi' => ['DSI', 'Direction des systèmes d\'information : tous les droits ; seule à gérer les comptes et les rôles.', []],
+        'dsi' => ['Administrateur', 'Tous les droits ; seul à gérer les comptes et les rôles.', []], // nom « DSI » jusqu'au 26/11/2026 (code technique inchangé)
         'responsable_drh' => ['RH', 'Gère les formations : demandes, formations, participants, convocations, attestations, personnel, rapports et paramètres.', [
             'tableau_bord.voir', 'agents.voir_tous', 'agents.gerer', 'agents.importer', 'agents.exporter',
             'besoins.voir_tous', 'besoins.creer', 'besoins.creer_tous_services', 'besoins.instruire',
