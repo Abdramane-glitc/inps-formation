@@ -40,8 +40,8 @@ class RechercheController extends Controller
             }
             if ($u->aUneDesPermissions('besoins.voir_tous', 'besoins.voir_service')) {
                 $resultats['Demandes'] = BesoinFormation::visiblesPar($u)->where(fn ($w) => $w->where('intitule', 'like', $t)->orWhere('reference', 'like', $t))
-                    ->with('service')->latest()->limit(self::LIMITE)->get()->filter(fn ($b) => $u->can('view', $b))
-                    ->map(fn ($b) => [$b->intitule, $b->reference.($b->service ? ' — '.$b->service->nom : ''), route('besoins.show', $b)]);
+                    ->with(['service', 'direction'])->latest()->limit(self::LIMITE)->get()->filter(fn ($b) => $u->can('view', $b))
+                    ->map(fn ($b) => [$b->intitule, $b->reference.' — '.$b->demandeur, route('besoins.show', $b)]);
             }
             if ($u->aPermission('organismes.voir')) {
                 $resultats['Organismes'] = Organisme::where(fn ($w) => $w->where('raison_sociale', 'like', $t)->orWhere('sigle', 'like', $t))

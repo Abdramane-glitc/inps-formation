@@ -8,8 +8,14 @@
         @csrf @if ($existe) @method('PUT') @endif
         <x-carte>
             <div class="space-y-4 max-w-3xl">
-                @if ($services->isNotEmpty())
-                    <x-champ nom="service_id" libelle="Service demandeur" type="select" :valeur="$besoin->service_id" :options="\App\Models\Service::optionsParDirection()" :requis="true" />
+                {{-- 26/11/2026 : le demandeur peut être un service ou toute une direction (service laissé sur « Toute la direction ») --}}
+                @if ($choixStructure)
+                    <x-choix-service id="dem" nom-direction="direction_id" :valeur-service="$besoin->service_id"
+                        :valeur-direction="$besoin->direction_id ?? auth()->user()->directionDeStructure()"
+                        libelle-direction="Direction demandeuse" libelle-service="Service demandeur" :requis-direction="true"
+                        option-vide="— Toute la direction —" option-direction-vide="— Choisir la direction —"
+                        :direction-unique="$choixStructure === 'direction' ? auth()->user()->direction_id : null"
+                        aide="Choisissez la direction, puis un service ; laissez « Toute la direction » si la demande concerne l'ensemble de la direction." />
                 @endif
                 <x-champ nom="intitule" libelle="Formation souhaitée" :valeur="$besoin->intitule" :requis="true" aide="Le nom de la formation, en quelques mots. Exemple : « Excel pour le suivi des cotisations »." />
                 <fieldset class="max-w-sm">

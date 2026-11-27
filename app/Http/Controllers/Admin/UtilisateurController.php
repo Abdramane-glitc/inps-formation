@@ -23,7 +23,9 @@ use Illuminate\View\View;
  *  - personne ne change son propre rôle ni ne désactive son propre compte ;
  *  - le rôle DSI ne s'attribue ou ne se retire que par un détenteur de « roles.gerer » ;
  *  - le dernier compte DSI actif ne peut être ni désactivé ni privé de ce rôle ;
- *  - le service est obligatoire si le rôle contient un droit « de son service ».
+ *  - le service est obligatoire si le rôle contient un droit « de son service » ;
+ *  - 26/11/2026 : un compte peut être rattaché à une direction sans service (un directeur) : il voit alors toute la direction.
+ *    Pour un rôle « de son service », il faut au moins une direction.
  */
 class UtilisateurController extends Controller
 {
@@ -34,7 +36,7 @@ class UtilisateurController extends Controller
         // Les comptes d'agents (2.3.0) se gèrent depuis Personnel › Accès des agents : masqués sauf filtre « Agent »
         $sansAgents = fn ($q) => $q->where(fn ($w) => $w->whereDoesntHave('roles')->orWhereHas('roles', fn ($r) => $r->where('code', '!=', 'agent')));
 
-        return view('admin.utilisateurs.index', ['users' => User::with(['roles', 'service', 'agent'])
+        return view('admin.utilisateurs.index', ['users' => User::with(['roles', 'service', 'direction', 'agent'])
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($v, '%_').'%')->orWhere('email', 'like', '%'.addcslashes($v, '%_').'%')))
             ->when($roleProfil, fn ($q, $v) => $q->whereHas('roles', fn ($r) => $r->where('code', $v)))
             ->when($roleProfil !== 'agent', $sansAgents)
@@ -54,7 +56,7 @@ class UtilisateurController extends Controller
         $mdp = $this->motDePasseTemporaire();
         $u = DB::transaction(function () use ($d, $mdp, $r) {
             $u = new User(['name' => $d['name'], 'email' => $d['email'], 'password' => $mdp,
-                'service_id' => $d['service_id'] ?? null, 'direction_id' => $this->directionDuService($d['service_id'] ?? null)]);
+                'service_id' => $d['service_id'] ?? null, 'direction_id' => $d['direction_id']]);
             $u->actif = true;
             $u->doit_changer_mot_de_passe = true;
             $u->save();
@@ -94,7 +96,7 @@ class UtilisateurController extends Controller
         }
 
         DB::transaction(function () use ($utilisateur, $d, $nouveaux, $actuels, $r) {
-            $utilisateur->fill(['name' => $d['name'], 'email' => $d['email'], 'service_id' => $d['service_id'] ?? null, 'direction_id' => $this->directionDuService($d['service_id'] ?? null)]);
+            $utilisateur->fill(['name' => $d['name'], 'email' => $d['email'], 'service_id' => $d['service_id'] ?? null, 'direction_id' => $d['direction_id']]);
             $champs = array_keys($utilisateur->getDirty());
             $utilisateur->save();
             if ($nouveaux !== $actuels) {
@@ -146,11 +148,14 @@ class UtilisateurController extends Controller
             'name' => ['required', 'string', 'max:190'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($u?->id)],
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->where(fn ($q) => $q->where('code', '!=', Roles::AGENT))],
+            'direction_id' => ['nullable', 'integer', 'exists:directions,id'],
             'service_id' => ['nullable', 'integer', 'exists:services,id'],
-        ], ['role_id.required' => 'Choisissez le rôle du compte.'], ['role_id' => 'rôle', 'service_id' => 'service']);
+        ], ['role_id.required' => 'Choisissez le rôle du compte.'], ['role_id' => 'rôle', 'service_id' => 'service', 'direction_id' => 'direction']);
+        // Le service, s'il est choisi, fixe la direction ; sans service, le compte est rattaché à toute la direction (26/11/2026)
+        $d['direction_id'] = $this->directionDuService($d['service_id'] ?? null) ?? ($d['direction_id'] ?? null);
         $role = Role::find($d['role_id']);
-        if (empty($d['service_id']) && Roles::exigeService($role)) {
-            throw ValidationException::withMessages(['service_id' => "Le service est obligatoire pour le rôle « {$role->nom} » : il donne accès aux agents et aux demandes de « son service »."]);
+        if (empty($d['service_id']) && empty($d['direction_id']) && Roles::exigeService($role)) {
+            throw ValidationException::withMessages(['service_id' => "Choisissez au moins la direction pour le rôle « {$role->nom} » : il donne accès aux agents et aux demandes de « son service » (ou de toute la direction si aucun service n'est choisi)."]);
         }
 
         return $d;

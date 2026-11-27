@@ -67,18 +67,27 @@ class ActionFormation extends Model
         return self::voitToutesLesFormations($u) ? null : (int) $u->service_id;
     }
 
+    /**
+     * La vue des participants est-elle limitée à la structure du compte (son service, ou toute sa direction — 26/11/2026) ?
+     * Remplace serviceLimite() dans les listes : un compte de direction n'a pas de service.
+     */
+    public static function limiteAuPerimetre(User $u): bool
+    {
+        return ! self::voitToutesLesFormations($u);
+    }
+
     public function scopeVisiblesPar(Builder $q, User $u): Builder
     {
         if (self::voitToutesLesFormations($u)) {
             return $q;
         }
-        if (! $u->aPermission('agents.voir_service') || ! $u->service_id) {
+        if (! $u->aPermission('agents.voir_service') || ! $u->aUneStructure()) {
             return $q->whereRaw('1 = 0');
         }
-        $sid = $u->service_id;
 
-        // Formations demandées par son service, ou suivies par des agents de son périmètre (même règle que Agent::visiblesPar)
-        return $q->where(fn ($w) => $w->whereHas('besoin', fn ($b) => $b->where('service_id', $sid))
+        // Formations demandées par sa structure (son service, ou toute sa direction pour un compte de direction — 26/11/2026),
+        // ou suivies par des agents de son périmètre (même règle que Agent::visiblesPar)
+        return $q->where(fn ($w) => $w->whereHas('besoin', fn ($b) => $b->dansStructureDe($u))
             ->orWhereHas('sessions.inscriptions', fn ($i) => $i->whereIn('statut', SessionFormation::STATUTS_OCCUPANT_PLACE)
                 ->whereHas('agent', fn ($a) => $a->visiblesPar($u))));
     }

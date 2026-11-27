@@ -37,9 +37,9 @@ class SessionController extends Controller
     {
         $session->load(['action', 'formateurs', 'seances']);
         abort_unless($session->action->estVisiblePar($r->user()), 403);
-        $sid = ActionFormation::serviceLimite($r->user());
+        $limite = ActionFormation::limiteAuPerimetre($r->user());
         $participants = $session->participantsActifs()->with('agent.service')
-            ->when($sid, fn ($q) => $q->whereHas('agent', fn ($a) => $a->where('service_id', $sid)))->get()
+            ->when($limite, fn ($q) => $q->whereHas('agent', fn ($a) => $a->duServiceOuDeLaDirectionDe($r->user())))->get()
             ->sortBy(fn ($i) => ($i->agent->service?->nom ?? '~').' '.$i->agent->nom.' '.$i->agent->prenom);
         Audit::enregistrer('export.emargement', $session, "Liste d'émargement {$session->code}");
 

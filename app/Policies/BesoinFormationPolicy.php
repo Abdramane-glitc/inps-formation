@@ -18,7 +18,7 @@ class BesoinFormationPolicy
     public function view(User $u, BesoinFormation $b): bool
     {
         return $u->aPermission('besoins.voir_tous')
-            || ($u->aPermission('besoins.voir_service') && $u->service_id && $u->service_id === $b->service_id);
+            || ($u->aPermission('besoins.voir_service') && $u->couvreStructure($b->service_id, $b->direction_id));
     }
 
     public function create(User $u): bool
@@ -26,11 +26,11 @@ class BesoinFormationPolicy
         return $u->aPermission('besoins.creer');
     }
 
-    /** Modification / soumission : demande modifiable, et périmètre du service (ou tous services). */
+    /** Modification / soumission : demande modifiable, et périmètre du service ou de la direction (ou tous services). */
     public function update(User $u, BesoinFormation $b): bool
     {
         return $b->estModifiable() && $u->aPermission('besoins.creer')
-            && ($u->aPermission('besoins.creer_tous_services') || ($u->service_id && $u->service_id === $b->service_id));
+            && ($u->aPermission('besoins.creer_tous_services') || $u->couvreStructure($b->service_id, $b->direction_id));
     }
 
     public function delete(User $u, BesoinFormation $b): bool
@@ -45,7 +45,7 @@ class BesoinFormationPolicy
     {
         return in_array($b->statut, [StatutBesoin::Brouillon, StatutBesoin::Soumise, StatutBesoin::ACompleter], true)
             && $u->aPermission('besoins.creer') && $this->view($u, $b)
-            && ($u->aPermission('besoins.creer_tous_services') || ($u->service_id && $u->service_id === $b->service_id));
+            && ($u->aPermission('besoins.creer_tous_services') || $u->couvreStructure($b->service_id, $b->direction_id));
     }
 
     public function instruire(User $u, BesoinFormation $b): bool

@@ -7,6 +7,7 @@ use App\Http\Requests\BesoinRequest;
 use App\Models\Agent;
 use App\Models\AnneeReference;
 use App\Models\BesoinFormation;
+use App\Models\Direction;
 use App\Models\Nomenclature;
 use App\Models\Organisme;
 use App\Models\Service;
@@ -36,10 +37,10 @@ class BesoinController extends Controller
     {
         $this->authorize('viewAny', BesoinFormation::class);
         $f = $r->validate(['annee' => ['nullable', 'integer'], 'statut' => ['nullable', Rule::in(array_keys(BesoinFormation::optionsFiltre()))], 'service_id' => ['nullable', 'integer'],
-            'q' => ['nullable', 'string', 'max:100']]);
+            'direction_id' => ['nullable', 'integer'], 'q' => ['nullable', 'string', 'max:100']]);
         $etatFormation = fn ($q, string $statut) => $q->where('statut', StatutBesoin::Organisee->value)
             ->whereHas('formation.session', fn ($s) => $s->where('statut', $statut));
-        $besoins = BesoinFormation::visiblesPar($r->user())->with(['service.direction', 'auteur', 'formation.session'])->withCount('agents')
+        $besoins = BesoinFormation::visiblesPar($r->user())->with(['service.direction', 'direction', 'auteur', 'formation.session'])->withCount('agents')
             ->when($f['annee'] ?? null, fn ($q, $v) => $q->where('annee', $v))
             ->when($f['statut'] ?? null, fn ($q, $v) => match ($v) {
                 'formation_terminee' => $etatFormation($q, 'terminee'),
@@ -48,12 +49,14 @@ class BesoinController extends Controller
                 StatutBesoin::Organisee->value => $q->where('statut', $v)->whereDoesntHave('formation.session', fn ($s) => $s->whereIn('statut', ['terminee', 'annulee'])),
                 default => $q->where('statut', $v),
             })
+            ->when($f['direction_id'] ?? null, fn ($q, $v) => $q->where('direction_id', $v)) // toute la direction et ses services (26/11/2026)
             ->when($f['service_id'] ?? null, fn ($q, $v) => $q->where('service_id', $v))
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('intitule', 'like', '%'.addcslashes($v, '%_').'%')->orWhere('reference', 'like', '%'.addcslashes($v, '%_').'%')))
             ->latest('id')->paginate(25)->withQueryString();
 
         return view('besoins.index', ['besoins' => $besoins, 'f' => $f, 'annees' => AnneeReference::orderByDesc('annee')->pluck('annee'),
-            'services' => $r->user()->aPermission('besoins.voir_tous') ? Service::actifs()->get() : collect()]);
+            'services' => $r->user()->aPermission('besoins.voir_tous') ? Service::actifs()->get() : collect(),
+            'directions' => $r->user()->aPermission('besoins.voir_tous') ? Direction::where('actif', true)->orderBy('nom')->get() : collect()]);
     }
 
     public function create(Request $r): View
@@ -169,6 +172,9 @@ class BesoinController extends Controller
 
         $serviceId = (int) old('service_id', $besoin instanceof BesoinFormation ? $besoin->service_id : $u->service_id);
         $service = $serviceId ? Service::find($serviceId) : null;
+        // 26/11/2026 : demande de toute une direction (sans service) — agents de la direction proposés d'abord
+        $directionId = (int) old('direction_id', $besoin instanceof BesoinFormation ? $besoin->direction_id : $u->directionDeStructure());
+        $direction = ! $service && $directionId ? Direction::find($directionId) : null;
         [$prioritaires, $titre] = [collect(), null];
         if ($agents !== null && $service) {
             $prioritaires = $agents->where('service_id', $service->id)->pluck('id');
@@ -177,9 +183,16 @@ class BesoinController extends Controller
                 $prioritaires = $agents->where('direction_id', $service->direction_id)->pluck('id');
                 $titre = 'Agents de la direction '.($service->direction?->sigle ?: $service->direction?->nom);
             }
+        } elseif ($agents !== null && $direction) {
+            $ids = Service::where('direction_id', $direction->id)->pluck('id');
+            $prioritaires = $agents->filter(fn ($a) => $a->direction_id === $direction->id || $ids->contains($a->service_id))->pluck('id');
+            $titre = 'Agents de la direction '.($direction->sigle ?: $direction->nom);
         }
 
         return [
+            // Choix du demandeur : « tous » (RH : toute direction ou service), « direction » (compte de direction : sa direction
+            // ou l'un de ses services), ou null (compte de service : son service, sans choix)
+            'choixStructure' => $u->aPermission('besoins.creer_tous_services') ? 'tous' : ($u->estRattacheADirection() ? 'direction' : null),
             'services' => $u->aPermission('besoins.creer_tous_services') ? Service::actifs()->with('direction')->get() : collect(),
             'nbAgents' => $nb,
             'agents' => $agents,

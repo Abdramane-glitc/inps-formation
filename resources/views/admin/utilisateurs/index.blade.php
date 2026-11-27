@@ -8,9 +8,9 @@
     </form>
     <x-carte sans-marge>
         <div class="overflow-x-auto"><table>
-            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Service</th><th>Dernière connexion</th><th>État</th></tr></thead>
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Service / direction</th><th>Dernière connexion</th><th>État</th></tr></thead>
             <tbody>@forelse ($users as $u)
-                <tr><td><a href="{{ route('admin.utilisateurs.edit', $u) }}">{{ $u->name }}</a></td><td>{{ $u->identifiant }}</td><td>{{ \App\Support\Roles::affichage($u) }}</td><td>{{ $u->service?->nom }}</td><td>{{ date_fr($u->derniere_connexion_le, true) }}</td>
+                <tr><td><a href="{{ route('admin.utilisateurs.edit', $u) }}">{{ $u->name }}</a></td><td>{{ $u->identifiant }}</td><td>{{ \App\Support\Roles::affichage($u) }}</td><td>{{ $u->libelleStructure() }}</td><td>{{ date_fr($u->derniere_connexion_le, true) }}</td>
                     <td>@if ($u->actif)<x-badge texte="Actif" couleur="vert" />@else<x-badge texte="Désactivé" couleur="rouge" />@endif @if ($u->doit_changer_mot_de_passe)<x-badge texte="Mot de passe à changer" couleur="orange" />@endif</td></tr>
             @empty <tr><td colspan="6"><x-vide message="Aucun compte." /></td></tr> @endforelse</tbody>
         </table></div>

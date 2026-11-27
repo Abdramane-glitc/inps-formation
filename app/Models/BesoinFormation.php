@@ -24,7 +24,7 @@ class BesoinFormation extends Model
      * et restent affichées pour les demandes antérieures.
      */
     protected $fillable = [
-        'annee', 'service_id', 'intitule', 'contexte',
+        'annee', 'service_id', 'direction_id', 'intitule', 'contexte', // direction_id : 26/11/2026 (demande de toute une direction si service_id est vide)
         'nb_participants', 'periode_souhaitee', 'date_debut_souhaitee', 'date_fin_souhaitee', 'heure_debut_souhaitee', 'heure_fin_souhaitee', // nb_participants : calculé à partir des agents cochés (1.5.0)
         'causes', 'justification_formation', 'resultat_attendu', // analyse du besoin (1.8.0)
         'diag_savoir', 'diag_moyens', 'diag_temps', 'gravite', 'situation_actuelle', 'objectif_vise', 'solutions_essayees', // 2.1.0
@@ -136,6 +136,28 @@ class BesoinFormation extends Model
         return $this->belongsTo(Service::class);
     }
 
+    /** Direction demandeuse (26/11/2026) : toujours renseignée ; sans service, la demande vient de toute la direction. */
+    public function direction(): BelongsTo
+    {
+        return $this->belongsTo(Direction::class);
+    }
+
+    /** La demande vient-elle de toute une direction (sans service précis) ? */
+    public function estDeTouteLaDirection(): bool
+    {
+        return $this->service_id === null && $this->direction_id !== null;
+    }
+
+    /** Demandeur affiché : le service, ou « Direction … (toute la direction) ». */
+    public function getDemandeurAttribute(): string
+    {
+        if ($this->service) {
+            return $this->service->nom;
+        }
+
+        return $this->direction ? $this->direction->nom.' (toute la direction)' : '—';
+    }
+
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'auteur_id');
@@ -219,14 +241,27 @@ class BesoinFormation extends Model
         return in_array($this->statut, [StatutBesoin::Brouillon, StatutBesoin::ACompleter], true);
     }
 
-    /** Cloisonnement par service selon les permissions. */
+    /** Cloisonnement par service (ou par direction pour un compte de direction, 26/11/2026) selon les permissions. */
     public function scopeVisiblesPar(Builder $q, User $user): Builder
     {
         if ($user->aPermission('besoins.voir_tous')) {
             return $q;
         }
-        if ($user->aPermission('besoins.voir_service') && $user->service_id) {
-            return $q->where('service_id', $user->service_id);
+        if ($user->aPermission('besoins.voir_service') && $user->aUneStructure()) {
+            return $q->dansStructureDe($user);
+        }
+
+        return $q->whereRaw('1 = 0');
+    }
+
+    /** Demandes de la structure du compte : son service, ou toute sa direction (même règle que User::couvreStructure). */
+    public function scopeDansStructureDe(Builder $q, User $user): Builder
+    {
+        if ($user->service_id) {
+            return $q->where('besoins_formation.service_id', $user->service_id);
+        }
+        if ($user->direction_id) {
+            return $q->where('besoins_formation.direction_id', $user->direction_id);
         }
 
         return $q->whereRaw('1 = 0');

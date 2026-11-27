@@ -105,6 +105,16 @@ class ConvocationService
                     "Agents de votre service convoqués à la formation « {$s->action->intitule} » ($quand) : $noms. Merci de les libérer.", route('formations.show', $s->action_id));
             }
         }
+        // Comptes de direction (26/11/2026) : la liste des agents convoqués de toute leur direction
+        $liste->loadMissing('agent.service');
+        foreach ($liste->groupBy(fn ($i) => $i->agent->direction_id ?? $i->agent->service?->direction_id) as $directionId => $groupe) {
+            if ($directionId) {
+                $noms = $groupe->map(fn ($i) => $i->agent->nom_complet)->implode(', ');
+                $destinataires = $this->notifications->utilisateursDeDirection('agents.voir_service', (int) $directionId)->reject(fn ($c) => $c->id === $sansPrevenir);
+                $chefs += $this->notifications->notifier($destinataires, 'convocation', $objet,
+                    "Agents de votre direction convoqués à la formation « {$s->action->intitule} » ($quand) : $noms. Merci de les libérer.", route('formations.show', $s->action_id));
+            }
+        }
         // Agents : notification dans « Mon espace » s'ils ont un accès ; e-mail avec la convocation jointe pour tous ceux qui ont une adresse
         $agents = 0;
         $emails = 0;

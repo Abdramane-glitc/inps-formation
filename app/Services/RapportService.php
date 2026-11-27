@@ -168,21 +168,22 @@ class RapportService
     private function suiviDemandes(array $f): array
     {
         $rows = DB::table('besoins_formation as b')
-            ->join('services as sv', 'sv.id', '=', 'b.service_id')
+            ->leftJoin('services as sv', 'sv.id', '=', 'b.service_id')
+            ->leftJoin('directions as dr', 'dr.id', '=', 'b.direction_id') // 26/11/2026 : demandes de toute une direction (sans service)
             ->leftJoin('actions_formation as a', fn ($j) => $j->on('a.besoin_id', '=', 'b.id')->whereNull('a.deleted_at'))
             ->leftJoin('sessions_formation as s', 's.action_id', '=', 'a.id')
             ->whereNull('b.deleted_at')->where('b.statut', '!=', StatutBesoin::Brouillon->value)
             ->when($f['annee'] ?? null, fn ($q, $v) => $q->where('b.annee', $v))
             ->when($f['service_id'] ?? null, fn ($q, $v) => $q->where('b.service_id', $v))
-            ->when($f['direction_id'] ?? null, fn ($q, $v) => $q->where('sv.direction_id', $v))
+            ->when($f['direction_id'] ?? null, fn ($q, $v) => $q->where('b.direction_id', $v))
             ->orderBy('b.reference')
-            ->get(['b.reference', 'b.intitule', 'sv.nom as service', 'b.statut', 'a.reference as formation', 's.date_debut', 's.date_fin', 's.statut as statut_formation']);
+            ->get(['b.reference', 'b.intitule', 'sv.nom as service', 'dr.nom as direction', 'b.statut', 'a.reference as formation', 's.date_debut', 's.date_fin', 's.statut as statut_formation']);
         $acceptees = $rows->whereIn('statut', [StatutBesoin::Acceptee->value, StatutBesoin::AuPlan->value, StatutBesoin::Organisee->value])->count();
         $organisees = $rows->where('statut', StatutBesoin::Organisee->value)->count();
 
-        return ['colonnes' => ['Référence', 'Demande', 'Service', 'Décision', 'Formation', 'Dates', 'Statut de la formation'],
+        return ['colonnes' => ['Référence', 'Demande', 'Demandeur', 'Décision', 'Formation', 'Dates', 'Statut de la formation'],
             // « Décision » : la décision de la RH ; l'avancement de la formation est dans la dernière colonne
-            'lignes' => $rows->map(fn ($r) => [$r->reference, $r->intitule, $r->service,
+            'lignes' => $rows->map(fn ($r) => [$r->reference, $r->intitule, $r->service ?? ($r->direction ? $r->direction.' (toute la direction)' : '—'),
                 match ($r->statut) {
                     StatutBesoin::Organisee->value => 'Acceptée', StatutBesoin::AuPlan->value => 'Acceptée (inscrite au plan)', default => StatutBesoin::tryFrom($r->statut)?->libelle() ?? $r->statut
                 },

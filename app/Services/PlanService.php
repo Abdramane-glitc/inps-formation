@@ -142,7 +142,7 @@ class PlanService
             $plan = $this->plan($annee)->triennal;
             $effectif = $b->agents()->count() ?: ($b->nb_participants ?: 1);
             $a = $this->enregistrerAction($plan, ['partie' => $d['partie'] ?? 'B', 'intitule' => $b->intitule, 'objectif' => $b->contexte,
-                'service_id' => $b->service_id, 'direction_id' => $b->service?->direction_id, 'mode_budget' => $d['mode_budget'],
+                'service_id' => $b->service_id, 'direction_id' => $b->direction_id ?? $b->service?->direction_id, 'mode_budget' => $d['mode_budget'],
                 'cout_par_agent' => $d['cout_par_agent'] ?? null,
                 'annees' => [$annee => ['effectif' => $effectif, 'periode' => $d['periode'], 'montant' => $d['montant'] ?? null]]], $u);
             $l = $a->ligne($annee);

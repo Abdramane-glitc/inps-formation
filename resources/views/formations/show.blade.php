@@ -88,7 +88,7 @@
     <x-carte titre="La formation" class="mb-5">
         <dl class="dl-grille">
             @if ($a->besoin)
-                <dt>Demande d'origine</dt><dd>@can('view', $a->besoin)<a href="{{ route('besoins.show', $a->besoin) }}">{{ $a->besoin->reference }}</a>@else{{ $a->besoin->reference }}@endcan — {{ $a->besoin->service?->nom }}</dd>
+                <dt>Demande d'origine</dt><dd>@can('view', $a->besoin)<a href="{{ route('besoins.show', $a->besoin) }}">{{ $a->besoin->reference }}</a>@else{{ $a->besoin->reference }}@endcan — {{ $a->besoin->demandeur }}</dd>
             @endif
             @if ($a->lignePlan && ! $a->lignePlan->trashed())
                 <dt>Plan annuel</dt><dd>@permission('actions.voir')<a href="{{ route('plan.index', ['annee' => $a->lignePlan->plan->annee]) }}">Plan {{ $a->lignePlan->plan->annee }}</a>@endpermission — {{ $a->lignePlan->libellePeriode() }}</dd>

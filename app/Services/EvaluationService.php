@@ -95,8 +95,8 @@ class EvaluationService
             return true;
         }
 
-        return $u->aPermission('evaluations.froid') && $u->service_id !== null && $i->agent !== null
-            && ($i->agent->service_id === $u->service_id || ($i->agent->service_id === null && $i->agent->estDuPerimetreDe($u)));
+        // Son service (et les agents sans service de sa direction), ou toute sa direction pour un compte de direction (26/11/2026)
+        return $u->aPermission('evaluations.froid') && $u->aUneStructure() && $i->agent !== null && $i->agent->estDansStructureDe($u);
     }
 
     /** Agents formés (formation terminée, « a suivi ») que l'utilisateur peut évaluer : son service, ou tous pour la RH. */
@@ -104,7 +104,7 @@ class EvaluationService
     {
         return Inscription::query()->where('resultat', 'achevee')
             ->whereHas('session', fn ($q) => $q->where('statut', StatutSession::Terminee->value))
-            ->when(! $u->aPermission('evaluations.gerer'), fn ($q) => $q->whereHas('agent', fn ($a) => $u->service_id ? $a->visiblesPar($u) : $a->whereRaw('1 = 0')))
+            ->when(! $u->aPermission('evaluations.gerer'), fn ($q) => $q->whereHas('agent', fn ($a) => $u->aUneStructure() ? $a->dansStructureDe($u) : $a->whereRaw('1 = 0')))
             ->with(['agent.service', 'session.action.besoin', 'evaluationsImpact']);
     }
 

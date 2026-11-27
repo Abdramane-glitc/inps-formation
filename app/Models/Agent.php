@@ -74,25 +74,70 @@ class Agent extends Model
         if ($user->aPermission('agents.voir_tous')) {
             return $q;
         }
-        if ($user->aPermission('agents.voir_service') && $user->service_id) {
-            // 11/11/2026 : les agents de son service, plus ceux de sa direction qui n'ont pas encore de service
-            // (aujourd'hui aucun agent n'est rattaché à un service). Dès qu'un agent est rattaché à un autre service,
-            // il sort du périmètre : la règle se resserre d'elle-même avec le rattachement.
-            $direction = Service::whereKey($user->service_id)->value('direction_id');
-
-            return $q->where(fn ($w) => $w->where('agents.service_id', $user->service_id)
-                ->when($direction, fn ($w) => $w->orWhere(fn ($x) => $x->whereNull('agents.service_id')->where('agents.direction_id', $direction))));
+        if ($user->aPermission('agents.voir_service') && $user->aUneStructure()) {
+            return $q->dansStructureDe($user);
         }
 
         return $q->whereRaw('1 = 0');
     }
 
+    /**
+     * Agents de la structure d'un compte, sans contrôle de droit.
+     *  - Compte de service (11/11/2026) : les agents de son service, plus ceux de sa direction qui n'ont pas encore de service
+     *    (aujourd'hui aucun agent n'est rattaché à un service). Dès qu'un agent est rattaché à un autre service, il sort du
+     *    périmètre : la règle se resserre d'elle-même avec le rattachement.
+     *  - Compte de direction (26/11/2026) : tous les agents de la direction, quel que soit leur service.
+     */
+    public function scopeDansStructureDe(Builder $q, User $user): Builder
+    {
+        if ($user->service_id) {
+            $direction = Service::whereKey($user->service_id)->value('direction_id');
+
+            return $q->where(fn ($w) => $w->where('agents.service_id', $user->service_id)
+                ->when($direction, fn ($w) => $w->orWhere(fn ($x) => $x->whereNull('agents.service_id')->where('agents.direction_id', $direction))));
+        }
+        if ($user->direction_id) {
+            $d = $user->direction_id;
+
+            return $q->where(fn ($w) => $w->where('agents.direction_id', $d)
+                ->orWhereIn('agents.service_id', Service::where('direction_id', $d)->select('id')));
+        }
+
+        return $q->whereRaw('1 = 0');
+    }
+
+    /**
+     * Agents dont le service est exactement celui du compte (compte de service), ou de la direction (compte de direction) :
+     * sert à compter les participants « de son service » sur les formations.
+     */
+    public function scopeDuServiceOuDeLaDirectionDe(Builder $q, User $user): Builder
+    {
+        if ($user->service_id) {
+            return $q->where('agents.service_id', $user->service_id);
+        }
+
+        return $q->dansStructureDe($user);
+    }
+
+    /** L'agent est-il dans la structure de ce compte (même règle que dansStructureDe), sans contrôle de droit ? */
+    public function estDansStructureDe(User $u): bool
+    {
+        if ($u->service_id) {
+            return $this->service_id === $u->service_id
+                || ($this->service_id === null && $this->direction_id !== null && $this->direction_id === Service::whereKey($u->service_id)->value('direction_id'));
+        }
+        if ($u->direction_id) {
+            return $this->direction_id === $u->direction_id
+                || ($this->service_id !== null && Service::whereKey($this->service_id)->value('direction_id') === $u->direction_id);
+        }
+
+        return false;
+    }
+
     /** L'agent est-il dans le périmètre « de son service » de ce responsable (même règle que visiblesPar) ? */
     public function estDuPerimetreDe(User $u): bool
     {
-        return $u->aPermission('agents.voir_service') && $u->service_id
-            && ($this->service_id === $u->service_id
-                || ($this->service_id === null && $this->direction_id !== null && $this->direction_id === Service::whereKey($u->service_id)->value('direction_id')));
+        return $u->aPermission('agents.voir_service') && $this->estDansStructureDe($u);
     }
 
     public function scopeRecherche(Builder $q, ?string $terme): Builder

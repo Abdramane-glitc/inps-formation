@@ -78,6 +78,57 @@ class User extends Authenticatable
     }
 
     /**
+     * Structure du compte (26/11/2026) : un service, ou toute une direction (un directeur, sans service).
+     * Avec un service, le compte voit son service (règle inchangée) ; avec seulement une direction, il voit toute la direction.
+     */
+    public function estRattacheADirection(): bool
+    {
+        return $this->service_id === null && $this->direction_id !== null;
+    }
+
+    /** Le compte est-il rattaché à une structure (un service ou une direction) ? */
+    public function aUneStructure(): bool
+    {
+        return $this->service_id !== null || $this->direction_id !== null;
+    }
+
+    /** Direction de la structure du compte : celle de son service, ou sa direction. */
+    public function directionDeStructure(): ?int
+    {
+        if ($this->service_id) {
+            return Service::whereKey($this->service_id)->value('direction_id') ?? $this->direction_id;
+        }
+
+        return $this->direction_id;
+    }
+
+    /**
+     * La structure du compte couvre-t-elle une demande (ou un élément) de ce service / cette direction ?
+     * Compte de service : le même service. Compte de direction : la même direction (toute la direction ou l'un de ses services).
+     */
+    public function couvreStructure(?int $serviceId, ?int $directionId): bool
+    {
+        if ($this->service_id) {
+            return $serviceId !== null && (int) $serviceId === (int) $this->service_id;
+        }
+        if ($this->direction_id) {
+            return $directionId !== null && (int) $directionId === (int) $this->direction_id;
+        }
+
+        return false;
+    }
+
+    /** Libellé de la structure du compte (« Service X », « Direction Y (toute la direction) »). */
+    public function libelleStructure(): ?string
+    {
+        if ($this->service_id) {
+            return $this->service?->nom;
+        }
+
+        return $this->direction ? $this->direction->nom.' (toute la direction)' : null;
+    }
+
+    /**
      * Droits du compte : ceux de son rôle (11/11/2026 : droits → rôles → utilisateurs ; les droits personnalisés
      * compte par compte de la version 2.0.0 ont été repris dans des rôles). @return array<string,bool>
      */

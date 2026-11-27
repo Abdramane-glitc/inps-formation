@@ -46,7 +46,7 @@ class SuppressionService
         if ($u->aPermission('besoins.instruire') && $u->can('view', $b)) {
             return null; // la RH peut supprimer toute demande sans formation
         }
-        $auteur = $b->auteur_id === $u->id || ($u->aPermission('besoins.creer') && $u->service_id === $b->service_id);
+        $auteur = $b->auteur_id === $u->id || ($u->aPermission('besoins.creer') && $u->couvreStructure($b->service_id, $b->direction_id));
         if (! $auteur || ! in_array($b->statut, [StatutBesoin::Brouillon, StatutBesoin::Soumise, StatutBesoin::ACompleter], true)) {
             return 'la RH a déjà décidé de cette demande';
         }

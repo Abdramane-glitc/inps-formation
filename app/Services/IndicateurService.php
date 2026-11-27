@@ -83,7 +83,7 @@ class IndicateurService
                 ->where('statut', StatutBesoin::Soumise->value)
                 ->when($f['annee'] ?? null, fn ($q, $a) => $q->where('annee', $a))
                 ->when($f['service_id'] ?? null, fn ($q, $s) => $q->where('service_id', $s))
-                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->whereHas('service', fn ($s) => $s->where('direction_id', $d)))
+                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->where('direction_id', $d))
                 ->count(),
             'taux_participation' => $nbValidees ? round(100 * $nbParticipations / $nbValidees, 1) : null,
             'taux_achevement' => $nbValidees ? round(100 * $nbAchevees / $nbValidees, 1) : null,
@@ -92,7 +92,7 @@ class IndicateurService
                 ->where('statut', StatutBesoin::Acceptee->value)
                 ->when($f['annee'] ?? null, fn ($q, $a) => $q->where('annee', $a))
                 ->when($f['service_id'] ?? null, fn ($q, $s) => $q->where('service_id', $s))
-                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->whereHas('service', fn ($s) => $s->where('direction_id', $d)))
+                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->where('direction_id', $d))
                 ->count(),
             'par_direction' => $this->formationsParDirection($f),
             'alertes' => $this->alertes(),
@@ -181,7 +181,7 @@ class IndicateurService
             'demandes' => BesoinFormation::query()->where('statut', '!=', StatutBesoin::Brouillon->value)
                 ->when($f['annee'] ?? null, fn ($q, $a) => $q->where('annee', $a))
                 ->when($f['service_id'] ?? null, fn ($q, $s) => $q->where('service_id', $s))
-                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->whereHas('service', fn ($s) => $s->where('direction_id', $d)))
+                ->when($f['direction_id'] ?? null, fn ($q, $d) => $q->where('direction_id', $d))
                 ->count(),
         ];
     }

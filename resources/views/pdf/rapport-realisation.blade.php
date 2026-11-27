@@ -13,7 +13,7 @@
     <tr><th>Dates et lieu</th><td>Du {{ $s->date_debut->format('d/m/Y') }} au {{ $s->date_fin->format('d/m/Y') }}@if ($s->lieu) — {{ $s->lieu }}@endif @if ($s->duree_heures) — {{ rtrim(rtrim(number_format((float) $s->duree_heures, 1, ',', ''), '0'), ',') }} heures @endif</td></tr>
     <tr><th>Type</th><td>{{ \App\Models\ActionFormation::TYPES[$a->type] ?? $a->type }}@if ($a->organisme) — {{ $a->organisme->raison_sociale }}@endif</td></tr>
     <tr><th>Formateur(s)</th><td>{{ $s->formateurs->map(fn ($f) => $f->libelleComplet())->implode(', ') ?: '—' }}</td></tr>
-    @if ($b)<tr><th>Demande d'origine</th><td>{{ $b->reference }} — {{ $b->service?->nom }}</td></tr>@endif
+    @if ($b)<tr><th>Demande d'origine</th><td>{{ $b->reference }} — {{ $b->demandeur }}</td></tr>@endif
 </table>
 
 @if ($b && ($b->contexte || $b->resultat_attendu))

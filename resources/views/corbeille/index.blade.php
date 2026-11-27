@@ -20,7 +20,7 @@
             <div class="overflow-x-auto"><table>
                 <thead><tr><th>Référence</th><th>Formation souhaitée</th><th>Service</th><th>Supprimée le</th><th>Par</th><th class="no-print"></th></tr></thead>
                 <tbody>@foreach ($besoins as $b)
-                    <tr><td class="font-medium tabular-nums whitespace-nowrap">{{ $b->reference }}</td><td>{{ $b->intitule }}</td><td>{{ $b->service?->nom }}</td>
+                    <tr><td class="font-medium tabular-nums whitespace-nowrap">{{ $b->reference }}</td><td>{{ $b->intitule }}</td><td>{{ $b->demandeur }}</td>
                         <td class="whitespace-nowrap">{{ date_fr($b->deleted_at, true) }}</td><td>{{ $parBesoin[$b->id]?->user?->name ?? '—' }}</td>
                         <td class="text-right no-print"><x-action-form :url="route('corbeille.restaurer', ['besoins', $b->id])" libelle="Restaurer" /></td></tr>
                 @endforeach</tbody>

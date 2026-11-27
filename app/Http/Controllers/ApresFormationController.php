@@ -140,7 +140,7 @@ class ApresFormationController extends Controller
 
     private function donneesRapport(ActionFormation $a, SessionFormation $s): array
     {
-        $a->loadMissing(['organisme', 'besoin.service']);
+        $a->loadMissing(['organisme', 'besoin.service', 'besoin.direction']);
         $s->loadMissing(['formateurs.organisme', 'redacteurRapport']);
         // Participants : inscrits (non retirés) ou dont le résultat a été noté à la fin de la formation
         $inscrits = $s->inscriptions()->with('agent.service')->where(fn ($q) => $q->whereIn('statut', SessionFormation::STATUTS_OCCUPANT_PLACE)->orWhereNotNull('resultat'))->get();

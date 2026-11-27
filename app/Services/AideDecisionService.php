@@ -63,12 +63,16 @@ class AideDecisionService
         }
 
         // Demandes semblables d'autres services, en attente ou à venir : regrouper les agents
-        $autres = BesoinFormation::with('service')->whereKeyNot($b->id)->where('service_id', '!=', $b->service_id)
+        // 26/11/2026 : une demande de toute une direction se compare aux autres directions
+        $autres = BesoinFormation::with(['service', 'direction'])->whereKeyNot($b->id)
+            ->where(fn ($w) => $b->service_id
+                ? $w->whereNull('service_id')->orWhere('service_id', '!=', $b->service_id)
+                : $w->where('direction_id', '!=', $b->direction_id))
             ->whereIn('statut', [StatutBesoin::Soumise->value, StatutBesoin::ACompleter->value, StatutBesoin::Acceptee->value, StatutBesoin::AuPlan->value])
             ->get()->filter(fn ($x) => Similarite::proches($b->intitule, $x->intitule));
         if ($autres->isNotEmpty()) {
             $s[] = ['niveau' => 'info', 'titre' => $autres->count().' autre(s) service(s) demandent une formation proche : regrouper les agents dans une même formation réduirait les coûts.',
-                'details' => $autres->map(fn ($x) => "{$x->reference} — {$x->service?->nom} : « {$x->intitule} » ({$x->statutAffiche()[0]})")->values()->all()];
+                'details' => $autres->map(fn ($x) => "{$x->reference} — {$x->demandeur} : « {$x->intitule} » ({$x->statutAffiche()[0]})")->values()->all()];
         }
 
         return $s;

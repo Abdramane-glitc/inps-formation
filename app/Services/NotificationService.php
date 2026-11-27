@@ -61,6 +61,13 @@ class NotificationService
             ->get()->filter(fn (User $u) => $u->aPermission($permission))->values();
     }
 
+    /** Comptes actifs rattachés à toute une direction (sans service, 26/11/2026) et détenant cette permission. */
+    public function utilisateursDeDirection(string $permission, int $directionId): Collection
+    {
+        return User::query()->where('actif', true)->whereNull('service_id')->where('direction_id', $directionId)
+            ->get()->filter(fn (User $u) => $u->aPermission($permission))->values();
+    }
+
     public function notifierPermission(string $permission, string $categorie, string $titre, string $message, ?string $url = null, ?int $serviceId = null): int
     {
         return $this->notifier($this->utilisateursAvecPermission($permission, $serviceId), $categorie, $titre, $message, $url);

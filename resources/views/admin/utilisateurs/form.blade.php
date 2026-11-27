@@ -49,7 +49,9 @@
             @error('role_id')<p class="erreur-champ"><x-icone nom="erreur" class="h-3.5 w-3.5 mt-0.5" />{{ $message }}</p>@enderror
             <p class="aide mt-2">Les droits de chaque rôle se règlent dans <a href="{{ route('admin.roles.index') }}">Rôles et droits</a>.</p>
             <div class="mt-4 max-w-3xl">
-                <x-choix-service id="compte" :valeur-service="$u->service_id" :valeur-direction="$u->direction_id" aide="Choisissez d'abord la direction : seuls ses services sont proposés. Obligatoire pour un rôle qui voit « son service » (Responsable de structure)." />
+                <x-choix-service id="compte" nom-direction="direction_id" :valeur-service="$u->service_id" :valeur-direction="$u->direction_id"
+                    option-vide="— Toute la direction —" option-direction-vide="— Aucune —"
+                    aide="Choisissez d'abord la direction, puis un service. Laissez « Toute la direction » pour un directeur : il verra tous les services de sa direction. Au moins la direction est obligatoire pour un rôle qui voit « son service » (Responsable de structure)." />
             </div>
             <p class="aide mt-3">Toute modification est enregistrée dans le journal d'audit.</p>
         </x-carte>

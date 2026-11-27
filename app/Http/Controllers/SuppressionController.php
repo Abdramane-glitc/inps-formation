@@ -63,7 +63,7 @@ class SuppressionController extends Controller
     {
         $auteurs = fn (string $morph, $ids) => AuditLog::with('user')->where('objet_type', $morph)->whereIn('objet_id', $ids)
             ->where('action', 'like', '%.suppression')->latest('id')->get()->unique('objet_id')->keyBy('objet_id');
-        $besoins = BesoinFormation::onlyTrashed()->with('service')->latest('deleted_at')->get();
+        $besoins = BesoinFormation::onlyTrashed()->with(['service', 'direction'])->latest('deleted_at')->get();
         $formations = ActionFormation::onlyTrashed()->with('session')->latest('deleted_at')->get();
 
         return view('corbeille.index', ['besoins' => $besoins, 'formations' => $formations,

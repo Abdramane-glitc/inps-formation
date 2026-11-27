@@ -35,8 +35,15 @@ non attribués — administrateur technique, administrateur fonctionnel, autorit
 Administration → Utilisateurs.
 
 - **Créer** : nom, e-mail, **rôle** (un seul), direction puis service (deux listes : la direction choisie limite les services
-  proposés ; service obligatoire si le rôle contient un droit « de son service », comme Responsable de structure).
+  proposés ; au moins la direction est obligatoire si le rôle contient un droit « de son service », comme Responsable de structure).
   Un **mot de passe temporaire** est affiché une seule fois ; l'utilisateur devra le changer à sa première connexion.
+- **Compte de direction** (26/11/2026) : choisir la direction et laisser « — Toute la direction — » dans Service (par exemple
+  pour un directeur). Le compte voit alors les agents, les demandes et les formations de **tous les services de la direction**,
+  fait des demandes pour toute la direction ou pour l'un de ses services, et reçoit les convocations des agents de la direction.
+  Un compte rattaché à un service garde la règle habituelle (son service seulement).
+- **Demande de toute une direction** (26/11/2026) : dans « Nouvelle demande », la RH choisit la direction puis laisse
+  « — Toute la direction — » ; un compte de direction fait de même pour sa direction. Un responsable de service ne demande
+  que pour son service.
 - **Changer de rôle** : choisir un autre rôle dans la fiche ; l'ancien est remplacé (toujours un seul rôle).
 - **Générer un mot de passe temporaire** : en cas d'oubli lorsque la messagerie n'est pas configurée. Les sessions de l'utilisateur sont fermées.
 - **Désactiver** : l'utilisateur est déconnecté immédiatement ; son historique est conservé.

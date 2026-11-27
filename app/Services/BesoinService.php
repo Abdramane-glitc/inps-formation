@@ -6,6 +6,7 @@ use App\Enums\StatutBesoin as S;
 use App\Exceptions\RegleMetierException;
 use App\Models\AnneeReference;
 use App\Models\BesoinFormation;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -37,8 +38,12 @@ class BesoinService
     /** Crée la demande et l'envoie aussitôt à la RH. */
     public function creer(array $donnees, User $auteur, array $agentIds = []): BesoinFormation
     {
-        $donnees['service_id'] ??= $auteur->service_id;
-        $this->verifierService($donnees['service_id'] ?? null, $auteur);
+        if (empty($donnees['service_id']) && empty($donnees['direction_id'])) {
+            // Rien de choisi : la structure de l'auteur (son service, ou toute sa direction pour un compte de direction)
+            $donnees['service_id'] = $auteur->service_id;
+            $donnees['direction_id'] = $auteur->service_id ? null : $auteur->direction_id;
+        }
+        $donnees = $this->fixerStructure($donnees, $auteur);
         $donnees['annee'] ??= self::anneeDeLaDemande();
         $donnees['nb_participants'] = count(array_unique($agentIds)) ?: null; // le nombre est celui des agents cochés
 
@@ -84,10 +89,13 @@ class BesoinService
         if (! $b->estModifiable()) {
             throw new RegleMetierException('Cette demande ne peut plus être modifiée dans son état actuel ('.$b->statut->libelle().').');
         }
-        if (empty($donnees['service_id'])) {
-            unset($donnees['service_id']); // le service d'une demande ne change pas sans demande explicite de la RH
+        if (empty($donnees['service_id']) && empty($donnees['direction_id'])) {
+            // le demandeur d'une demande ne change pas sans choix explicite
+            unset($donnees['service_id'], $donnees['direction_id']);
+            $this->fixerStructure(['service_id' => $b->service_id, 'direction_id' => $b->direction_id], $user);
+        } else {
+            $donnees = $this->fixerStructure($donnees, $user);
         }
-        $this->verifierService($donnees['service_id'] ?? $b->service_id, $user);
 
         $donnees['nb_participants'] = count(array_unique($agentIds)) ?: null;
 
@@ -141,21 +149,39 @@ class BesoinService
         });
     }
 
-    private function verifierService(?int $serviceId, User $user): void
+    /**
+     * Demandeur d'une demande (26/11/2026) : un service, ou toute une direction (service vide).
+     * Le service, s'il est choisi, fixe la direction. Sans le droit « tous services », un compte de service ne demande que
+     * pour son service, et un compte de direction pour sa direction (toute la direction ou l'un de ses services).
+     *
+     * @return array les données avec service_id et direction_id renseignés
+     */
+    private function fixerStructure(array $donnees, User $user): array
     {
-        if (! $serviceId) {
-            throw new RegleMetierException('Le service demandeur est obligatoire.');
+        $serviceId = ! empty($donnees['service_id']) ? (int) $donnees['service_id'] : null;
+        $directionId = ! empty($donnees['direction_id']) ? (int) $donnees['direction_id'] : null;
+        if ($serviceId) {
+            $directionId = Service::whereKey($serviceId)->value('direction_id') ?? $directionId;
         }
-        if (! $user->aPermission('besoins.creer_tous_services') && (int) $serviceId !== (int) $user->service_id) {
-            throw new RegleMetierException('Vous ne pouvez déclarer des besoins que pour votre propre service.');
+        if (! $serviceId && ! $directionId) {
+            throw new RegleMetierException('Le service ou la direction demandeur est obligatoire.');
         }
+        if (! $user->aPermission('besoins.creer_tous_services') && ! $user->couvreStructure($serviceId, $directionId)) {
+            throw new RegleMetierException($user->estRattacheADirection()
+                ? 'Vous ne pouvez déclarer des besoins que pour votre direction ou l\'un de ses services.'
+                : 'Vous ne pouvez déclarer des besoins que pour votre propre service.');
+        }
+        $donnees['service_id'] = $serviceId;
+        $donnees['direction_id'] = $directionId;
+
+        return $donnees;
     }
 
     private function notifierTransition(BesoinFormation $b, string $action, ?string $commentaireRh = null): void
     {
         $url = route('besoins.show', $b);
         match ($action) {
-            'soumission' => $this->notifications->notifierPermission('besoins.instruire', 'besoin_soumis', 'Nouvelle demande de formation', "Le {$b->service->nom} demande « {$b->intitule} » ({$b->reference}).", $url),
+            'soumission' => $this->notifications->notifierPermission('besoins.instruire', 'besoin_soumis', 'Nouvelle demande de formation', ($b->service ? "Le {$b->service->nom}" : 'La '.($b->direction?->nom ?? 'direction').' (toute la direction)')." demande « {$b->intitule} » ({$b->reference}).", $url),
             'demande_complement' => $this->notifications->notifier($b->auteur, 'besoin_a_completer', 'Précisions demandées par la RH', "La demande {$b->reference} est à compléter : {$commentaireRh}", $url),
             'rejet' => $this->notifications->notifier($b->auteur, 'besoin_decision', 'Décision sur votre demande', "La demande {$b->reference} est désormais : {$b->statut->libelle()}.", $url),
             'inscription_plan' => $this->notifications->notifier($b->auteur, 'besoin_decision', 'Demande acceptée : inscrite au plan annuel', "La formation demandée ({$b->reference}) est inscrite au plan annuel. ".($commentaireRh ? $commentaireRh.' ' : '').'Les dates seront fixées plus tard.', $url),

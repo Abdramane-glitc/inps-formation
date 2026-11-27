@@ -1,6 +1,6 @@
 @php use App\Enums\StatutBesoin as S; @endphp
 <x-layout :titre="$b->reference">
-    <x-entete :titre="$b->intitule" :sous-titre="$b->reference.' — '.$b->service->nom">
+    <x-entete :titre="$b->intitule" :sous-titre="$b->reference.' — '.$b->demandeur">
         @php [$lib, $coul] = $b->statutAffiche(); @endphp<x-badge :texte="$lib" :couleur="$coul" />
         @can('update', $b)
             <a class="btn btn-secondaire" href="{{ route('besoins.edit', $b) }}">Compléter</a>

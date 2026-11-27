@@ -36,9 +36,9 @@ class FormationController extends Controller
     {
         $f = $r->validate(['annee' => ['nullable', 'integer'], 'statut' => ['nullable', Rule::in(array_merge(array_column(StatutSession::cases(), 'value'), ['a_terminer']))], 'type' => ['nullable', 'in:interne,externe'],
             'domaine_id' => ['nullable', 'integer'], 'q' => ['nullable', 'string', 'max:100'], 'historique' => ['nullable', 'in:0,1']]);
-        $sid = ActionFormation::serviceLimite($r->user());
-        $formations = ActionFormation::visiblesPar($r->user())->with(['domaine', 'organisme', 'besoin.service', 'session' => fn ($q) => $q->withCount(['inscriptions as occupees' => fn ($i) => $i->whereIn('statut', SessionFormation::STATUTS_OCCUPANT_PLACE)
-            ->when($sid, fn ($w) => $w->whereHas('agent', fn ($a) => $a->where('service_id', $sid)))])])
+        $limite = ActionFormation::limiteAuPerimetre($r->user());
+        $formations = ActionFormation::visiblesPar($r->user())->with(['domaine', 'organisme', 'besoin.service', 'besoin.direction', 'session' => fn ($q) => $q->withCount(['inscriptions as occupees' => fn ($i) => $i->whereIn('statut', SessionFormation::STATUTS_OCCUPANT_PLACE)
+            ->when($limite, fn ($w) => $w->whereHas('agent', fn ($a) => $a->duServiceOuDeLaDirectionDe($r->user())))])])
             ->when($f['annee'] ?? null, fn ($q, $v) => $q->where('annee', $v))
             ->when($f['statut'] ?? null, fn ($q, $v) => $q->whereHas('sessions', fn ($s) => $v === 'a_terminer'
                 ? $s->where('statut', StatutSession::Planifiee->value)->whereDate('date_fin', '<', today())
@@ -49,7 +49,7 @@ class FormationController extends Controller
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('intitule', 'like', '%'.addcslashes($v, '%_').'%')->orWhere('reference', 'like', '%'.addcslashes($v, '%_').'%')))
             ->orderByDesc('annee')->orderByDesc('id')->paginate(25)->withQueryString();
 
-        return view('formations.index', ['formations' => $formations, 'f' => $f, 'limite' => $sid !== null, 'domaines' => Domaine::actifs()->get(),
+        return view('formations.index', ['formations' => $formations, 'f' => $f, 'limite' => $limite, 'domaines' => Domaine::actifs()->get(),
             'annees' => ActionFormation::select('annee')->distinct()->orderByDesc('annee')->pluck('annee')]);
     }
 
@@ -81,8 +81,8 @@ class FormationController extends Controller
     {
         $u = $r->user();
         abort_unless($formation->estVisiblePar($u), 403);
-        $sid = ActionFormation::serviceLimite($u);
-        $formation->load(['domaine', 'organisme', 'besoin.service', 'documents.categorie', 'session.formateurs.organisme', 'session.documents.categorie']);
+        $limite = ActionFormation::limiteAuPerimetre($u);
+        $formation->load(['domaine', 'organisme', 'besoin.service', 'besoin.direction', 'documents.categorie', 'session.formateurs.organisme', 'session.documents.categorie']);
         $s = $formation->session;
         $participants = collect();
         $agentsDisponibles = collect();
@@ -90,7 +90,7 @@ class FormationController extends Controller
         if ($s) {
             // Regroupés par service ; un responsable de structure ne voit que les participants de son service
             $participants = $s->participantsActifs()->with(['agent.service', 'attestation'])
-                ->when($sid, fn ($q) => $q->whereHas('agent', fn ($a) => $a->where('service_id', $sid)))->get()
+                ->when($limite, fn ($q) => $q->whereHas('agent', fn ($a) => $a->duServiceOuDeLaDirectionDe($u)))->get()
                 ->sortBy(fn ($i) => ($i->agent->service?->nom ?? '~').' '.$i->agent->nom.' '.$i->agent->prenom)->values();
             if ($u->aPermission('inscriptions.gerer') && ! in_array($s->statut, [StatutSession::Terminee, StatutSession::Annulee], true)) {
                 // 29/10/2026 : au-delà de LISTE_MAX agents, recherche dans tout le personnel (route agents.choisir) au lieu de la liste complète
@@ -107,7 +107,7 @@ class FormationController extends Controller
         if ($s && $formation->besoin && $u->aPermission('inscriptions.gerer')) {
             $inscrits = $s->participantsActifs()->pluck('agent_id');
             $nonInscrits = $formation->besoin->agents()->with('service')->whereNotIn('agents.id', $inscrits)->orderBy('nom')->get()
-                ->when($sid, fn ($c) => $c->where('service_id', $sid))
+                ->when($limite, fn ($c) => $u->service_id ? $c->where('service_id', $u->service_id) : $c->filter(fn ($ag) => $ag->estDansStructureDe($u)))
                 ->map(fn ($ag) => ['agent' => $ag, 'raison' => $this->raisonNonInscrit($ag, $s)]);
         }
 
@@ -119,7 +119,7 @@ class FormationController extends Controller
                 'attestationsIntervenants' => $s->attestationsIntervenants()->get()->keyBy('formateur_id')];
         }
 
-        return view('formations.show', ['a' => $formation, 's' => $s, 'participants' => $participants, 'limite' => $sid !== null, 'nonInscrits' => $nonInscrits, 'agentsDisponibles' => $agentsDisponibles, 'servicesAjout' => $servicesAjout,
+        return view('formations.show', ['a' => $formation, 's' => $s, 'participants' => $participants, 'limite' => $limite, 'nonInscrits' => $nonInscrits, 'agentsDisponibles' => $agentsDisponibles, 'servicesAjout' => $servicesAjout,
             'categoriesDoc' => Nomenclature::deType('categorie_document')->get(), 'apres' => $apres,
             'impressions' => $u->aPermission('attestations.emettre') ? Attestation::impressions($participants->pluck('attestation.id')) : [],
             'convocation' => $s ? app(ConvocationService::class)->etat($s) : null]);
