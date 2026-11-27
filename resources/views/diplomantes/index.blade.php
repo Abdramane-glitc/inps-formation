@@ -1,11 +1,19 @@
 @php use App\Models\FormationDiplomante as D; @endphp
 <x-layout titre="Formations diplômantes">
     <x-entete titre="Formations diplômantes" sous-titre="Licences, masters, doctorats… suivis par les agents dans un établissement, en dehors des formations organisées par l'INPS.">
+        <a class="btn btn-secondaire" href="{{ route('diplomantes.import') }}">Importer le fichier Excel</a>
         <a class="btn btn-secondaire" href="{{ route('diplomantes.export', request()->query()) }}" data-sans-chargement>Exporter (Excel)</a>
         <a class="btn btn-primaire" href="{{ route('diplomantes.create') }}">Nouvelle formation diplômante</a>
     </x-entete>
 
-    <div class="grid gap-3 grid-cols-2 md:grid-cols-4 mb-4">
+    {{-- Synthèse (27/11/2026), comme l'onglet « Synthèse » du modèle de l'INPS ; selon les filtres --}}
+    <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-3">
+        <div class="carte p-3"><span class="block text-2xl font-bold text-encre tabular-nums">{{ $totaux->agents ?? 0 }}</span><span class="text-sm text-encre-2">Agents inscrits{{ $f ? ' (selon les filtres)' : '' }}</span></div>
+        <div class="carte p-3"><span class="block text-xl font-bold text-encre tabular-nums">{{ fcfa($totaux->cout ?? 0) }}</span><span class="text-sm text-encre-2">Coût total déclaré</span></div>
+        <div class="carte p-3"><span class="block text-xl font-bold text-encre tabular-nums">{{ fcfa($totaux->inps ?? 0) }}</span><span class="text-sm text-encre-2">Prise en charge INPS</span></div>
+        <div class="carte p-3"><span class="block text-xl font-bold text-encre tabular-nums">{{ fcfa($totaux->contribution ?? 0) }}</span><span class="text-sm text-encre-2">Contribution des agents</span></div>
+    </div>
+    <div class="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-4">
         @foreach (D::SITUATIONS as $k => $l)
             <a href="{{ route('diplomantes.index', ['situation' => $k]) }}" class="carte p-3 block no-underline hover:border-inps">
                 <span class="block text-2xl font-bold text-encre">{{ $compte[$k] ?? 0 }}</span><span class="text-sm text-encre-2">{{ $l }}</span>
@@ -28,14 +36,15 @@
             <x-vide :message="$f ? 'Aucune formation diplômante ne correspond à ces filtres.' : 'Aucune formation diplômante enregistrée. Utilisez « Nouvelle formation diplômante » pour en ajouter une.'" />
         @else
             <div class="overflow-x-auto"><table>
-                <thead><tr><th>Agent</th><th>Diplôme préparé</th><th>Établissement</th><th>Année</th><th>Prise en charge</th><th>Situation</th></tr></thead>
+                <thead><tr><th>Agent</th><th>Diplôme préparé</th><th>Établissement</th><th>Année</th><th>Prise en charge</th><th>Progression</th><th>Statut</th></tr></thead>
                 <tbody>@foreach ($diplomantes as $d)
                     <tr>
                         <td><a href="{{ route('diplomantes.show', $d) }}">{{ $d->agent->nom_complet }}</a><div class="text-xs text-encre-3">{{ $d->agent->matricule }}{{ $d->agent->service ? ' — '.$d->agent->service->nom : '' }}</div></td>
                         <td><strong>{{ $d->libelle('niveau') }}</strong> — {{ $d->intitule }}</td>
                         <td>{{ $d->etablissement }}@if ($d->ville || $d->pays)<div class="text-xs text-encre-3">{{ collect([$d->ville, $d->pays])->filter()->implode(', ') }}</div>@endif</td>
                         <td class="whitespace-nowrap">{{ $d->annee_academique }}</td>
-                        <td>{{ $d->libelle('prise_en_charge') }}</td>
+                        <td>{{ $d->prise_en_charge ? $d->libelle('prise_en_charge') : '—' }}@if ($d->cout_total !== null)<div class="text-xs text-encre-3 tabular-nums">{{ fcfa($d->prise_en_charge_inps ?? 0) }} / {{ fcfa($d->cout_total) }}</div>@endif</td>
+                        <td>@if ($d->progression !== null)<div class="flex items-center gap-2 min-w-[7rem]"><div class="jauge flex-1" aria-hidden="true"><span style="width: {{ $d->progression }}%"></span></div><span class="text-xs tabular-nums">{{ $d->progression }} %</span></div>@else — @endif</td>
                         <td><x-badge :texte="$d->libelle('situation')" :couleur="D::COULEURS[$d->situation] ?? 'gris'" />@if ($d->date_obtention)<div class="text-xs text-encre-3">le {{ date_fr($d->date_obtention) }}</div>@endif</td>
                     </tr>
                 @endforeach</tbody>

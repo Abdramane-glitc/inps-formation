@@ -41,8 +41,10 @@ class DiplomanteTest extends TestCase
         $this->assertSame($rh->id, $d->cree_par);
         $this->assertDatabaseHas('audit_logs', ['action' => 'diplomante.creation']);
 
-        // Aucun montant : la table n'a pas de colonne financière
-        $this->assertEmpty(array_filter(\Schema::getColumnListing('formations_diplomantes'), fn ($c) => preg_match('/montant|cout|frais|prix/', $c)));
+        // 28/10/2026 : aucun montant ; décision changée le 27/11/2026 (modèle de suivi de l'INPS) : coût total et prise en
+        // charge INPS enregistrés, facultatifs (voir DiplomantesSuiviTest)
+        $this->assertNull($d->cout_total);
+        $this->assertNull($d->contribution_agent);
 
         $this->actingAs($rh)->get(route('diplomantes.show', $d))->assertOk()->assertSee('Master')->assertSee('Partielle par l\'INPS')->assertSee('Cours du soir');
         $this->actingAs($rh)->get(route('agents.show', $ag))->assertOk()->assertSee('Formations diplômantes')->assertSee('Gestion des ressources humaines');

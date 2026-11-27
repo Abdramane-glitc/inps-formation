@@ -229,19 +229,32 @@ Il ne voit que « Mon espace » :
   auprès de la RH ») ; depuis le 28/10/2026, il ne la télécharge plus lui-même.
 Il reçoit une notification à chaque convocation. En cas d'oubli du mot de passe, il demande un nouveau code à la RH.
 
-## 9 b. Formations diplômantes (RH) — version 2.5.0
+## 9 b. Formations diplômantes (RH) — version 2.5.0, suivi complet le 27/11/2026
 
 Menu **Formations diplômantes** : les licences, masters, doctorats… que les agents suivent dans un établissement
-(université, institut), en dehors des formations organisées par l'INPS.
-- **« Nouvelle formation diplômante »** (ou « Ajouter une formation diplômante » sur la fiche d'un agent) : agent, niveau,
-  intitulé ou spécialité, établissement, ville et pays, année académique (année de début : 2026 pour 2026-2027), durée
-  prévue, mode, **prise en charge** (totale ou partielle par l'INPS, à ses frais, bourse ou partenaire) et situation.
-  Aucun montant n'est demandé.
-- Quand le diplôme est obtenu : « Modifier », situation **« Diplôme obtenu »** et date d'obtention. Joindre ensuite les
-  pièces (inscription, diplôme) dans « Documents ».
-- La liste se filtre (agent, niveau, situation, prise en charge, année, direction) ; les quatre compteurs du haut
-  ouvrent la liste par situation ; **« Exporter (Excel) »** reprend les filtres.
-- L'agent voit ses formations diplômantes dans « Mon espace » (consultation seulement).
+(université, institut), en dehors des formations organisées par l'INPS. Depuis le 27/11/2026, la fiche reprend les
+colonnes de la « liste de suivi des agents en formation diplômante » de l'INPS.
+- **« Nouvelle formation diplômante »** (ou « Ajouter une formation diplômante » sur la fiche d'un agent) :
+  - *Agent et diplôme* : agent, niveau, diplôme préparé, domaine / filière ;
+  - *Établissement* : établissement, ville, pays ;
+  - *Déroulement* : année académique (année de début : 2026 pour 2026-2027), régime (présentiel, cours du soir, en ligne,
+    hybride), date de début, date de fin prévisionnelle, durée (calculée à partir des dates si elle est laissée vide) ;
+  - *Financement* : coût total et prise en charge INPS en FCFA ; la **contribution de l'agent est calculée** ; le type de
+    prise en charge (totale, partielle, à ses frais) est **déduit des montants** si vous ne le choisissez pas
+    (choisissez « Bourse ou partenaire » le cas échéant) ;
+  - *Suivi* : statut (en attente, en cours, suspendu, diplôme obtenu, ajourné, abandonné), progression (0 à 100 %),
+    date d'obtention et mention (seulement si le diplôme est obtenu) ;
+  - *Autorisation* : référence et date de l'autorisation (la pièce se joint dans « Documents »), observations.
+- En haut de la liste, la **synthèse** : agents inscrits, coût total déclaré, prise en charge INPS, contribution des agents
+  (selon les filtres), puis le nombre de formations par statut.
+- **« Exporter (Excel) »** produit le fichier au format du modèle de l'INPS : mêmes 26 colonnes, même ordre, onglet
+  « Synthèse ». Ce fichier peut être complété puis importé.
+- **« Importer le fichier Excel »** : déposer le fichier, vérifier l'aperçu (lignes à importer, lignes en erreur, doublons),
+  puis « Importer ». Chaque ligne est rattachée à l'agent par son **matricule** ; nom, sexe, direction, service et fonction
+  viennent de la fiche de l'agent. Les formules ne sont pas exécutées. Rien n'est enregistré avant la confirmation ; une
+  fiche déjà enregistrée (même agent, même diplôme, même année) est ignorée.
+- Les montants et l'autorisation ne sont visibles que par la RH. L'agent voit ses formations diplômantes dans
+  « Mon espace » (consultation seulement, sans montant).
 
 ## 10. Supprimer une erreur de saisie
 

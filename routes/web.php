@@ -182,6 +182,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:diplomantes.gerer')->group(function () {
         Route::get('/formations-diplomantes', [DiplomanteController::class, 'index'])->name('diplomantes.index');
         Route::get('/formations-diplomantes/export', [DiplomanteController::class, 'export'])->name('diplomantes.export');
+        // Import du modèle de suivi de l'INPS (27/11/2026) : aperçu, puis confirmation
+        Route::get('/formations-diplomantes/import', [DiplomanteController::class, 'import'])->name('diplomantes.import');
+        Route::post('/formations-diplomantes/import', [DiplomanteController::class, 'lireImport'])->name('diplomantes.import.lire');
+        Route::get('/formations-diplomantes/import/{jeton}', [DiplomanteController::class, 'apercuImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('diplomantes.import.apercu');
+        Route::post('/formations-diplomantes/import/{jeton}', [DiplomanteController::class, 'confirmerImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('diplomantes.import.confirmer');
         Route::get('/formations-diplomantes/creer', [DiplomanteController::class, 'create'])->name('diplomantes.create');
         Route::post('/formations-diplomantes', [DiplomanteController::class, 'store'])->name('diplomantes.store');
         Route::get('/formations-diplomantes/{diplomante}', [DiplomanteController::class, 'show'])->whereNumber('diplomante')->name('diplomantes.show');

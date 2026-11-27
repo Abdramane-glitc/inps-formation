@@ -102,6 +102,7 @@ class Personnalisation
             'diplomante_niveaux' => ['Formation diplômante — niveau', FormationDiplomante::NIVEAUX],
             'diplomante_modes' => ['Formation diplômante — mode', FormationDiplomante::MODES],
             'diplomante_prises_en_charge' => ['Formation diplômante — prise en charge', FormationDiplomante::PRISES_EN_CHARGE],
+            'diplomante_mentions' => ['Formation diplômante — résultat / mention', FormationDiplomante::MENTIONS], // 27/11/2026
             'stage_types' => ['Stage — type de stage', Stage::TYPES],
             'stage_appreciations' => ['Stage — appréciation générale de l\'évaluation', StageEvaluation::APPRECIATIONS],
         ];
