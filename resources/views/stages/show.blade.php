@@ -6,20 +6,28 @@
     [$libEtape, $coul] = Stage::ETAPES[$etape];
     $accepte = $s->statut === 'acceptee';
     $e = $s->evaluation;
-    $position = match ($etape) { 'demande' => 0, 'a_venir' => 1, 'en_cours' => 2, 'rapport_attendu', 'rapport_retard' => 3, 'rapport_depose' => 4, 'attestation' => 5, default => -1 };
-    $parcours = collect(['Demande reçue', 'Programme établi', 'Stage en cours', 'Rapport déposé', 'Attestation délivrée'])
-        ->map(fn ($l, $i) => [$l, $position > $i ? 'fait' : ($position === $i ? 'encours' : 'afaire')])->all();
+    $immersion = $s->estImmersion();
+    if ($immersion) {
+        // Immersion (27/11/2026) : pas de demande, rapport facultatif
+        $position = match ($etape) { 'a_venir' => 0, 'en_cours' => 1, 'immersion_terminee', 'rapport_depose' => 2, 'attestation' => 3, default => -1 };
+        $etapes = ['Programmée', 'Immersion en cours', 'Immersion terminée', 'Attestation délivrée'];
+    } else {
+        $position = match ($etape) { 'demande' => 0, 'a_venir' => 1, 'en_cours' => 2, 'rapport_attendu', 'rapport_retard' => 3, 'rapport_depose' => 4, 'attestation' => 5, default => -1 };
+        $etapes = ['Demande reçue', 'Programme établi', 'Stage en cours', 'Rapport déposé', 'Attestation délivrée'];
+    }
+    $parcours = collect($etapes)->map(fn ($l, $i) => [$l, $position > $i ? 'fait' : ($position === $i ? 'encours' : 'afaire')])->all();
+    $supprimable = in_array($s->statut, ['recue', 'refusee'], true) || ($immersion && ! $s->attestation_reference && ! $s->rapport_depose_le && ! $e);
 @endphp
 <x-layout :titre="$s->reference">
     <x-entete :titre="$s->nom_complet" :sous-titre="$s->reference.' — '.$s->libelleType()">
         <x-badge :texte="$libEtape" :couleur="$coul" />
         @if (! $s->attestation_reference && $s->statut !== 'annulee')<a class="btn btn-secondaire" href="{{ route('stages.edit', $s) }}">Modifier</a>@endif
-        @if (in_array($s->statut, ['recue', 'refusee'], true))
-            <x-action-form :url="route('stages.destroy', $s)" methode="DELETE" libelle="Supprimer" classe="btn btn-discret" confirmer="Supprimer définitivement cette demande de stage et ses pièces jointes ?" />
+        @if ($supprimable)
+            <x-action-form :url="route('stages.destroy', $s)" methode="DELETE" libelle="Supprimer" classe="btn btn-discret" :confirmer="$immersion ? 'Supprimer définitivement cette immersion (saisie par erreur) et ses pièces jointes ?' : 'Supprimer définitivement cette demande de stage et ses pièces jointes ?'" />
         @endif
     </x-entete>
 
-    @if ($position >= 0)<x-parcours :etapes="$parcours" titre="Étapes du stage" />@endif
+    @if ($position >= 0)<x-parcours :etapes="$parcours" :titre="$immersion ? 'Étapes de l\'immersion' : 'Étapes du stage'" />@endif
 
     {{-- Que faire maintenant ? --}}
     <x-carte titre="À faire" class="mb-5">
@@ -35,54 +43,73 @@
                     <p>La demande de {{ $s->nom_complet }} sera refusée.</p>
                 </x-dialogue-motif>
             @elseif ($accepte)
-                <a class="btn btn-secondaire" href="{{ route('stages.pdf.programme', $s) }}" data-sans-chargement>Programme de stage (PDF)</a>
+                <a class="btn btn-secondaire" href="{{ route('stages.pdf.programme', $s) }}" data-sans-chargement>{{ $immersion ? 'Programme d\'immersion (PDF)' : 'Programme de stage (PDF)' }}</a>
                 <a class="btn btn-secondaire" href="{{ route('stages.pdf.evaluation', $s) }}" data-sans-chargement>{{ $e ? 'Fiche d\'évaluation remplie (PDF)' : 'Fiche d\'évaluation à remettre à l\'encadreur (PDF)' }}</a>
                 @if (! $s->attestation_reference)
-                    <x-dialogue-formulaire id="rapport" :url="route('stages.rapport', $s)" titre="Dépôt du rapport de stage" libelle="Enregistrer" :bouton="$s->rapport_depose_le ? 'Corriger le dépôt du rapport' : 'Rapport déposé'" :classe-bouton="$s->rapport_depose_le ? 'btn btn-secondaire' : 'btn btn-primaire'">
-                        <p class="text-encre-2">À remplir quand le stagiaire remet son rapport. Vous pouvez joindre le rapport plus bas, dans « Documents ».</p>
+                    <x-dialogue-formulaire id="rapport" :url="route('stages.rapport', $s)" :titre="$immersion ? 'Dépôt du rapport d\'immersion (facultatif)' : 'Dépôt du rapport de stage'" libelle="Enregistrer" :bouton="$s->rapport_depose_le ? 'Corriger le dépôt du rapport' : ($immersion ? 'Rapport déposé (facultatif)' : 'Rapport déposé')" :classe-bouton="$s->rapport_depose_le || $immersion ? 'btn btn-secondaire' : 'btn btn-primaire'">
+                        <p class="text-encre-2">À remplir quand {{ $immersion ? 'l\'agent' : 'le stagiaire' }} remet son rapport. Vous pouvez joindre le rapport plus bas, dans « Documents ».@if ($immersion) Pour une immersion, le rapport n'est pas obligatoire.@endif</p>
                         <div><label for="rap_d">Rapport déposé le</label><input id="rap_d" type="date" name="rapport_depose_le" max="{{ today()->format('Y-m-d') }}" value="{{ ($s->rapport_depose_le ?? today())->format('Y-m-d') }}">
                             <p class="aide">Videz la date pour retirer un dépôt enregistré par erreur.</p></div>
                     </x-dialogue-formulaire>
                 @endif
-                <a class="btn {{ $e ? 'btn-secondaire' : 'btn-primaire' }}" href="{{ route('stages.evaluation', $s) }}">{{ $e ? 'Modifier l\'évaluation' : 'Saisir l\'évaluation' }}</a>
+                <a class="btn {{ $e || $immersion ? 'btn-secondaire' : 'btn-primaire' }}" href="{{ route('stages.evaluation', $s) }}">{{ $e ? 'Modifier l\'évaluation' : ($immersion ? 'Saisir l\'évaluation (facultatif)' : 'Saisir l\'évaluation') }}</a>
+                @php $nomAttestation = $immersion ? 'attestation de fin d\'immersion' : 'attestation de stage'; @endphp
                 @if ($s->attestation_reference)
-                    <a class="btn btn-primaire" href="{{ route('stages.pdf.attestation', $s) }}" data-sans-chargement>Attestation de stage (PDF)</a>
-                @elseif ($s->rapport_depose_le)
-                    <x-action-form :url="route('stages.attestation', $s)" libelle="Délivrer l'attestation de stage" classe="btn btn-primaire" :confirmer="'Délivrer l\'attestation de stage à '.$s->nom_complet.' ?'" />
+                    <a class="btn btn-primaire" href="{{ route('stages.pdf.attestation', $s) }}" data-sans-chargement>{{ ucfirst($nomAttestation) }} (PDF)</a>
+                @elseif ($s->attestationPossible())
+                    <x-action-form :url="route('stages.attestation', $s)" :libelle="'Délivrer l\'' . $nomAttestation" classe="btn btn-primaire" :confirmer="'Délivrer l\'' . $nomAttestation . ' à '.$s->nom_complet.' ?'" />
                 @else
-                    <span class="text-encre-3">L'attestation pourra être délivrée quand le rapport sera déposé.</span>
+                    <span class="text-encre-3">{{ $immersion ? 'L\'attestation de fin d\'immersion pourra être délivrée à la fin de l\'immersion.' : 'L\'attestation pourra être délivrée quand le rapport sera déposé.' }}</span>
                 @endif
                 @if (! $s->attestation_reference)
-                    <x-dialogue-motif id="annuler" :url="route('stages.annuler', $s)" titre="Annuler le stage" libelle="Annuler le stage" bouton="Annuler le stage" classe-bouton="btn btn-discret">
-                        <p>Le stage de {{ $s->nom_complet }} sera annulé (désistement, abandon…).</p>
+                    <x-dialogue-motif id="annuler" :url="route('stages.annuler', $s)" :titre="'Annuler '.($immersion ? 'l\'immersion' : 'le stage')" :libelle="'Annuler '.($immersion ? 'l\'immersion' : 'le stage')" :bouton="'Annuler '.($immersion ? 'l\'immersion' : 'le stage')" classe-bouton="btn btn-discret">
+                        <p>{{ $immersion ? 'L\'immersion' : 'Le stage' }} de {{ $s->nom_complet }} sera annulé{{ $immersion ? 'e' : '' }} (désistement, abandon…).</p>
                     </x-dialogue-motif>
                 @endif
             @else
-                <p class="text-encre-2">{{ $s->statut === 'refusee' ? 'Demande refusée' : 'Stage annulé' }}{{ $s->decide_le ? ' le '.date_fr($s->decide_le) : '' }}{{ $s->decideur ? ' par '.$s->decideur->name : '' }}.@if ($s->motif) Motif : « {{ $s->motif }} ».@endif</p>
-                <x-action-form :url="route('stages.rouvrir', $s)" libelle="Rouvrir la demande" classe="btn btn-secondaire" />
+                <p class="text-encre-2">{{ $s->statut === 'refusee' ? 'Demande refusée' : ($immersion ? 'Immersion annulée' : 'Stage annulé') }}{{ $s->decide_le ? ' le '.date_fr($s->decide_le) : '' }}{{ $s->decideur ? ' par '.$s->decideur->name : '' }}.@if ($s->motif) Motif : « {{ $s->motif }} ».@endif</p>
+                <x-action-form :url="route('stages.rouvrir', $s)" :libelle="$immersion ? 'Reprogrammer l\'immersion' : 'Rouvrir la demande'" classe="btn btn-secondaire" />
             @endif
         </div>
     </x-carte>
 
     <div class="grid gap-5 lg:grid-cols-3 mb-5">
-        <x-carte titre="Stagiaire">
-            <dl class="dl-grille">
-                <dt>Nom</dt><dd>{{ $s->nomOfficiel() }}</dd>
-                <dt>Téléphone</dt><dd>{{ $s->telephone ?? '—' }}</dd>
-                @if ($s->email)<dt>E-mail</dt><dd>{{ $s->email }}</dd>@endif
-                <dt>Niveau</dt><dd>{{ $s->niveau_etude ?? '—' }}</dd>
-                <dt>Filière</dt><dd>{{ $s->filiere ?? '—' }}</dd>
-                <dt>École</dt><dd>{{ $s->etablissement ?? '—' }}</dd>
-            </dl>
-        </x-carte>
-        <x-carte titre="Stage" class="lg:col-span-2">
+        @if ($immersion)
+            <x-carte titre="Agent">
+                <dl class="dl-grille">
+                    <dt>Nom</dt><dd>{{ $s->nomOfficiel() }}</dd>
+                    @if ($s->agent)
+                        <dt>Matricule</dt><dd><a href="{{ route('agents.show', $s->agent) }}">{{ $s->agent->matricule }}</a></dd>
+                        @if ($s->agent->fonction)<dt>Fonction</dt><dd>{{ $s->agent->fonction }}</dd>@endif
+                        <dt>Structure</dt><dd>{{ $s->agent->service?->nom ?? $s->agent->direction?->nom ?? '—' }}</dd>
+                    @endif
+                    <dt>Téléphone</dt><dd>{{ $s->telephone ?? '—' }}</dd>
+                </dl>
+            </x-carte>
+        @else
+            <x-carte titre="Stagiaire">
+                <dl class="dl-grille">
+                    <dt>Nom</dt><dd>{{ $s->nomOfficiel() }}</dd>
+                    <dt>Téléphone</dt><dd>{{ $s->telephone ?? '—' }}</dd>
+                    @if ($s->email)<dt>E-mail</dt><dd>{{ $s->email }}</dd>@endif
+                    <dt>Niveau</dt><dd>{{ $s->niveau_etude ?? '—' }}</dd>
+                    <dt>Filière</dt><dd>{{ $s->filiere ?? '—' }}</dd>
+                    <dt>École</dt><dd>{{ $s->etablissement ?? '—' }}</dd>
+                </dl>
+            </x-carte>
+        @endif
+        <x-carte :titre="$immersion ? 'Immersion' : 'Stage'" class="lg:col-span-2">
             <dl class="dl-grille">
                 <dt>Type</dt><dd>{{ $s->libelleType() }}</dd>
-                <dt>Demande reçue</dt><dd>le {{ date_fr($s->date_demande) }}{{ $s->createur ? ' (saisie par '.$s->createur->name.')' : '' }}</dd>
+                @if ($immersion)
+                    <dt>Programmée</dt><dd>le {{ date_fr($s->date_demande) }}{{ $s->createur ? ' par '.$s->createur->name : '' }}</dd>
+                @else
+                    <dt>Demande reçue</dt><dd>le {{ date_fr($s->date_demande) }}{{ $s->createur ? ' (saisie par '.$s->createur->name.')' : '' }}</dd>
+                @endif
                 @if ($accepte || $s->date_programme)<dt>Programme</dt><dd>{{ $s->date_programme ? 'établi le '.date_fr($s->date_programme) : '—' }}</dd>@endif
                 <dt>Période</dt><dd>{{ $s->periodeLisible() ?? 'à préciser' }}{{ $s->dureeLisible() ? ' — '.$s->dureeLisible() : '' }}</dd>
                 @if ($accepte)
-                    <dt>Rapport</dt><dd>@if ($s->rapport_depose_le)déposé le {{ date_fr($s->rapport_depose_le) }}@elseif ($s->date_fin)attendu au plus tard le {{ date_fr($s->limiteRapport()) }} ({{ Stage::delaiRapport() }} jours après la fin)@else — @endif</dd>
+                    <dt>Rapport</dt><dd>@if ($s->rapport_depose_le)déposé le {{ date_fr($s->rapport_depose_le) }}@elseif ($immersion)facultatif, non déposé@elseif ($s->date_fin)attendu au plus tard le {{ date_fr($s->limiteRapport()) }} ({{ Stage::delaiRapport() }} jours après la fin)@else — @endif</dd>
                     <dt>Attestation</dt><dd>{{ $s->attestation_reference ? $s->attestation_reference.', délivrée le '.date_fr($s->attestation_le) : 'non délivrée' }}</dd>
                 @endif
                 @if ($s->observations)<dt>Observations</dt><dd class="whitespace-pre-line">{{ $s->observations }}</dd>@endif

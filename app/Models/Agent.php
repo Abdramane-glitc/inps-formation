@@ -49,6 +49,12 @@ class Agent extends Model
         return $this->hasMany(FormationDiplomante::class);
     }
 
+    /** Immersions de l'agent (27/11/2026), les plus récentes d'abord. */
+    public function immersions(): HasMany
+    {
+        return $this->hasMany(Stage::class)->where('type', Stage::IMMERSION)->orderByDesc('date_debut');
+    }
+
     public function user(): HasOne
     {
         return $this->hasOne(User::class);

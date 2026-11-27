@@ -205,6 +205,27 @@ Réglages : Paramètres › Stages (nom du service, contacts en bas des document
 ampliations) ; Textes et libellés (note « NB » du programme, texte de l'attestation de stage, types de stage, appréciations).
 La liste se filtre par étape (demande reçue, à venir, en cours, rapport attendu, en retard, déposé, attestation délivrée) et s'exporte en Excel.
 
+### Immersion des agents (27/11/2026)
+
+L'immersion fait découvrir l'Institut à un agent de l'INPS (par exemple une nouvelle recrue), par une rotation dans plusieurs
+structures. Elle se gère dans le menu « Stages », bouton **« Nouvelle immersion »**.
+
+1. Cocher **un ou plusieurs agents** (les recrues d'une même promotion peuvent être programmées ensemble), puis indiquer **une
+   seule fois** la rotation : structures, dates, encadreurs. Une immersion est créée **pour chaque agent** (référence
+   IMM-AAAA-NNNN), directement **programmée** : il n'y a ni demande à accepter ni refus. Nom, téléphone et e-mail sont repris
+   de la fiche de l'agent. Chaque immersion se modifie ensuite séparément (l'agent, lui, ne change pas).
+2. **Programme d'immersion (PDF)**, avec les mêmes signataires et ampliations que les stages.
+3. Le **rapport** et l'**évaluation** (fiche sur 60) sont **facultatifs**. Après la date de fin, l'immersion passe en
+   « Immersion terminée » ; elle n'est jamais « en retard ».
+4. **Attestation de fin d'immersion** (référence ATI-AAAA-NNNN) : délivrable dès la fin de l'immersion, sans rapport.
+5. L'immersion apparaît sur la **fiche de l'agent** (section « Immersions ») et dans **« Mon espace »** de l'agent (dates,
+   structures, encadreurs ; l'évaluation n'y est pas affichée).
+6. Une immersion annulée peut être **reprogrammée** ; une immersion saisie par erreur se supprime tant qu'aucun rapport,
+   évaluation ou attestation n'est enregistré.
+
+Textes modifiables dans *Textes et libellés* : titre et note du programme d'immersion, titre, texte et phrase de fin de
+l'attestation de fin d'immersion.
+
 ## 7. Journal d'audit (permission « Consulter le journal d'audit »)
 
 Administration → Journal d'audit. Chaque ligne indique **la date, qui, et ce qui s'est passé** en français (par exemple

@@ -15,13 +15,26 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * Stage (11/11/2026, service SFPPS de la DRH). Un stagiaire n'est pas un agent : ses informations sont sur la fiche.
  * Statut enregistré : demande reçue, acceptée, refusée ou annulée. Pour un stage accepté, l'étape (à venir, en cours,
  * rapport attendu ou en retard, rapport déposé, attestation délivrée) se déduit des dates : voir etape().
+ *
+ * Immersion (27/11/2026) : type « immersion », stagiaire = un agent de l'INPS (agent_id). Créée directement « acceptée »
+ * (programmée) par la RH, sans demande ; rapport et évaluation facultatifs ; après la fin, l'étape est « Immersion terminée »
+ * (jamais « rapport en retard ») et l'attestation de fin d'immersion peut être délivrée sans rapport.
  */
 class Stage extends Model
 {
     protected $fillable = ['type', 'civilite', 'nom', 'prenom', 'telephone', 'email', 'niveau_etude', 'filiere', 'etablissement',
         'date_demande', 'observations'];
 
-    public const TYPES = ['stage' => 'Stage', 'perfectionnement' => 'Stage de perfectionnement', 'fin_etudes' => 'Stage de fin d\'études'];
+    public const TYPES = ['stage' => 'Stage', 'perfectionnement' => 'Stage de perfectionnement', 'fin_etudes' => 'Stage de fin d\'études',
+        'immersion' => 'Immersion']; // immersion : 27/11/2026, agents de l'INPS
+
+    public const IMMERSION = 'immersion';
+
+    /** Types proposés pour une demande de stage d'une personne extérieure (l'immersion a son propre formulaire). */
+    public static function typesExternes(): array
+    {
+        return array_diff_key(\App\Support\Personnalisation::liste('stage_types'), [self::IMMERSION => true]);
+    }
 
     public const STATUTS = ['recue' => 'Demande reçue', 'acceptee' => 'Acceptée', 'refusee' => 'Refusée', 'annulee' => 'Annulée'];
 
@@ -33,6 +46,7 @@ class Stage extends Model
         'rapport_attendu' => ['Rapport attendu', 'orange'],
         'rapport_retard' => ['Rapport en retard', 'rouge'],
         'rapport_depose' => ['Rapport déposé', 'vert'],
+        'immersion_terminee' => ['Immersion terminée', 'vert'],
         'attestation' => ['Attestation délivrée', 'vert'],
         'refusee' => ['Refusée', 'rouge'],
         'annulee' => ['Annulée', 'gris'],
@@ -49,6 +63,33 @@ class Stage extends Model
     public function affectations(): HasMany
     {
         return $this->hasMany(StageAffectation::class)->orderBy('ordre')->orderBy('date_debut');
+    }
+
+    /** Agent en immersion (27/11/2026) ; vide pour le stage d'une personne extérieure. */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
+    public function estImmersion(): bool
+    {
+        return $this->type === self::IMMERSION;
+    }
+
+    /** L'attestation peut-elle être délivrée ? Stage : rapport déposé. Immersion : immersion terminée, sans rapport exigé. */
+    public function attestationPossible(): bool
+    {
+        if ($this->statut !== 'acceptee' || $this->attestation_reference) {
+            return false;
+        }
+
+        return $this->estImmersion() ? ($this->date_fin !== null && today()->gte($this->date_fin)) || (bool) $this->rapport_depose_le : (bool) $this->rapport_depose_le;
+    }
+
+    /** Mot employé dans les écrans : « stage » ou « immersion ». */
+    public function mot(): string
+    {
+        return $this->estImmersion() ? 'immersion' : 'stage';
     }
 
     public function evaluation(): HasOne
@@ -118,6 +159,9 @@ class Stage extends Model
         if ($aujourdhui->lte($this->date_fin)) {
             return 'en_cours';
         }
+        if ($this->estImmersion()) {
+            return 'immersion_terminee'; // rapport facultatif : jamais « en retard »
+        }
 
         return $aujourdhui->gt($this->limiteRapport()) ? 'rapport_retard' : 'rapport_attendu';
     }
@@ -128,6 +172,7 @@ class Stage extends Model
         $j = today()->toDateString();
         $limite = today()->subDays(self::delaiRapport())->toDateString(); // fin < limite ⇔ aujourd'hui > fin + délai
         $acceptee = fn ($w) => $w->where('statut', 'acceptee')->whereNull('attestation_reference');
+        $stageExterne = fn ($w) => $w->where('type', '!=', self::IMMERSION);
 
         return match ($etape) {
             'demande' => $q->where('statut', 'recue'),
@@ -136,8 +181,9 @@ class Stage extends Model
             'rapport_depose' => $acceptee($q)->whereNotNull('rapport_depose_le'),
             'a_venir' => $acceptee($q)->whereNull('rapport_depose_le')->where(fn ($w) => $w->whereNull('date_debut')->orWhere('date_debut', '>', $j)),
             'en_cours' => $acceptee($q)->whereNull('rapport_depose_le')->where('date_debut', '<=', $j)->where('date_fin', '>=', $j),
-            'rapport_attendu' => $acceptee($q)->whereNull('rapport_depose_le')->where('date_fin', '<', $j)->where('date_fin', '>=', $limite),
-            'rapport_retard' => $acceptee($q)->whereNull('rapport_depose_le')->where('date_fin', '<', $limite),
+            'rapport_attendu' => $stageExterne($acceptee($q))->whereNull('rapport_depose_le')->where('date_fin', '<', $j)->where('date_fin', '>=', $limite),
+            'rapport_retard' => $stageExterne($acceptee($q))->whereNull('rapport_depose_le')->where('date_fin', '<', $limite),
+            'immersion_terminee' => $acceptee($q)->where('type', self::IMMERSION)->whereNull('rapport_depose_le')->where('date_fin', '<', $j),
             default => $q,
         };
     }

@@ -50,6 +50,15 @@ class Personnalisation
             'Je soussigné, Directeur Général de l\'{institution} ({sigle}), atteste que {stagiaire}[, {niveau}][ en {filiere}][ ({etablissement})], a effectué un {type} à l\'{institution} {periode}[, au sein de : {structures}].',
             ['institution', 'sigle', 'stagiaire', 'niveau', 'filiere', 'etablissement', 'type', 'periode', 'structures', 'duree']],
         'stage.attestation_fin' => ['Attestation de stage — phrase de fin', 'En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.', ['institution', 'sigle']],
+        // Immersion des agents (27/11/2026)
+        'immersion.programme_titre' => ['Programme d\'immersion — titre', 'PROGRAMME D\'IMMERSION', []],
+        'immersion.programme_nb' => ['Programme d\'immersion — note en bas (NB)',
+            'L\'agent se présente à chaque structure aux dates indiquées. À la fin de l\'immersion, une attestation de fin d\'immersion lui est délivrée.', []],
+        'immersion.attestation_titre' => ['Attestation de fin d\'immersion — titre', 'ATTESTATION DE FIN D\'IMMERSION', []],
+        'immersion.attestation_corps' => ['Attestation de fin d\'immersion — texte principal',
+            'Je soussigné, Directeur Général de l\'{institution} ({sigle}), atteste que {agent}, matricule {matricule}[, {fonction}][, {structure}], a effectué une immersion à l\'{institution} {periode}[, au sein de : {structures}].',
+            ['institution', 'sigle', 'agent', 'matricule', 'fonction', 'structure', 'periode', 'structures', 'duree']],
+        'immersion.attestation_fin' => ['Attestation de fin d\'immersion — phrase de fin', 'En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.', ['institution', 'sigle']],
     ];
 
     /** Explication des repères, affichée sur la page d'administration. */

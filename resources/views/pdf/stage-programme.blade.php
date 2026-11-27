@@ -3,7 +3,8 @@
 @php
     $T = \App\Support\Personnalisation::class;
     $P = fn ($c, $d = null) => \App\Models\Parametre::valeur($c, $d);
-    $titre = 'PROGRAMME DE '.mb_strtoupper($s->type === 'stage' ? 'stage' : $s->libelleType());
+    $immersion = $s->estImmersion(); // 27/11/2026 : programme d'immersion d'un agent
+    $titre = $immersion ? $T::simple('immersion.programme_titre') : 'PROGRAMME DE '.mb_strtoupper($s->type === 'stage' ? 'stage' : $s->libelleType());
     $structures = $s->affectations->map->libelleStructure()->unique()->values();
     $ampliations = collect(preg_split('/\R/', (string) $P('stages.ampliations', "DRH\nIntéressé(e)\nChrono")))->map('trim')->filter()
         ->merge($s->affectations->map->libelleCourt()->filter())->unique()->values();
@@ -27,11 +28,15 @@
 <div class="titre">{{ $titre }}</div>
 
 <p class="ligne"><strong>{{ $s->civilite === 'Mme' ? 'Intéressée' : ($s->civilite === 'M' ? 'Intéressé' : 'Intéressé(e)') }} :</strong> {{ $s->nomOfficiel() }}</p>
+@if ($immersion && $s->agent)
+<p class="ligne"><strong>Matricule :</strong> {{ $s->agent->matricule }}</p>
+@if ($s->agent->fonction)<p class="ligne"><strong>Fonction :</strong> {{ $s->agent->fonction }}</p>@endif
+@endif
 @if ($s->niveau_etude)<p class="ligne"><strong>Niveau d'étude :</strong> {{ $s->niveau_etude }}</p>@endif
 @if ($s->filiere)<p class="ligne"><strong>Filière :</strong> {{ $s->filiere }}</p>@endif
 @if ($s->etablissement)<p class="ligne"><strong>Établissement :</strong> {{ $s->etablissement }}</p>@endif
 @if ($s->telephone)<p class="ligne"><strong>Contact de l'intéressé(e) :</strong> {{ $s->telephone }}</p>@endif
-<p class="ligne"><strong>Durée de stage :</strong> {{ $s->dureeLisible() }}</p>
+<p class="ligne"><strong>{{ $immersion ? 'Durée de l\'immersion' : 'Durée de stage' }} :</strong> {{ $s->dureeLisible() }}</p>
 <p class="ligne"><strong>Structure{{ $structures->count() > 1 ? 's' : '' }} proposée{{ $structures->count() > 1 ? 's' : '' }} :</strong> {{ $structures->implode(' ; ') }}</p>
 <p class="ligne"><strong>Répartis comme suit :</strong></p>
 <ul class="repartition">
@@ -39,7 +44,7 @@
         <li>{{ $a->libelleStructure() }} : du {{ $a->date_debut->format('d/m/Y') }} au {{ $a->date_fin->format('d/m/Y') }}@if ($a->encadreur) — encadreur : {{ $a->encadreur }}@endif</li>
     @endforeach
 </ul>
-<p class="ligne"><strong>NB :</strong> {{ $tenu }} de fournir un rapport de stage.</p>
+@unless ($immersion)<p class="ligne"><strong>NB :</strong> {{ $tenu }} de fournir un rapport de stage.</p>@endunless
 
 <table class="signatures" style="margin-top: 6mm">
     <tr>
@@ -55,5 +60,9 @@
     <table style="width: 60%">@foreach ($ampliations as $l)<tr><td>– {{ $l }}</td><td style="text-align: right">1</td></tr>@endforeach</table>
 </div>
 
+@if ($immersion)
+<p class="nb"><strong>NB :</strong> {{ $T::texte('immersion.programme_nb') }}</p>
+@else
 <p class="nb"><strong>NB :</strong> {{ $T::texte('stage.programme_nb', ['delai' => (string) \App\Models\Stage::delaiRapport()]) }}</p>
+@endif
 </body></html>

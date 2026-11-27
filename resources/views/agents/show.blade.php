@@ -61,6 +61,23 @@
             @endif
         </x-carte>
     </div>
+    @permission('stages.gerer')
+        {{-- Immersion des agents (27/11/2026) --}}
+        @php $immersions = $agent->immersions()->with('affectations.direction', 'affectations.service.direction')->get(); @endphp
+        <x-carte titre="Immersions" class="mt-5" sans-marge>
+            @if ($immersions->isEmpty())<x-vide message="Aucune immersion enregistrée." />@else
+                <div class="overflow-x-auto"><table>
+                    <thead><tr><th>Référence</th><th>Période</th><th>Structures</th><th>Étape</th><th>Attestation</th></tr></thead>
+                    <tbody>@foreach ($immersions as $im)
+                        @php [$libIm, $coulIm] = \App\Models\Stage::ETAPES[$im->etape()]; @endphp
+                        <tr><td><a href="{{ route('stages.show', $im) }}">{{ $im->reference }}</a></td><td class="whitespace-nowrap">{{ $im->periodeLisible(false) ?? '—' }}</td>
+                            <td class="text-sm">{{ $im->affectations->map->libelleStructure()->implode(' ; ') ?: '—' }}</td><td><x-badge :texte="$libIm" :couleur="$coulIm" /></td><td>{{ $im->attestation_reference ?? '—' }}</td></tr>
+                    @endforeach</tbody>
+                </table></div>
+            @endif
+            <div class="p-3 border-t border-filet no-print"><a class="btn btn-secondaire btn-petit" href="{{ route('stages.create', ['type' => 'immersion']) }}">Programmer une immersion</a></div>
+        </x-carte>
+    @endpermission
     @permission('diplomantes.gerer')
         <x-carte titre="Formations diplômantes" class="mt-5" sans-marge>
             @php $diplomantes = $agent->formationsDiplomantes()->orderByDesc('annee_debut')->get(); @endphp

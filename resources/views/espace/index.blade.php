@@ -44,6 +44,25 @@
                 </table></div>
             @endif
         </x-carte>
+        {{-- Mes immersions (27/11/2026) : dates, structures et encadreurs ; l'évaluation n'est pas affichée --}}
+        @php $immersions = $agent->immersions()->whereIn('statut', ['acceptee'])->with('affectations.direction', 'affectations.service.direction')->get(); @endphp
+        @if ($immersions->isNotEmpty())
+            <x-carte titre="Mes immersions" class="mt-5" sans-marge>
+                @foreach ($immersions as $im)
+                    <div class="p-3 @if (! $loop->first) border-t border-filet @endif">
+                        <p class="font-semibold">{{ $im->reference }} — {{ $im->periodeLisible() ?? 'dates à préciser' }}
+                            @if ($im->attestation_reference)<x-badge texte="Attestation délivrée" couleur="vert" />@endif</p>
+                        <div class="overflow-x-auto mt-2"><table>
+                            <thead><tr><th>Structure</th><th>Du</th><th>Au</th><th>Encadreur</th></tr></thead>
+                            <tbody>@foreach ($im->affectations as $a)
+                                <tr><td>{{ $a->libelleStructure() }}</td><td class="whitespace-nowrap">{{ date_fr($a->date_debut) }}</td><td class="whitespace-nowrap">{{ date_fr($a->date_fin) }}</td><td>{{ $a->encadreur ?? '—' }}</td></tr>
+                            @endforeach</tbody>
+                        </table></div>
+                    </div>
+                @endforeach
+                <p class="p-3 text-xs text-encre-3 border-t border-filet">Une question sur votre immersion ? Adressez-vous à la Direction des ressources humaines.</p>
+            </x-carte>
+        @endif
         @php $diplomantes = $agent->formationsDiplomantes()->orderByDesc('annee_debut')->get(); @endphp
         @if ($diplomantes->isNotEmpty())
             <x-carte titre="Mes formations diplômantes" class="mt-5" sans-marge>
