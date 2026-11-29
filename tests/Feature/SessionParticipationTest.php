@@ -9,6 +9,7 @@ use App\Exceptions\RegleMetierException;
 use App\Models\ActionFormation;
 use App\Models\Agent;
 use App\Models\Attestation;
+use App\Models\Direction;
 use App\Models\Inscription;
 use App\Models\SessionFormation;
 use App\Models\User;
@@ -117,6 +118,48 @@ class SessionParticipationTest extends TestCase
         $this->assertSame(0, Inscription::where('statut', 'liste_attente')->count());
         $this->actingAs($this->drh)->get(route('formations.show', $a))->assertSee('Participants (4)')->assertSee('Après la formation : cocher qui', false);
         $this->actingAs($this->drh)->get(route('sessions.emargement', $s))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    /** 29/11/2026 : « Ou ajouter toute une structure » : direction entière (avec les agents sans service) ou service. */
+    public function test_ajout_de_toute_une_direction_ou_d_un_service(): void
+    {
+        $s = $this->nouvelleSession();
+        $a = $s->action;
+        $dir = $this->service1->direction_id;
+        $avecService = Agent::create(['matricule' => 'DIR-1', 'nom' => 'DIARRA', 'prenom' => 'A', 'service_id' => $this->service1->id, 'direction_id' => $dir])->id;
+        $sansService = Agent::create(['matricule' => 'DIR-2', 'nom' => 'DEMBELE', 'prenom' => 'B', 'direction_id' => $dir])->id;
+        $inactif = Agent::create(['matricule' => 'DIR-3', 'nom' => 'DOUMBIA', 'prenom' => 'C', 'direction_id' => $dir]);
+        $inactif->forceFill(['actif' => false])->save();
+        $inactif = $inactif->id;
+        $autreService = Agent::create(['matricule' => 'DIR-4', 'nom' => 'SANGARE', 'prenom' => 'D', 'service_id' => $this->service2->id, 'direction_id' => $this->service2->direction_id])->id;
+
+        $this->actingAs($this->drh)->get(route('formations.show', $a))->assertOk()
+            ->assertSee('Ou ajouter toute une structure')->assertSee('Directions entières')->assertSee('toute la direction', false)
+            ->assertSee('value="direction:'.$dir.'"', false)->assertSee('value="service:'.$this->service1->id.'"', false);
+
+        // Service : seulement ses agents actifs
+        $this->actingAs($this->drh)->post(route('formations.participants', $a), ['structure' => 'service:'.$this->service1->id])->assertSessionHas('succes');
+        $inscrits = fn () => $s->participantsActifs()->pluck('agent_id')->all();
+        $this->assertSame([$avecService], $inscrits());
+
+        // Direction entière : l'agent sans service et celui de l'autre service de la direction sont ajoutés,
+        // le déjà inscrit est écarté, l'inactif ignoré
+        $this->actingAs($this->drh)->post(route('formations.participants', $a), ['structure' => 'direction:'.$dir])
+            ->assertSessionHas('succes', '2 participant(s) ajouté(s).');
+        $this->assertEqualsCanonicalizing([$avecService, $sansService, $autreService], $inscrits());
+        $this->assertNotContains($inactif, $inscrits());
+
+        // Une autre direction n'apporte que ses propres agents
+        $autreDir = Direction::create(['code' => 'T-D2', 'nom' => 'Autre direction', 'sigle' => 'AD', 'actif' => true]);
+        $horsDir = Agent::create(['matricule' => 'DIR-5', 'nom' => 'TOURE', 'prenom' => 'E', 'direction_id' => $autreDir->id])->id;
+        $this->actingAs($this->drh)->post(route('formations.participants', $a), ['structure' => 'direction:'.$autreDir->id])
+            ->assertSessionHas('succes', '1 participant(s) ajouté(s).');
+        $this->assertContains($horsDir, $inscrits());
+        $this->assertCount(4, $inscrits());
+
+        // Valeur invalide refusée ; l'ancien champ service_id reste accepté
+        $this->actingAs($this->drh)->post(route('formations.participants', $a), ['structure' => 'direction:abc'])->assertSessionHasErrors('structure');
+        $this->actingAs($this->drh)->post(route('formations.participants', $a), ['structure' => 'direction:999999'])->assertStatus(422);
     }
 
     public function test_agent_inactif_doublon_et_chevauchement_refuses(): void

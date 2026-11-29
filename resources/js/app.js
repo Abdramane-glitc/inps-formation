@@ -1,6 +1,6 @@
 /*
  * JavaScript minimal (aucune dépendance) — compatible avec la CSP stricte (aucun script en ligne).
- *  - data-confirm : demande de confirmation avant les opérations sensibles ;
+ *  - data-confirm : demande de confirmation avant les opérations sensibles (aussi sur l'option choisie d'une liste) ;
  *  - data-dialog-open / data-dialog-close : ouverture des boîtes de dialogue <dialog> ;
  *  - data-filtre-liste : filtre texte d'une liste de cases à cocher (mots dans n'importe quel ordre, sans accents) ;
  *  - data-choix-agents : choix d'agents dans une longue liste, par recherche côté serveur ;
@@ -11,7 +11,7 @@
  */
 document.addEventListener('submit', (e) => {
     const form = e.target;
-    const msg = form.dataset.confirm || e.submitter?.dataset.confirm;
+    const msg = form.dataset.confirm || e.submitter?.dataset.confirm || form.querySelector('select option:checked[data-confirm]')?.dataset.confirm;
     if (msg && !window.confirm(msg)) {
         e.preventDefault();
         return;

@@ -146,7 +146,9 @@ la formation et ses participants restent consultables.
 **Étape 2 — Les participants** :
 - Les participants sont regroupés par service. Quand la formation vient d'une demande, ses agents sont déjà inscrits : le bloc « Ajouter d'autres participants (facultatif) » est replié et ne sert qu'à compléter la liste.
 - Un responsable de structure ne voit que les formations qui concernent son service, et seulement les participants de son service.
-- « Ajouter des participants » : cocher des agents (avec recherche) ou choisir tout un service. Il n'y a pas de limite de places.
+- « Ajouter des participants » : cocher des agents (avec recherche), ou choisir **toute une structure** (29/11/2026) :
+  une **direction entière** (tous ses agents actifs, y compris ceux rattachés à la direction sans service) ou un **service**.
+  Le nombre d'agents est affiché et une confirmation est demandée. Il n'y a pas de limite de places.
 - Refus signalés automatiquement : agent inactif, déjà inscrit, ou déjà inscrit à une autre formation aux mêmes dates.
 - « Retirer » un participant tant que la formation n'est pas terminée (il reste dans l'historique).
 - « Liste des participants (PDF) » : liste imprimable (peut servir de feuille de signature).

@@ -13,6 +13,9 @@
   à mettre à jour à la rentrée universitaire (nouveau paramètre `notifications.date_rentree_diplomantes`, 1er octobre par défaut).
 - **Attestation de fin d'immersion** : nouvelles références AFI-AAAA-NNNN (au lieu de ATI, déjà utilisé par les attestations
   d'intervention des formateurs : deux documents pouvaient porter le même numéro). Les attestations déjà délivrées gardent leur référence.
+- **Participants d'une formation** : « Ou ajouter toute une structure » propose les directions entières (agents avec ou sans
+  service) et les services, avec le nombre d'agents et une confirmation. Avant, seuls les services étaient proposés : les agents
+  rattachés à une direction sans service ne pouvaient pas être ajoutés en groupe.
 - **Messagerie** : bouton « Envoyer un e-mail d'essai » (Sauvegardes › Informations techniques) pour vérifier le serveur SMTP
   avant d'activer les e-mails ; exemple de réglage dans `docs/GUIDE_ADMINISTRATEUR.md`.
 - **Notifications** : recherche des destinataires en une seule requête (plus de ralentissement quand les agents ont un compte).
@@ -45,7 +48,7 @@
 - **Textes et libellés** modifiables (menu, listes, textes des documents).
 - **Gestion des stages** (service SFPPS) : demandes, programme, structures d'accueil, rapport, évaluation, attestation.
 
-- **214 tests réussis** (2609 assertions).
+- **215 tests réussis** (2626 assertions).
 
 ## [2.6.0] — 2026-10-28 — Nouveau design de l'application
 

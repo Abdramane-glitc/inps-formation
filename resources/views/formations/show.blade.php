@@ -183,8 +183,13 @@
                     @else
                         <div class="grid gap-3 md:grid-cols-3">
                             <div class="md:col-span-2"><x-choix-agents :liste="$agentsDisponibles" :url="route('agents.choisir', ['session' => $s->id])" id="agents-dispo" placeholder="Matricule, nom ou prénom…" /></div>
-                            <div><label for="srv-coll">Ou ajouter tout un service</label>
-                                <select id="srv-coll" name="service_id"><option value="">—</option>@foreach ($servicesAjout as $sv)<option value="{{ $sv->id }}">{{ $sv->direction?->sigle ?: $sv->direction?->nom }} — {{ $sv->nom }}</option>@endforeach</select></div>
+                            <div><label for="srv-coll">Ou ajouter toute une structure</label>
+                                {{-- 29/11/2026 : direction entière (agents avec ou sans service) ou service ; confirmation avec le nombre d'agents --}}
+                                <select id="srv-coll" name="structure"><option value="">—</option>
+                                    @if ($directionsAjout->isNotEmpty())<optgroup label="Directions entières">@foreach ($directionsAjout as $dir)<option value="direction:{{ $dir->id }}" data-confirm="Inscrire les {{ $dir->agents_count }} agent(s) actif(s) de la direction {{ $dir->sigle ?: $dir->nom }} ? Ceux déjà inscrits ou en formation aux mêmes dates seront écartés.">{{ $dir->sigle ?: $dir->nom }} — toute la direction ({{ $dir->agents_count }} agent{{ $dir->agents_count > 1 ? 's' : '' }})</option>@endforeach</optgroup>@endif
+                                    @if ($servicesAjout->isNotEmpty())<optgroup label="Services">@foreach ($servicesAjout as $sv)<option value="service:{{ $sv->id }}" data-confirm="Inscrire les {{ $sv->agents_count }} agent(s) actif(s) du service {{ $sv->nom }} ? Ceux déjà inscrits ou en formation aux mêmes dates seront écartés.">{{ $sv->direction?->sigle ?: $sv->direction?->nom }} — {{ $sv->nom }} ({{ $sv->agents_count }} agent{{ $sv->agents_count > 1 ? 's' : '' }})</option>@endforeach</optgroup>@endif
+                                </select>
+                                @if ($directionsAjout->isEmpty() && $servicesAjout->isEmpty())<p class="aide">Aucune direction ni aucun service n'a d'agent actif.</p>@endif</div>
                         </div>
                     @endif
                     <button class="btn btn-primaire">Ajouter</button>

@@ -7,6 +7,7 @@ use App\Http\Requests\FormationRequest;
 use App\Models\ActionFormation;
 use App\Models\Agent;
 use App\Models\Attestation;
+use App\Models\Direction;
 use App\Models\Domaine;
 use App\Models\Formateur;
 use App\Models\Inscription;
@@ -18,6 +19,7 @@ use App\Services\ActionService;
 use App\Services\ConvocationService;
 use App\Services\EvaluationService;
 use App\Services\InscriptionService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -87,6 +89,7 @@ class FormationController extends Controller
         $participants = collect();
         $agentsDisponibles = collect();
         $servicesAjout = collect();
+        $directionsAjout = collect();
         if ($s) {
             // Regroupés par service ; un responsable de structure ne voit que les participants de son service
             $participants = $s->participantsActifs()->with(['agent.service', 'attestation'])
@@ -97,8 +100,12 @@ class FormationController extends Controller
                 $dispo = fn () => Agent::where('actif', true)->whereNotIn('id', $s->participantsActifs()->pluck('agent_id'));
                 $agentsDisponibles = $dispo()->count() <= BesoinController::LISTE_MAX
                     ? $dispo()->with(['service', 'direction'])->orderBy('nom')->orderBy('prenom')->get(['id', 'matricule', 'nom', 'prenom', 'service_id', 'direction_id']) : null;
-                $servicesAjout = Service::actifs()->whereHas('agents', fn ($q) => $q->where('actif', true))->with('direction')->get()
-                    ->sortBy(fn ($sv) => ($sv->direction?->sigle ?: $sv->direction?->nom).' '.$sv->nom)->values();
+                // 29/11/2026 : « Ou ajouter toute une structure » : directions entières (agents avec ou sans service) et services
+                $servicesAjout = Service::actifs()->withCount(['agents' => fn ($q) => $q->where('actif', true)])->with('direction')->get()
+                    ->where('agents_count', '>', 0)->sortBy(fn ($sv) => ($sv->direction?->sigle ?: $sv->direction?->nom).' '.$sv->nom)->values();
+                $directionsAjout = Direction::actives()->get()
+                    ->each(fn ($dir) => $dir->setAttribute('agents_count', $this->agentsDeDirection($dir->id)->count()))
+                    ->where('agents_count', '>', 0)->values();
             }
         }
 
@@ -119,7 +126,7 @@ class FormationController extends Controller
                 'attestationsIntervenants' => $s->attestationsIntervenants()->get()->keyBy('formateur_id')];
         }
 
-        return view('formations.show', ['a' => $formation, 's' => $s, 'participants' => $participants, 'limite' => $limite, 'nonInscrits' => $nonInscrits, 'agentsDisponibles' => $agentsDisponibles, 'servicesAjout' => $servicesAjout,
+        return view('formations.show', ['a' => $formation, 's' => $s, 'participants' => $participants, 'limite' => $limite, 'nonInscrits' => $nonInscrits, 'agentsDisponibles' => $agentsDisponibles, 'servicesAjout' => $servicesAjout, 'directionsAjout' => $directionsAjout,
             'categoriesDoc' => Nomenclature::deType('categorie_document')->get(), 'apres' => $apres,
             'impressions' => $u->aPermission('attestations.emettre') ? Attestation::impressions($participants->pluck('attestation.id')) : [],
             'convocation' => $s ? app(ConvocationService::class)->etat($s) : null]);
@@ -142,16 +149,25 @@ class FormationController extends Controller
         return 'non inscrit';
     }
 
-    /** Étape « Participants » : ajout d'agents (sélection individuelle ou tout un service). */
+    /** Étape « Participants » : ajout d'agents (sélection individuelle, tout un service ou toute une direction). */
     public function ajouterParticipants(Request $r, ActionFormation $formation, InscriptionService $inscriptions): RedirectResponse
     {
-        $d = $r->validate(['agents' => ['nullable', 'array', 'max:2000'], 'agents.*' => ['integer', 'exists:agents,id'], 'service_id' => ['nullable', 'integer', 'exists:services,id']]);
+        $d = $r->validate(['agents' => ['nullable', 'array', 'max:2000'], 'agents.*' => ['integer', 'exists:agents,id'],
+            'service_id' => ['nullable', 'integer', 'exists:services,id'],
+            'structure' => ['nullable', 'string', 'regex:/^(direction|service):[0-9]+$/']]);
         $ids = $d['agents'] ?? [];
-        if (! empty($d['service_id'])) {
-            $ids = array_merge($ids, Agent::where('service_id', $d['service_id'])->where('actif', true)->pluck('id')->all());
+        // « structure » (29/11/2026) : « direction:ID » = tous les agents actifs de la direction, avec ou sans service ;
+        // « service:ID » = ceux du service. « service_id » reste accepté (ancien formulaire).
+        [$genre, $sid] = ! empty($d['structure']) ? explode(':', $d['structure']) : (! empty($d['service_id']) ? ['service', $d['service_id']] : [null, null]);
+        if ($genre === 'service') {
+            abort_unless(Service::whereKey((int) $sid)->exists(), 422);
+            $ids = array_merge($ids, Agent::where('service_id', (int) $sid)->where('actif', true)->pluck('id')->all());
+        } elseif ($genre === 'direction') {
+            abort_unless(Direction::whereKey((int) $sid)->exists(), 422);
+            $ids = array_merge($ids, $this->agentsDeDirection((int) $sid)->pluck('id')->all());
         }
         if ($ids === []) {
-            return back()->with('erreur', 'Choisissez au moins un agent (ou un service).');
+            return back()->with('erreur', 'Choisissez au moins un agent, un service ou une direction.');
         }
         $s = $formation->session()->firstOrFail();
         $res = $inscriptions->inscrire($s, $ids, $r->user());
@@ -165,6 +181,13 @@ class FormationController extends Controller
         }
 
         return back()->with('succes', $msg)->with('avertissements', $res['refus']);
+    }
+
+    /** Agents actifs d'une direction : rattachés à la direction (même sans service) ou à l'un de ses services. */
+    private function agentsDeDirection(int $directionId): Builder
+    {
+        return Agent::where('actif', true)->where(fn ($q) => $q->where('direction_id', $directionId)
+            ->orWhereIn('service_id', Service::where('direction_id', $directionId)->select('id')));
     }
 
     public function retirerParticipant(Request $r, Inscription $inscription, InscriptionService $inscriptions): RedirectResponse
