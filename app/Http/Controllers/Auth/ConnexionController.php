@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccesAgentService;
 use App\Services\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 /**
- * Connexion par e-mail (ou par matricule pour un compte d'agent, 2.3.0) et mot de passe.
+ * Connexion par e-mail (ou par matricule pour un compte d'agent, 2.3.0) et mot de passe, ou mot de passe provisoire
+ * de 6 chiffres à la première connexion (29/11/2026).
  * Limitation des tentatives : middleware « throttle:connexion » (AppServiceProvider).
  */
 class ConnexionController extends Controller
@@ -25,7 +27,7 @@ class ConnexionController extends Controller
         return view('auth.connexion');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AccesAgentService $acces): RedirectResponse
     {
         $cred = $request->validate([
             'email' => ['required', 'string', 'max:190'], // e-mail, ou matricule pour un agent (2.3.0)
@@ -39,14 +41,11 @@ class ConnexionController extends Controller
 
         // Vérification du mot de passe même si le compte n'existe pas : même durée de réponse (pas d'indice sur les identifiants)
         $motDePasseValide = Hash::check($cred['password'], $existant?->password ?? self::EMPREINTE_FACTICE);
-        if (! $existant || ! $existant->actif || ! $motDePasseValide) {
+        // 29/11/2026 : à défaut, le mot de passe provisoire de 6 chiffres donné par le service informatique (première connexion)
+        $provisoire = ! $motDePasseValide && $existant && $existant->actif && $existant->aCodeValide()
+            && $acces->connexionProvisoire($existant, $cred['password']);
+        if (! $existant || ! $existant->actif || ! ($motDePasseValide || $provisoire)) {
             Audit::enregistrer('securite.connexion_echec', null, 'Échec de connexion', ['empreinte_identifiant' => $empreinte, 'compte_inactif' => (bool) ($existant && ! $existant->actif)], $existant?->id);
-
-            // Agent qui n'a pas encore activé son compte (2.4.0) : on l'oriente vers l'activation par code
-            if ($existant && $existant->actif && ! $motDePasseValide && $existant->aCodeValide()) {
-                return redirect()->route('activation')->withInput(['matricule' => $identifiant])
-                    ->with('avertissement', 'Votre compte n\'est pas encore activé : saisissez le code à 6 chiffres donné par la RH et choisissez votre mot de passe.');
-            }
 
             return back()->withInput($request->only('email'))->withErrors(['email' => 'Identifiants incorrects ou compte désactivé.']);
         }
@@ -54,6 +53,13 @@ class ConnexionController extends Controller
         $request->session()->regenerate(); // protection contre la fixation de session
         $u = $request->user();
         $u->forceFill(['derniere_connexion_le' => now(), 'derniere_connexion_ip' => $request->ip()])->save();
+        if ($provisoire) {
+            // Le choix du mot de passe ne redemande pas l'ancien (la personne ne connaît que le provisoire, déjà consommé)
+            $request->session()->put('premiere_connexion', true);
+            Audit::enregistrer('securite.connexion', $u, 'Connexion réussie avec le mot de passe provisoire');
+
+            return redirect()->route('mot-de-passe.edit')->with('succes', 'Bienvenue. Choisissez maintenant votre mot de passe personnel.');
+        }
         Audit::enregistrer('securite.connexion', $u, 'Connexion réussie');
 
         return redirect()->intended(route('accueil'));

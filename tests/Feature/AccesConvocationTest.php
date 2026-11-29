@@ -30,7 +30,7 @@ class AccesConvocationTest extends TestCase
         return $this->utilisateur('dsi')->fresh();
     }
 
-    /** 2.4.0 : code d'activation à 6 chiffres affiché à la RH ; l'agent active son compte et choisit son mot de passe. */
+    /** Mot de passe provisoire de 6 chiffres (ex-code d'activation) : l'agent se connecte sur la page habituelle puis choisit son mot de passe (29/11/2026). */
     public function test_acces_des_agents_par_code(): void
     {
         $rh = $this->compteRh();
@@ -39,8 +39,8 @@ class AccesConvocationTest extends TestCase
         $this->actingAs($this->utilisateur('chef_service'))->get(route('agents.acces'))->assertForbidden();
         $this->actingAs($rh)->get(route('agents.acces'))->assertOk()->assertSee('KONE Awa')->assertSee('Pas d&#039;accès', false);
 
-        // « Donner un code » : comptes créés, codes de 6 chiffres affichés ; recliquer ne change rien
-        $this->actingAs($rh)->post(route('agents.acces.generer'), ['agents' => [$a1->id, $a2->id]])->assertSessionHas('succes', fn ($m) => str_contains($m, '2 code(s)'));
+        // « Donner un mot de passe provisoire » : comptes créés, 6 chiffres affichés ; recliquer ne change rien
+        $this->actingAs($rh)->post(route('agents.acces.generer'), ['agents' => [$a1->id, $a2->id]])->assertSessionHas('succes', fn ($m) => str_contains($m, '2 mot(s) de passe provisoire(s)'));
         $u2 = $a2->fresh()->user;
         $this->assertTrue(Roles::estAgent($u2));
         $this->assertMatchesRegularExpression('/^\d{6}$/', $u2->code_activation);
@@ -60,33 +60,38 @@ class AccesConvocationTest extends TestCase
         $this->actingAs($rh)->get(route('admin.utilisateurs.index', ['role' => 'agent']))->assertSee('SIDIBE Ali')->assertSee('matricule MAT-002');
         auth()->logout();
 
-        // Connexion tentée avant l'activation : orientation vers « Activer mon compte »
-        $this->post(route('login.store'), ['email' => 'MAT-002', 'password' => 'Nimporte-quoi-1!'])->assertRedirect(route('activation'))
-            ->assertSessionHas('avertissement', fn ($m) => str_contains($m, 'pas encore activé'));
-        // Page de connexion → « Activer mon compte »
-        $this->get(route('login'))->assertSee('Activer mon compte');
-        $this->get(route('activation'))->assertOk()->assertSee('Code d&#039;activation', false);
-        // Mauvais code : refusé, message neutre, le mot de passe n'est pas renvoyé
+        // Page de connexion : plus de bouton « Activer mon compte » ; l'ancienne adresse renvoie à la connexion
+        $this->get(route('login'))->assertDontSee('Activer mon compte')->assertSee('mot de passe provisoire à 6 chiffres');
+        $this->get('/activation')->assertRedirect(route('login'));
+        // Mauvais mot de passe : message neutre, rien n'est renvoyé
         $faux = $code === '135790' ? '246802' : '135790';
-        $this->post(route('activation.store'), ['matricule' => 'mat-002', 'code' => $faux, 'password' => 'Mon-Mot-2026!', 'password_confirmation' => 'Mon-Mot-2026!'])
-            ->assertSessionHasErrors(['code' => 'Matricule ou code incorrect, ou code expiré. Demandez un nouveau code à la Direction des ressources humaines.'])
-            ->assertSessionMissing('_old_input.password');
+        $this->post(route('login.store'), ['email' => 'MAT-002', 'password' => $faux])
+            ->assertSessionHasErrors(['email' => 'Identifiants incorrects ou compte désactivé.'])->assertSessionMissing('_old_input.password');
         $this->assertGuest();
-        // Bon code (avec espace) : compte activé, agent connecté dans son espace
-        $this->post(route('activation.store'), ['matricule' => 'mat-002', 'code' => substr($code, 0, 3).' '.substr($code, 3), 'password' => 'Mon-Mot-2026!', 'password_confirmation' => 'Mon-Mot-2026!'])
-            ->assertRedirect(route('espace.index'));
+        $this->assertSame(1, $u2->fresh()->code_activation_essais);
+        // Matricule + 6 chiffres (avec espace) : connecté, puis obligé de choisir son mot de passe, sans l'ancien
+        $this->post(route('login.store'), ['email' => 'mat-002', 'password' => substr($code, 0, 3).' '.substr($code, 3)])
+            ->assertRedirect(route('mot-de-passe.edit'));
         $this->assertAuthenticatedAs($u2->fresh());
         $u2 = $u2->fresh();
-        $this->assertNull($u2->code_activation);
+        $this->assertNull($u2->code_activation, 'Le mot de passe provisoire ne sert qu\'une fois.');
         $this->assertNotNull($u2->active_le);
+        $this->assertTrue($u2->doit_changer_mot_de_passe);
+        $this->get(route('espace.index'))->assertRedirect(route('mot-de-passe.edit'));
+        $this->get(route('mot-de-passe.edit'))->assertOk()->assertSee('Choisissez votre mot de passe')->assertDontSee('Mot de passe actuel');
+        $this->put(route('mot-de-passe.update'), ['password' => 'Mon-Mot-2026!', 'password_confirmation' => 'Mon-Mot-2026!'])->assertRedirect(route('accueil'));
+        $this->assertFalse($u2->fresh()->doit_changer_mot_de_passe);
         $this->get(route('espace.index'))->assertOk()->assertSee('Mes formations');
         $this->get(route('formations.index'))->assertForbidden();
         $this->post(route('logout'));
 
-        // Le code ne sert qu'une fois ; connexion ensuite avec matricule et mot de passe
-        $this->post(route('activation.store'), ['matricule' => 'MAT-002', 'code' => $code, 'password' => 'Autre-Mot-2026!', 'password_confirmation' => 'Autre-Mot-2026!'])->assertSessionHasErrors('code');
+        // Le provisoire ne sert qu'une fois ; connexion ensuite avec matricule et mot de passe
+        $this->post(route('login.store'), ['email' => 'MAT-002', 'password' => $code])->assertSessionHasErrors('email');
+        $this->assertGuest();
         $this->post(route('login.store'), ['email' => 'mat-002', 'password' => 'Mon-Mot-2026!'])->assertRedirect();
         $this->assertAuthenticatedAs($u2);
+        // Changement ordinaire ensuite : l'ancien mot de passe est de nouveau demandé
+        $this->put(route('mot-de-passe.update'), ['password' => 'Encore-2026!', 'password_confirmation' => 'Encore-2026!'])->assertSessionHasErrors('mot_de_passe_actuel');
         auth()->logout();
 
         // Agent désactivé : son accès est désactivé
@@ -96,7 +101,7 @@ class AccesConvocationTest extends TestCase
         $this->post(route('login.store'), ['email' => 'MAT-002', 'password' => 'Mon-Mot-2026!'])->assertSessionHasErrors('email');
     }
 
-    /** 2.4.0 : 5 essais au plus par code ; expiration ; nouveau code ; commande de dépannage. */
+    /** 5 essais au plus par mot de passe provisoire ; expiration ; nouveau provisoire ; commande de dépannage. */
     public function test_securite_des_codes(): void
     {
         $rh = $this->compteRh();
@@ -104,29 +109,34 @@ class AccesConvocationTest extends TestCase
         app(AccesAgentService::class)->genererCodes([$ag->id], $rh);
         $code = $ag->fresh()->user->code_activation;
         $faux = $code === '135790' ? '246802' : '135790';
-        $donnees = fn ($c) => ['matricule' => 'SEC-1', 'code' => $c, 'password' => 'Mon-Mot-2026!', 'password_confirmation' => 'Mon-Mot-2026!'];
+        $connexion = fn ($c) => $this->post(route('login.store'), ['email' => 'SEC-1', 'password' => $c]);
         for ($n = 0; $n < AccesAgentService::ESSAIS_MAX; $n++) {
-            $this->post(route('activation.store'), $donnees($faux))->assertSessionHasErrors('code');
+            $connexion($faux)->assertSessionHasErrors('email');
+            $this->travel(61)->seconds(); // la limite de tentatives par minute de la page de connexion est testée ailleurs
+            $this->flushSession();
         }
-        // Après 5 essais erronés, même le bon code est refusé
-        $this->post(route('activation.store'), $donnees($code))->assertSessionHasErrors('code');
+        // Après 5 essais erronés, même le bon provisoire est refusé
+        $connexion($code)->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseHas('audit_logs', ['action' => 'securite.code_activation_bloque']);
+        // Un mot de passe qui n'a pas la forme de 6 chiffres n'use pas les essais
+        $this->assertSame(AccesAgentService::ESSAIS_MAX, $ag->fresh()->user->code_activation_essais);
 
-        // La RH donne un nouveau code : il fonctionne
-        $this->actingAs($rh)->post(route('agents.acces.nouveau-code', $ag))->assertSessionHas('succes', fn ($m) => str_contains($m, 'Nouveau code pour SURE Test'));
+        // Le service informatique donne un nouveau mot de passe provisoire : il fonctionne
+        $this->actingAs($rh)->post(route('agents.acces.nouveau-code', $ag))->assertSessionHas('succes', fn ($m) => str_contains($m, 'Nouveau mot de passe provisoire pour SURE Test'));
         $nouveau = $ag->fresh()->user->code_activation;
         auth()->logout();
         // Expiré : refusé
         $this->travel(AccesAgentService::JOURS_VALIDITE + 1)->days();
-        $this->post(route('activation.store'), $donnees($nouveau))->assertSessionHasErrors('code');
-        $this->travelBack();
-        $this->post(route('activation.store'), $donnees($nouveau))->assertRedirect(route('espace.index'));
+        $connexion($nouveau)->assertSessionHasErrors('email');
+        $this->travel(-(AccesAgentService::JOURS_VALIDITE + 1))->days();
+        $this->flushSession();
+        $connexion($nouveau)->assertRedirect(route('mot-de-passe.edit'));
 
         // Commande de dépannage
         auth()->logout();
         $this->artisan('inps:code-agent', ['matricule' => 'INCONNU'])->expectsOutputToContain('Aucun agent')->assertFailed();
-        $this->artisan('inps:code-agent', ['matricule' => 'sec-1'])->expectsOutputToContain('Code d\'activation : ')->assertSuccessful();
+        $this->artisan('inps:code-agent', ['matricule' => 'sec-1'])->expectsOutputToContain('Mot de passe provisoire : ')->assertSuccessful();
         $this->assertTrue($ag->fresh()->user->aCodeValide());
     }
 

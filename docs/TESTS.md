@@ -29,7 +29,7 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 | Échoués | 0 |
 | En erreur | 0 |
 | Ignorés / non exécutés | 0 |
-| Assertions | 2626 |
+| Assertions | 2651 |
 | Durée | ≈ 100 s |
 
 | Fichier | Tests | Couverture fonctionnelle |

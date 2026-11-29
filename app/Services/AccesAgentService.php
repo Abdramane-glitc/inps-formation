@@ -2,25 +2,24 @@
 
 namespace App\Services;
 
-use App\Exceptions\RegleMetierException;
 use App\Models\Agent;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Accès des agents à l'application.
+ * Accès des agents à l'application, et mot de passe provisoire de tous les comptes.
  *
- * Depuis la version 2.4.0 (plus simple que les feuilles d'accès de la 2.3) :
- *  - la RH génère un **code d'activation de 6 chiffres** pour chaque agent ; le code est affiché à l'écran
- *    (« Accès des agents ») tant qu'il n'a pas servi ; générer à nouveau ne le change pas (pas de piège du double clic) ;
- *  - l'agent ouvre « Première connexion ? Activer mon compte », saisit son matricule et son code, et choisit son mot de passe ;
- *  - le code sert une seule fois, expire au bout de JOURS_VALIDITE jours et est annulé après ESSAIS_MAX essais erronés ;
- *  - mot de passe oublié : « Nouveau code » (le mot de passe actuel reste valable tant que le nouveau code n'a pas servi).
- * Le code est chiffré en base (clé APP_KEY) : seule la RH le voit ; il n'est jamais écrit dans le journal.
+ * Depuis le 29/11/2026, une seule façon d'entrer pour tout le monde (agents, responsables, RH…) :
+ *  - le service informatique donne un **mot de passe provisoire de 6 chiffres** (colonne `code_activation`, chiffrée) :
+ *    « Accès des agents » pour les agents, « Comptes utilisateurs » pour les autres ;
+ *  - la personne se connecte sur la page habituelle avec son identifiant (matricule ou e-mail) et ces 6 chiffres,
+ *    puis l'application lui fait choisir son mot de passe, sans lui demander l'ancien ;
+ *  - le mot de passe provisoire sert une seule fois, expire au bout de JOURS_VALIDITE jours et est annulé après
+ *    ESSAIS_MAX essais erronés ; il n'est jamais écrit dans le journal.
+ * Avant (2.4.0), l'agent passait par une page séparée « Activer mon compte » : elle renvoie désormais à la connexion.
  */
 class AccesAgentService
 {
@@ -76,43 +75,53 @@ class AccesAgentService
     }
 
     /**
-     * Activation par l'agent : matricule + code → il choisit son mot de passe. Renvoie le compte activé.
-     * Message volontairement identique pour toutes les erreurs (pas d'indice sur les matricules existants).
+     * Mot de passe provisoire d'un compte (29/11/2026) : 6 chiffres, valables JOURS_VALIDITE jours, une seule fois.
+     * Le mot de passe actuel n'est pas touché : il reste valable tant que le provisoire n'a pas servi.
+     * Renvoie les 6 chiffres, à afficher une fois à l'administrateur.
      */
-    public function activer(string $matricule, string $code, string $motDePasse): User
+    public function attribuerProvisoire(User $u): string
     {
-        $erreur = 'Matricule ou code incorrect, ou code expiré. Demandez un nouveau code à la Direction des ressources humaines.';
-        $code = preg_replace('/\D/', '', $code); // « 482 913 » ou « 482913 »
+        $code = $this->code();
+        $u->forceFill(['code_activation' => $code, 'code_activation_expire_le' => now()->addDays(self::JOURS_VALIDITE)->endOfDay(),
+            'code_activation_essais' => 0])->save();
 
-        $u = DB::transaction(function () use ($matricule, $code, $motDePasse, $erreur) {
-            $u = User::whereHas('agent', fn ($q) => $q->where('matricule', mb_strtoupper(trim($matricule))))->lockForUpdate()->first();
-            if (! $u || ! $u->actif || ! $u->aCodeValide()) {
-                throw new RegleMetierException($erreur);
-            }
-            if (! hash_equals((string) $u->code_activation, $code)) {
-                // L'essai erroné est compté APRÈS la transaction : une exception ici annulerait le compteur
-                return $u->id;
-            }
-            $u->forceFill(['password' => Hash::make($motDePasse), 'code_activation' => null, 'code_activation_expire_le' => null, 'code_activation_essais' => 0,
-                'doit_changer_mot_de_passe' => false, 'mot_de_passe_modifie_le' => now(), 'active_le' => now(), 'remember_token' => Str::random(60)])->save();
-            DB::table('sessions')->where('user_id', $u->id)->delete();
-            Audit::enregistrer('securite.activation_compte', $u, 'Compte d\'agent activé avec un code', [], $u->id);
+        return $code;
+    }
 
-            return $u;
+    /**
+     * Connexion avec le mot de passe provisoire (page de connexion habituelle). Vrai si les 6 chiffres sont bons :
+     * le provisoire est alors consommé et le compte devra choisir son mot de passe. Un essai erroné est compté ;
+     * au bout de ESSAIS_MAX, le provisoire est annulé.
+     */
+    public function connexionProvisoire(User $u, string $saisi): bool
+    {
+        $saisi = preg_replace('/\s/', '', $saisi); // « 482 913 » ou « 482913 »
+        if (! preg_match('/^\d{6}$/', $saisi)) {
+            return false; // ce n'est pas un mot de passe provisoire : rien n'est compté
+        }
+        $ok = DB::transaction(function () use ($u, $saisi) {
+            $v = User::whereKey($u->id)->lockForUpdate()->first();
+            if (! $v || ! $v->actif || ! $v->aCodeValide()) {
+                return null;
+            }
+            if (! hash_equals((string) $v->code_activation, $saisi)) {
+                $v->increment('code_activation_essais');
+
+                return $v->code_activation_essais >= self::ESSAIS_MAX ? 'bloque' : false;
+            }
+            $v->forceFill(['code_activation' => null, 'code_activation_expire_le' => null, 'code_activation_essais' => 0,
+                'doit_changer_mot_de_passe' => true, 'active_le' => $v->active_le ?? now()])->save();
+
+            return true;
         });
-        if (is_int($u)) {
-            $essais = DB::transaction(function () use ($u) {
-                User::whereKey($u)->increment('code_activation_essais');
-
-                return (int) User::whereKey($u)->value('code_activation_essais');
-            });
-            if ($essais >= self::ESSAIS_MAX) {
-                Audit::enregistrer('securite.code_activation_bloque', User::find($u), 'Code d\'activation annulé après '.self::ESSAIS_MAX.' essais erronés');
-            }
-            throw new RegleMetierException($erreur);
+        if ($ok === 'bloque') {
+            Audit::enregistrer('securite.code_activation_bloque', $u, 'Mot de passe provisoire annulé après '.self::ESSAIS_MAX.' essais erronés');
+        }
+        if ($ok === true) {
+            $u->refresh();
         }
 
-        return $u;
+        return $ok === true;
     }
 
     /** 6 chiffres, sans suite trop évidente (111111, 123456, 654321…). */

@@ -175,6 +175,25 @@ class AutorisationTest extends TestCase
         $this->assertTrue($u->aPermission('besoins.creer'));
         $this->assertSame($this->service1->direction_id, $u->direction_id, 'Direction déduite du service.');
         $this->assertSame('Responsable de structure', Roles::affichage($u));
+
+        // 29/11/2026 : le mot de passe provisoire est de 6 chiffres, visible sur la fiche tant qu'il n'a pas servi
+        $prov = $u->code_activation;
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $prov);
+        $this->actingAs($admin)->get(route('admin.utilisateurs.edit', $u))->assertSee(substr($prov, 0, 3).' '.substr($prov, 3));
+        auth()->logout();
+        // Le responsable se connecte avec son e-mail et les 6 chiffres, puis choisit son mot de passe sans l'ancien
+        $this->post(route('login.store'), ['email' => 'nouveau@exemple.invalid', 'password' => $prov])->assertRedirect(route('mot-de-passe.edit'));
+        $this->put(route('mot-de-passe.update'), ['password' => 'Bamako2026', 'password_confirmation' => 'Bamako2026'])->assertRedirect(route('accueil'));
+        $this->assertFalse($u->fresh()->doit_changer_mot_de_passe);
+        $this->get(route('accueil'))->assertOk();
+        auth()->logout();
+
+        // « Nouveau mot de passe provisoire » : l'ancien mot de passe ne fonctionne plus, les 6 nouveaux chiffres oui
+        $this->actingAs($admin)->post(route('admin.utilisateurs.reinitialiser', $u))->assertSessionHas('mot_de_passe_temporaire', fn ($m) => (bool) preg_match('/^\d{6}$/', $m));
+        auth()->logout();
+        $this->post(route('login.store'), ['email' => 'nouveau@exemple.invalid', 'password' => 'Bamako2026'])->assertSessionHasErrors('email');
+        $this->flushSession();
+        $this->post(route('login.store'), ['email' => 'nouveau@exemple.invalid', 'password' => $u->fresh()->code_activation])->assertRedirect(route('mot-de-passe.edit'));
     }
 
     public function test_permission_retiree_du_role_prend_effet(): void

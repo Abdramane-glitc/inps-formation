@@ -16,9 +16,8 @@
     </form>
     <div class="invite-encart">
         <div>
-            <p class="font-semibold">Agent : première connexion ?</p>
-            <p class="mt-0.5">Avec le code à 6 chiffres donné par le service informatique, choisissez votre mot de passe.</p>
+            <p class="font-semibold">Première connexion ?</p>
+            <p class="mt-0.5">Saisissez votre identifiant et le mot de passe provisoire à 6 chiffres donné par le service informatique. L'application vous demandera ensuite de choisir votre mot de passe.</p>
         </div>
-        <a class="btn btn-secondaire" href="{{ route('activation') }}">Activer mon compte</a>
     </div>
 </x-invite>

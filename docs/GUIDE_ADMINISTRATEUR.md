@@ -36,7 +36,8 @@ Administration → Utilisateurs.
 
 - **Créer** : nom, e-mail, **rôle** (un seul), direction puis service (deux listes : la direction choisie limite les services
   proposés ; au moins la direction est obligatoire si le rôle contient un droit « de son service », comme Responsable de structure).
-  Un **mot de passe temporaire** est affiché une seule fois ; l'utilisateur devra le changer à sa première connexion.
+  Un **mot de passe provisoire de 6 chiffres** est affiché (et reste visible sur la fiche tant qu'il n'a pas servi) ; à sa
+  première connexion, la personne choisit son propre mot de passe.
 - **Compte de direction** (26/11/2026) : choisir la direction et laisser « — Toute la direction — » dans Service (par exemple
   pour un directeur). Le compte voit alors les agents, les demandes et les formations de **tous les services de la direction**,
   fait des demandes pour toute la direction ou pour l'un de ses services, et reçoit les convocations des agents de la direction.
@@ -45,7 +46,8 @@ Administration → Utilisateurs.
   « — Toute la direction — » ; un compte de direction fait de même pour sa direction. Un responsable de service ne demande
   que pour son service.
 - **Changer de rôle** : choisir un autre rôle dans la fiche ; l'ancien est remplacé (toujours un seul rôle).
-- **Générer un mot de passe temporaire** : en cas d'oubli lorsque la messagerie n'est pas configurée. Les sessions de l'utilisateur sont fermées.
+- **Nouveau mot de passe provisoire** : en cas d'oubli lorsque la messagerie n'est pas configurée. L'ancien mot de passe ne
+  fonctionne plus et les sessions de l'utilisateur sont fermées.
 - **Désactiver** : l'utilisateur est déconnecté immédiatement ; son historique est conservé.
 - **Supprimer le compte** : seulement pour un compte créé par erreur et **jamais utilisé** (aucune connexion, aucune demande) ;
   la suppression est définitive et journalisée. Sinon, désactiver.
@@ -59,16 +61,19 @@ Administration → Utilisateurs.
   proposée dans les demandes).
 - **Sauvegardes** : laisser `BACKUP_PATH` vide (ou supprimer la ligne) range les sauvegardes dans
   `storage/app/sauvegardes`. Après toute modification du `.env`, lancer `php artisan optimize`.
-- **Comptes des agents (version 2.4.0 : codes d'activation)** : ils se gèrent depuis **Personnel › Accès des agents**
-  (droit « Gérer les comptes »). Cocher les agents, puis **« Donner un code aux agents cochés »** : chaque agent reçoit un
-  **code de 6 chiffres** (exemple : 482 913), **affiché dans la colonne « Code »** tant qu'il n'a pas servi. Recliquer ne
-  change pas un code encore valable. « Imprimer la liste des codes » donne une liste (une ligne par agent) selon les filtres.
-  L'agent clique sur **« Activer mon compte »** (page de connexion), saisit son matricule et son code, et choisit son mot
-  de passe ; il se connecte ensuite avec son matricule. Un code sert une fois, reste valable 15 jours, et est annulé après
-  5 essais erronés. Mot de passe oublié ou code perdu : **« Nouveau code »** (sur la ligne de l'agent ou sa fiche) ; le
-  mot de passe actuel reste valable jusqu'à l'utilisation du nouveau code. Les codes sont chiffrés en base et n'apparaissent
-  jamais dans le journal. Désactiver un agent désactive son accès. Dépannage depuis le serveur :
-  `php artisan inps:code-agent MATRICULE` affiche un nouveau code.
+- **Première connexion, pour tous (29/11/2026)** : une seule méthode, le **mot de passe provisoire de 6 chiffres**
+  (exemple : 482 913). La personne le saisit **sur la page de connexion habituelle** avec son identifiant (matricule pour un
+  agent, e-mail pour les autres comptes) ; l'application lui fait aussitôt choisir son mot de passe, sans demander l'ancien.
+  Un mot de passe provisoire sert une fois, reste valable 15 jours et est annulé après 5 essais erronés. Il est chiffré en base,
+  n'apparaît jamais dans le journal, et reste affiché à l'administrateur tant qu'il n'a pas servi. La page « Activer mon compte »
+  de la version 2.4.0 n'existe plus (son ancienne adresse renvoie à la connexion) ; les codes déjà distribués restent valables
+  et se saisissent maintenant comme mot de passe.
+- **Comptes des agents** : **Personnel › Accès des agents** (droit « Gérer les comptes »). Cocher les agents, puis **« Donner
+  un mot de passe provisoire aux agents cochés »** : il s'affiche dans la colonne « Mot de passe provisoire ». Recliquer ne le
+  change pas. « Imprimer la liste » donne une ligne par agent selon les filtres. Mot de passe oublié ou provisoire perdu :
+  **« Nouveau mot de passe provisoire »** (sur la ligne de l'agent ou sa fiche) ; le mot de passe actuel reste valable jusqu'à
+  l'utilisation du nouveau. Désactiver un agent désactive son accès. Dépannage depuis le serveur :
+  `php artisan inps:code-agent MATRICULE` affiche un nouveau mot de passe provisoire.
 - Toutes les opérations sont journalisées.
 
 ## 3. Rôles et droits (11/11/2026, réservé à l'administrateur)

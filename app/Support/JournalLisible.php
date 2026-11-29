@@ -45,7 +45,7 @@ final class JournalLisible
         'utilisateur.creation' => 'Compte créé', 'utilisateur.modification' => 'Compte modifié', 'utilisateur.droits' => 'Rôle changé',
         'role.creation' => 'Rôle créé', 'role.modification' => 'Droits d\'un rôle modifiés', 'role.suppression' => 'Rôle supprimé',
         'utilisateur.activation' => 'Compte réactivé', 'utilisateur.desactivation' => 'Compte désactivé', 'utilisateur.suppression' => 'Compte supprimé',
-        'utilisateur.reinitialisation_mot_de_passe' => 'Mot de passe temporaire', 'utilisateur.creation_admin_console' => 'Compte créé (console)',
+        'utilisateur.reinitialisation_mot_de_passe' => 'Mot de passe provisoire donné', 'utilisateur.codes_activation' => 'Mots de passe provisoires des agents', 'securite.code_activation_bloque' => 'Mot de passe provisoire bloqué (essais erronés)', 'utilisateur.creation_admin_console' => 'Compte créé (console)',
         'parametres.modification' => 'Paramètres modifiés',
         'stage.creation' => 'Demande de stage enregistrée', 'stage.modification' => 'Stage modifié', 'stage.acceptation' => 'Stage accepté',
         'stage.refus' => 'Demande de stage refusée', 'stage.annulation' => 'Stage annulé', 'stage.rapport' => 'Rapport de stage déposé',

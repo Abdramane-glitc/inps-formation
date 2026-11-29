@@ -6,12 +6,12 @@ use App\Models\Agent;
 use App\Services\AccesAgentService;
 use Illuminate\Console\Command;
 
-/** Dépannage (2.4.0) : donne un nouveau code d'activation à un agent et l'affiche dans la console (journalisé). */
+/** Dépannage (2.4.0) : donne un nouveau mot de passe provisoire (6 chiffres) à un agent et l'affiche dans la console (journalisé). */
 class CodeAgent extends Command
 {
     protected $signature = 'inps:code-agent {matricule : Matricule de l\'agent}';
 
-    protected $description = 'Donner un nouveau code d\'activation à un agent (affiché dans la console)';
+    protected $description = 'Donner un nouveau mot de passe provisoire à un agent (affiché dans la console)';
 
     public function handle(AccesAgentService $acces): int
     {
@@ -24,8 +24,8 @@ class CodeAgent extends Command
         $acces->genererCodes([$ag->id], null, nouveau: true);
         $u = $ag->user()->first();
         $this->info("Agent : {$ag->nom_complet} — matricule {$ag->matricule}");
-        $this->line("Code d'activation : {$u->code_activation_affiche} (valable jusqu'au {$u->code_activation_expire_le->format('d/m/Y')})");
-        $this->line('L\'agent clique sur « Activer mon compte », saisit son matricule et ce code, puis choisit son mot de passe.');
+        $this->line("Mot de passe provisoire : {$u->code_activation_affiche} (valable jusqu'au {$u->code_activation_expire_le->format('d/m/Y')})");
+        $this->line('L\'agent se connecte avec son matricule et ces 6 chiffres, puis choisit son mot de passe.');
 
         return self::SUCCESS;
     }

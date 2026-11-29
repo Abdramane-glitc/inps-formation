@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\AccesAgentService;
 use App\Services\Audit;
 use App\Support\Roles;
 use Illuminate\Http\RedirectResponse;
@@ -53,21 +54,22 @@ class UtilisateurController extends Controller
     {
         $d = $this->valider($r);
         $this->verifierRoleAttribuable($r->user(), (int) $d['role_id']);
-        $mdp = $this->motDePasseTemporaire();
-        $u = DB::transaction(function () use ($d, $mdp, $r) {
-            $u = new User(['name' => $d['name'], 'email' => $d['email'], 'password' => $mdp,
+        // 29/11/2026 : mot de passe provisoire de 6 chiffres, comme pour les agents ; le vrai mot de passe reste inconnu de tous
+        [$u, $mdp] = DB::transaction(function () use ($d, $r) {
+            $u = new User(['name' => $d['name'], 'email' => $d['email'], 'password' => Str::password(32),
                 'service_id' => $d['service_id'] ?? null, 'direction_id' => $d['direction_id']]);
             $u->actif = true;
             $u->doit_changer_mot_de_passe = true;
             $u->save();
+            $mdp = app(AccesAgentService::class)->attribuerProvisoire($u);
             $this->synchroniserRoles($u, [(int) $d['role_id']], $r->user());
             Audit::enregistrer('utilisateur.creation', $u, "Création du compte {$u->identifiant}", ['roles' => $u->roles()->pluck('code')->all()]);
 
-            return $u;
+            return [$u, $mdp];
         });
 
         return redirect()->route('admin.utilisateurs.edit', $u)->with('mot_de_passe_temporaire', $mdp)
-            ->with('succes', 'Compte créé. Communiquez le mot de passe temporaire par un canal sûr : il ne sera plus affiché.');
+            ->with('succes', 'Compte créé. Remettez à la personne son identifiant et le mot de passe provisoire.');
     }
 
     public function edit(User $utilisateur): View
@@ -134,12 +136,13 @@ class UtilisateurController extends Controller
         if ($utilisateur->id === $r->user()->id) {
             return back()->with('erreur', 'Utilisez « Mon mot de passe » pour votre propre compte.');
         }
-        $mdp = $this->motDePasseTemporaire();
-        $utilisateur->forceFill(['password' => Hash::make($mdp), 'doit_changer_mot_de_passe' => true, 'remember_token' => Str::random(60)])->save();
+        // 29/11/2026 : l'ancien mot de passe est annulé (oubli, départ…) ; la personne entre avec les 6 chiffres puis choisit le sien
+        $utilisateur->forceFill(['password' => Hash::make(Str::password(32)), 'doit_changer_mot_de_passe' => true, 'remember_token' => Str::random(60)])->save();
+        $mdp = app(AccesAgentService::class)->attribuerProvisoire($utilisateur);
         DB::table('sessions')->where('user_id', $utilisateur->id)->delete();
-        Audit::enregistrer('utilisateur.reinitialisation_mot_de_passe', $utilisateur, "Mot de passe temporaire attribué à {$utilisateur->identifiant}");
+        Audit::enregistrer('utilisateur.reinitialisation_mot_de_passe', $utilisateur, "Mot de passe provisoire attribué à {$utilisateur->identifiant}");
 
-        return back()->with('mot_de_passe_temporaire', $mdp)->with('succes', 'Mot de passe temporaire généré : il devra être changé à la première connexion.');
+        return back()->with('mot_de_passe_temporaire', $mdp)->with('succes', 'Mot de passe provisoire attribué : l\'ancien ne fonctionne plus.');
     }
 
     private function valider(Request $r, ?User $u = null): array
@@ -191,12 +194,6 @@ class UtilisateurController extends Controller
     {
         $u->roles()->sync(collect($ids)->mapWithKeys(fn ($id) => [$id => ['attribue_le' => now(), 'attribue_par' => $par->id]])->all());
         $u->viderCachePermissions();
-    }
-
-    private function motDePasseTemporaire(): string
-    {
-        // 16 caractères dont majuscule, minuscule, chiffre et symbole (conforme à la politique)
-        return Str::password(12, symbols: false).'A1a!'.Str::password(4, letters: false, symbols: false);
     }
 
     private function listes(): array

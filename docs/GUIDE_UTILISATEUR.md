@@ -22,7 +22,8 @@ avec le bouton correspondant.
 - Identifiant : adresse e-mail professionnelle. Après 5 tentatives erronées en une minute, la connexion est temporairement bloquée.
 - Session fermée automatiquement après 30 minutes d'inactivité (valeur paramétrable) et à la fermeture du navigateur.
 - « Mot de passe » (en haut à droite) : changement du mot de passe (12 caractères minimum, majuscule, minuscule, chiffre, caractère spécial).
-- Mot de passe temporaire remis par l'administrateur : il doit être changé dès la première connexion.
+- **Première connexion** : saisir son identifiant et le **mot de passe provisoire de 6 chiffres** remis par le service
+  informatique ; l'application demande aussitôt de choisir son mot de passe (8 caractères, au moins une lettre et un chiffre).
 - « Mot de passe oublié » : lien par e-mail si un serveur de messagerie est configuré ; sinon, s'adresser à l'administrateur.
 
 ## Page d'accueil selon le profil
@@ -239,8 +240,8 @@ Cliquer sur une notification la marque comme lue et ouvre l'élément concerné.
 
 ## 9. Mon espace (agents) — version 2.3.0
 
-Chaque agent peut avoir un accès personnel (version 2.4.0). La première fois, sur la page de connexion, il clique sur
-**« Activer mon compte »**, saisit son **matricule** et le **code à 6 chiffres** donné par le service informatique, et choisit son mot de passe.
+Chaque agent peut avoir un accès personnel. La première fois, sur la page de connexion habituelle, il saisit son **matricule**
+et le **mot de passe provisoire de 6 chiffres** donné par le service informatique, puis choisit son mot de passe (29/11/2026).
 Ensuite, il se connecte avec son matricule (champ « Adresse e-mail ou matricule ») et ce mot de passe.
 Il ne voit que « Mon espace » :
 - **À venir** : ses formations prévues (dates, horaires, lieu) et « Télécharger ma convocation » dès qu'il est convoqué ;

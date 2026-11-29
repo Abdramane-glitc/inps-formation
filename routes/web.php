@@ -11,7 +11,6 @@ use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\ApresFormationController;
 use App\Http\Controllers\AttestationController;
-use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\BesoinController;
@@ -49,8 +48,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/connexion', [ConnexionController::class, 'create'])->name('login');
     Route::post('/connexion', [ConnexionController::class, 'store'])->middleware('throttle:connexion')->name('login.store');
     // Activation d'un compte d'agent avec son code (2.4.0)
-    Route::get('/activation', [ActivationController::class, 'create'])->name('activation');
-    Route::post('/activation', [ActivationController::class, 'store'])->middleware('throttle:activation')->name('activation.store');
+    // 29/11/2026 : plus de page « Activer mon compte » ; le mot de passe provisoire se saisit sur la page de connexion
+    Route::get('/activation', fn () => redirect()->route('login')->with('avertissement', 'Saisissez votre matricule et le mot de passe provisoire à 6 chiffres donné par le service informatique.'))->name('activation');
     Route::get('/mot-de-passe-oublie', [MotDePasseController::class, 'demande'])->name('password.request');
     Route::post('/mot-de-passe-oublie', [MotDePasseController::class, 'envoyerLien'])->middleware('throttle:reinitialisation')->name('password.email');
     Route::get('/reinitialisation/{token}', [MotDePasseController::class, 'formulaireReinitialisation'])->name('password.reset');

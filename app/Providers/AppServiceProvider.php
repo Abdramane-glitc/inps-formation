@@ -111,8 +111,6 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by($r->ip()),
         ]);
         RateLimiter::for('reinitialisation', fn (Request $r) => Limit::perMinute(3)->by($r->ip()));
-        // Activation par code (2.4.0) : en plus des 5 essais par code, 10 essais par minute et par poste
-        RateLimiter::for('activation', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         // Chaque permission est exposée comme « ability » : @can('rapports.voir'), $user->can(...).
         // Refus par défaut : aucune règle ne donne tous les droits à un profil.

@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Personnel › Accès des agents (2.4.0) : codes d'activation à 6 chiffres, affichés à l'écran.
- * Générer ne change pas un code encore valable (un double clic est sans effet) ; « Nouveau code » le remplace.
+ * Générer ne change pas un code encore valable (un double clic est sans effet) ; « Nouveau mot de passe provisoire » le remplace.
  */
 class AccesAgentController extends Controller
 {
@@ -41,21 +41,21 @@ class AccesAgentController extends Controller
         $res = $this->acces->genererCodes($ids, $r->user());
 
         return back()->with('succes', $res['codes'] || $res['comptes']
-            ? "{$res['codes']} code(s) d'activation attribué(s)".($res['comptes'] ? ", dont {$res['comptes']} nouvel(s) accès" : '').' : ils s\'affichent dans la colonne « Code ».'
-            : 'Rien à faire : les agents cochés ont déjà un code valable (affiché dans la colonne « Code »).');
+            ? "{$res['codes']} mot(s) de passe provisoire(s) attribué(s)".($res['comptes'] ? ", dont {$res['comptes']} nouvel(s) accès" : '').' : ils s\'affichent dans la colonne « Mot de passe provisoire ».'
+            : 'Rien à faire : les agents cochés ont déjà un mot de passe provisoire valable (colonne « Mot de passe provisoire »).');
     }
 
-    /** Remplace le code d'un agent (mot de passe oublié, code perdu ou expiré). */
+    /** Remplace le mot de passe provisoire d'un agent (mot de passe oublié, provisoire perdu ou expiré). */
     public function nouveauCode(Request $r, Agent $agent): RedirectResponse
     {
         abort_unless(Agent::visiblesPar($r->user())->whereKey($agent->id)->exists(), 403);
         $this->acces->genererCodes([$agent->id], $r->user(), nouveau: true);
         $u = $agent->user()->first();
 
-        return back()->with('succes', "Nouveau code pour {$agent->nom_complet} : {$u?->code_activation_affiche} (valable ".AccesAgentService::JOURS_VALIDITE.' jours).');
+        return back()->with('succes', "Nouveau mot de passe provisoire pour {$agent->nom_complet} : {$u?->code_activation_affiche} (valable ".AccesAgentService::JOURS_VALIDITE.' jours).');
     }
 
-    /** Liste imprimable des codes valables (filtres de la page) : une ligne par agent. */
+    /** Liste imprimable des mots de passe provisoires valables (filtres de la page) : une ligne par agent. */
     public function liste(Request $r, ExportService $export): Response
     {
         $f = $this->filtresAcces($r);

@@ -44,7 +44,7 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class)->withPivot(['attribue_le', 'attribue_par']);
     }
 
-    /** Code d'activation encore utilisable (2.4.0). */
+    /** Mot de passe provisoire (ex-code d'activation, 2.4.0) encore utilisable. */
     public function aCodeValide(): bool
     {
         return $this->code_activation !== null && $this->code_activation_expire_le?->isFuture() && $this->code_activation_essais < AccesAgentService::ESSAIS_MAX;

@@ -4,9 +4,9 @@
         @permission('utilisateurs.gerer')
             @if ($agent->actif)
                 @if (! $agent->user)
-                    <x-action-form :url="route('agents.acces.generer')" :champs="['agents[]' => $agent->id]" libelle="Donner un code d'accès" classe="btn btn-secondaire" />
+                    <x-action-form :url="route('agents.acces.generer')" :champs="['agents[]' => $agent->id]" libelle="Donner un mot de passe provisoire" classe="btn btn-secondaire" />
                 @else
-                    <x-action-form :url="route('agents.acces.nouveau-code', $agent)" libelle="Nouveau code d'accès" classe="btn btn-secondaire" confirmer="Donner un nouveau code à {{ $agent->nom_complet }} ?" />
+                    <x-action-form :url="route('agents.acces.nouveau-code', $agent)" libelle="Nouveau mot de passe provisoire" classe="btn btn-secondaire" confirmer="Donner un nouveau mot de passe provisoire à {{ $agent->nom_complet }} ?" />
                 @endif
             @endif
         @endpermission
@@ -36,7 +36,7 @@
                 <dt>E-mail pro.</dt><dd>{{ $agent->email_pro ?? '—' }}</dd>
                 <dt>Téléphone</dt><dd>{{ $agent->telephone_pro ?? '—' }}</dd>
                 <dt>Origine</dt><dd>{{ ['saisie' => 'Saisie manuelle', 'import' => 'Import', 'sirh' => 'SIRH'][$agent->source] ?? $agent->source }}</dd>
-                <dt>Accès à l'application</dt><dd>@if (! $agent->user) Aucun @elseif ($agent->user->aCodeValide()) À activer @permission('utilisateurs.gerer')— code <span class="font-medium tabular-nums font-semibold">{{ $agent->user->code_activation_affiche }}</span> (jusqu'au {{ date_fr($agent->user->code_activation_expire_le) }})@endpermission @elseif ($agent->user->derniere_connexion_le) Activé (dernière connexion le {{ date_fr($agent->user->derniere_connexion_le) }}) @else Compte créé, sans code valable @endif</dd>
+                <dt>Accès à l'application</dt><dd>@if (! $agent->user) Aucun @elseif ($agent->user->aCodeValide()) Première connexion à faire @permission('utilisateurs.gerer')— mot de passe provisoire <span class="font-medium tabular-nums font-semibold">{{ $agent->user->code_activation_affiche }}</span> (jusqu'au {{ date_fr($agent->user->code_activation_expire_le) }})@endpermission @elseif ($agent->user->derniere_connexion_le) Connecté (dernière connexion le {{ date_fr($agent->user->derniere_connexion_le) }}) @else Compte créé, sans mot de passe provisoire valable @endif</dd>
             </dl>
         </x-carte>
         <x-carte titre="Historique des formations" class="lg:col-span-2" sans-marge>

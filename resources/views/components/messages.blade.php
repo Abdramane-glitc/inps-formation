@@ -21,8 +21,9 @@
     <div class="message message-info" role="alert">
         <x-icone nom="cle" class="h-5 w-5 mt-px" />
         <div>
-            <p>Mot de passe temporaire, affiché une seule fois : <code class="ml-1 select-all rounded border border-inps-100 bg-white px-2 py-0.5 font-mono text-base text-encre">{{ session('mot_de_passe_temporaire') }}</code></p>
-            <p class="mt-1 text-xs">L'utilisateur devra le changer à sa première connexion. Transmettez-le par un canal sûr.</p>
+            @php $mdpProv = (string) session('mot_de_passe_temporaire'); @endphp
+            <p>Mot de passe provisoire : <code class="ml-1 select-all rounded border border-inps-100 bg-white px-2 py-0.5 font-mono text-base text-encre">{{ strlen($mdpProv) === 6 ? substr($mdpProv, 0, 3).' '.substr($mdpProv, 3) : $mdpProv }}</code></p>
+            <p class="mt-1 text-xs">À remettre à la personne avec son identifiant. Il sert une seule fois, pendant {{ \App\Services\AccesAgentService::JOURS_VALIDITE }} jours : à la première connexion, elle choisit son propre mot de passe.</p>
         </div>
     </div>
 @endif

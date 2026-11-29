@@ -4,12 +4,12 @@
     $choisi = (int) old('role_id', $actuel);
 @endphp
 <x-layout titre="Compte utilisateur">
-    <x-entete :titre="$u->exists ? $u->name : 'Nouveau compte'" :sous-titre="$u->exists ? $u->identifiant : 'Un mot de passe temporaire sera généré ; il devra être changé à la première connexion.'">
+    <x-entete :titre="$u->exists ? $u->name : 'Nouveau compte'" :sous-titre="$u->exists ? $u->identifiant : 'Un mot de passe provisoire de 6 chiffres sera donné ; à sa première connexion, la personne choisira le sien.'">
         @if ($u->exists && app(\App\Services\SuppressionService::class)->obstacleCompte($u, auth()->user()) === null)
             <x-action-form :url="route('suppression.unique', ['comptes', $u->id])" methode="DELETE" libelle="Supprimer le compte" classe="btn btn-danger" confirmer="Supprimer définitivement ce compte jamais utilisé ?" />
         @endif
         @if ($u->exists && ! $soi)
-            <x-action-form :url="route('admin.utilisateurs.reinitialiser', $u)" libelle="Générer un mot de passe temporaire" classe="btn btn-secondaire" confirmer="Générer un mot de passe temporaire ? Les sessions de l'utilisateur seront fermées." />
+            <x-action-form :url="route('admin.utilisateurs.reinitialiser', $u)" libelle="Nouveau mot de passe provisoire" classe="btn btn-secondaire" confirmer="Donner un nouveau mot de passe provisoire ? L'ancien mot de passe ne fonctionnera plus et les sessions de l'utilisateur seront fermées." />
             @if ($u->actif)
                 <x-action-form :url="route('admin.utilisateurs.activation', $u)" libelle="Désactiver le compte" classe="btn btn-danger" :champs="['actif' => 0]" confirmer="Désactiver ce compte ? L'utilisateur sera déconnecté immédiatement." />
             @else
@@ -17,6 +17,10 @@
             @endif
         @endif
     </x-entete>
+    @if ($u->exists && ! $soi && $u->aCodeValide() && ! session('mot_de_passe_temporaire'))
+        <div class="message message-info mb-5"><x-icone nom="cle" class="h-5 w-5 flex-none" /><div>
+            Mot de passe provisoire pas encore utilisé : <code class="font-mono text-base font-semibold">{{ $u->code_activation_affiche }}</code>, valable jusqu'au {{ date_fr($u->code_activation_expire_le) }}.</div></div>
+    @endif
     @if ($u->exists && \App\Support\Roles::estAgent($u))
         <x-carte titre="Compte d'agent">
             <p class="text-sm">Ce compte permet à l'agent de consulter ses formations, ses convocations et ses attestations. Il se connecte avec son matricule

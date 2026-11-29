@@ -68,23 +68,26 @@ class MotDePasseController extends Controller
             : back()->withInput($request->only('email'))->withErrors(['email' => 'Lien de réinitialisation invalide ou expiré.']);
     }
 
-    public function edit(): View
+    public function edit(Request $request): View
     {
-        return view('auth.changer-mot-de-passe');
+        return view('auth.changer-mot-de-passe', ['premiere' => $request->session()->get('premiere_connexion') && $request->user()->doit_changer_mot_de_passe]);
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $request->validate([
-            'mot_de_passe_actuel' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:mot_de_passe_actuel', RegleMotDePasse::defaults()],
-        ]);
+        // Première connexion avec le mot de passe provisoire (29/11/2026) : l'ancien mot de passe n'est pas demandé
+        $premiere = $request->session()->get('premiere_connexion') && $request->user()->doit_changer_mot_de_passe;
+        $request->validate($premiere
+            ? ['password' => ['required', 'confirmed', RegleMotDePasse::defaults()]]
+            : ['mot_de_passe_actuel' => ['required', 'current_password'],
+                'password' => ['required', 'confirmed', 'different:mot_de_passe_actuel', RegleMotDePasse::defaults()]]);
         $u = $request->user();
         $u->forceFill(['password' => Hash::make($request->input('password')), 'doit_changer_mot_de_passe' => false, 'mot_de_passe_modifie_le' => now()])->save();
         // Invalide les autres sessions ouvertes de l'utilisateur
         DB::table('sessions')->where('user_id', $u->id)->where('id', '!=', $request->session()->getId())->delete();
+        $request->session()->forget('premiere_connexion');
         $request->session()->regenerate();
-        Audit::enregistrer('securite.changement_mot_de_passe', $u, 'Changement du mot de passe');
+        Audit::enregistrer('securite.changement_mot_de_passe', $u, $premiere ? 'Mot de passe choisi à la première connexion' : 'Changement du mot de passe');
 
         return redirect()->route('accueil')->with('succes', 'Mot de passe modifié.');
     }
