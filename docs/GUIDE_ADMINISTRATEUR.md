@@ -217,7 +217,7 @@ structures. Elle se gère dans le menu « Stages », bouton **« Nouvelle immers
 2. **Programme d'immersion (PDF)**, avec les mêmes signataires et ampliations que les stages.
 3. Le **rapport** et l'**évaluation** (fiche sur 60) sont **facultatifs**. Après la date de fin, l'immersion passe en
    « Immersion terminée » ; elle n'est jamais « en retard ».
-4. **Attestation de fin d'immersion** (référence ATI-AAAA-NNNN) : délivrable dès la fin de l'immersion, sans rapport.
+4. **Attestation de fin d'immersion** (référence AFI-AAAA-NNNN ; ATI pour celles délivrées avant le 29/11/2026) : délivrable dès la fin de l'immersion, sans rapport.
 5. L'immersion apparaît sur la **fiche de l'agent** (section « Immersions ») et dans **« Mon espace »** de l'agent (dates,
    structures, encadreurs ; l'évaluation n'y est pas affichée).
 6. Une immersion annulée peut être **reprogrammée** ; une immersion saisie par erreur se supprime tant qu'aucun rapport,

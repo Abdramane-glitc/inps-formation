@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Immersion des agents (27/11/2026) : la RH coche un ou plusieurs agents et saisit une seule fois la rotation ; une immersion
  * est créée par agent, directement « acceptée » (programmée). Rapport et évaluation facultatifs ; l'attestation de fin
- * d'immersion se délivre dès la fin. Références IMM-AAAA-NNNN (immersion) et ATI-AAAA-NNNN (attestation).
+ * d'immersion se délivre dès la fin. Références IMM-AAAA-NNNN (immersion) et AFI-AAAA-NNNN (attestation de fin d'immersion ; ATI avant le 29/11/2026, préfixe déjà pris par les attestations d'intervention).
  *
  * 29/11/2026 : les règles métier sont dans App\Services\StageService ; ce contrôleur lit les formulaires et affiche.
  */

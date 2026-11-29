@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  * (fiche papier reportée par la RH) → attestation de stage. Règle de l'INPS : l'attestation n'est délivrée qu'une fois le
  * rapport déposé.
  * Immersion (27/11/2026) : une immersion par agent, directement « acceptée » (programmée) ; rapport et évaluation
- * facultatifs ; attestation de fin d'immersion dès la fin. Références IMM-AAAA-NNNN et ATI-AAAA-NNNN.
+ * facultatifs ; attestation de fin d'immersion dès la fin. Références IMM-AAAA-NNNN et AFI-AAAA-NNNN (ATI avant le 29/11/2026).
  *
  * Une règle non respectée lève une erreur de validation sur le champ « stage » (message affiché en haut de la fiche).
  */
@@ -177,7 +177,7 @@ class StageService
             : 'Le rapport de stage doit être déposé avant de délivrer l\'attestation.');
         DB::transaction(function () use ($stage, $u) {
             $stage->forceFill([
-                'attestation_reference' => GenerateurReference::suivante('stages', 'attestation_reference', $stage->estImmersion() ? 'ATI' : 'ATS', (int) ($stage->date_fin ?? today())->format('Y')),
+                'attestation_reference' => GenerateurReference::suivante('stages', 'attestation_reference', $stage->estImmersion() ? 'AFI' : 'ATS', (int) ($stage->date_fin ?? today())->format('Y')),
                 'attestation_le' => today(), 'attestation_par' => $u->id,
             ])->save();
         });

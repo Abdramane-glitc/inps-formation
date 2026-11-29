@@ -11,6 +11,8 @@
 - **Historique complet d'un agent (PDF)** : formations, puis immersions et formations diplômantes pour les comptes qui y ont accès.
 - **Rappels automatiques** (`inps:echeances`) : immersion terminée à clôturer, rapport de stage en retard, formations diplômantes
   à mettre à jour à la rentrée universitaire (nouveau paramètre `notifications.date_rentree_diplomantes`, 1er octobre par défaut).
+- **Attestation de fin d'immersion** : nouvelles références AFI-AAAA-NNNN (au lieu de ATI, déjà utilisé par les attestations
+  d'intervention des formateurs : deux documents pouvaient porter le même numéro). Les attestations déjà délivrées gardent leur référence.
 - **Messagerie** : bouton « Envoyer un e-mail d'essai » (Sauvegardes › Informations techniques) pour vérifier le serveur SMTP
   avant d'activer les e-mails ; exemple de réglage dans `docs/GUIDE_ADMINISTRATEUR.md`.
 - **Notifications** : recherche des destinataires en une seule requête (plus de ralentissement quand les agents ont un compte).

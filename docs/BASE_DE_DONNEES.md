@@ -246,7 +246,7 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
 - Rôle `dsi` affiché « Administrateur » (le code technique ne change pas).
 - `besoins_formation.direction_id` (RESTRICT) ; `service_id` devient facultatif : une demande peut viser toute une direction.
   Un compte rattaché à une direction sans service (`users.direction_id`, `service_id` vide) voit toute la direction.
-- Immersion des agents : `stages.agent_id` (RESTRICT) et type `immersion` (référence IMM-AAAA-NNNN, attestation de fin d’immersion ATI-AAAA-NNNN).
+- Immersion des agents : `stages.agent_id` (RESTRICT) et type `immersion` (référence IMM-AAAA-NNNN, attestation de fin d’immersion AFI-AAAA-NNNN, ATI avant le 29/11/2026).
 - `formations_diplomantes` : `domaine`, `date_debut`, `date_fin_prevue`, `cout_total`, `prise_en_charge_inps` (FCFA),
   `progression`, `mention`, `autorisation_reference`, `autorisation_date` ; `prise_en_charge` devient facultative.
 - **Tables retirées** (`2026_11_29_003900_retrait_des_tables_inutilisees`) : `plans_formation`, `plan_versions`, `plan_actions`,

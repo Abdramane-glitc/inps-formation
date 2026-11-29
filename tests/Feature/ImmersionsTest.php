@@ -104,7 +104,7 @@ class ImmersionsTest extends TestCase
         $this->actingAs($rh)->get(route('stages.show', $s))->assertOk()->assertSee('Délivrer l&#039;attestation de fin d&#039;immersion', false);
         $this->actingAs($rh)->post(route('stages.attestation', $s))->assertSessionHasNoErrors();
         $s->refresh();
-        $this->assertMatchesRegularExpression('/^ATI-2026-0001$/', $s->attestation_reference);
+        $this->assertMatchesRegularExpression('/^AFI-2026-0001$/', $s->attestation_reference);
         $this->assertSame('attestation', $s->etape());
         $this->actingAs($rh)->get(route('stages.pdf.attestation', $s))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertSame('ATTESTATION DE FIN D\'IMMERSION', Personnalisation::simple('immersion.attestation_titre'));
