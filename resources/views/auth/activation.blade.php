@@ -1,6 +1,6 @@
 <x-invite titre="Activer mon compte">
     <h1 class="invite-titre">Première connexion</h1>
-    <p class="invite-sous-titre">Saisissez votre matricule et le code à 6 chiffres donné par la Direction des ressources humaines, puis choisissez votre mot de passe.</p>
+    <p class="invite-sous-titre">Saisissez votre matricule et le code à 6 chiffres donné par le service informatique, puis choisissez votre mot de passe.</p>
 
     <div class="mt-7"><x-messages :resume-erreurs="false" /></div>
 

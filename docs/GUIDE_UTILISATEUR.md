@@ -240,7 +240,7 @@ Cliquer sur une notification la marque comme lue et ouvre l'élément concerné.
 ## 9. Mon espace (agents) — version 2.3.0
 
 Chaque agent peut avoir un accès personnel (version 2.4.0). La première fois, sur la page de connexion, il clique sur
-**« Activer mon compte »**, saisit son **matricule** et le **code à 6 chiffres** donné par la RH, et choisit son mot de passe.
+**« Activer mon compte »**, saisit son **matricule** et le **code à 6 chiffres** donné par le service informatique, et choisit son mot de passe.
 Ensuite, il se connecte avec son matricule (champ « Adresse e-mail ou matricule ») et ce mot de passe.
 Il ne voit que « Mon espace » :
 - **À venir** : ses formations prévues (dates, horaires, lieu) et « Télécharger ma convocation » dès qu'il est convoqué ;
