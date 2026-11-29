@@ -6,10 +6,12 @@ use App\Exceptions\RegleMetierException;
 use App\Http\Controllers\Controller;
 use App\Models\EnvoiEmail;
 use App\Services\Audit;
+use App\Services\NotificationService;
 use App\Services\SauvegardeService;
 use App\Support\ProtectionAudit;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -83,6 +85,18 @@ class SystemeController extends Controller
         cache()->forever('inps.derniere_sauvegarde', now()->toIso8601String());
 
         return back()->with('succes', 'Sauvegarde faite : '.basename($chemin).'. Pensez à en copier une régulièrement hors du serveur (clé USB, autre serveur).');
+    }
+
+    /** 29/11/2026 : e-mail d'essai pour vérifier le serveur SMTP de l'INPS une fois renseigné dans .env. */
+    public function emailEssai(Request $r, NotificationService $n): RedirectResponse
+    {
+        $adresse = $r->validate(['adresse' => ['required', 'email:rfc', 'max:190']])['adresse'];
+        $erreur = $n->essaiMessagerie($adresse, $r->user()->id);
+        Audit::enregistrer('systeme.email_essai', null, "E-mail d'essai vers $adresse : ".($erreur ? 'échec' : 'transmis'));
+
+        return $erreur
+            ? back()->with('erreur', $erreur)
+            : back()->with('succes', "E-mail d'essai transmis au serveur pour $adresse. Vérifiez sa réception (et le dossier des indésirables).");
     }
 
     public function telecharger(string $fichier, SauvegardeService $s): BinaryFileResponse

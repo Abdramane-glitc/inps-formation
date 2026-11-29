@@ -7,9 +7,13 @@ use App\Enums\StatutBesoin;
 use App\Enums\StatutSession;
 use App\Models\ActionFormation;
 use App\Models\BesoinFormation;
+use App\Models\FormationDiplomante;
 use App\Models\Inscription;
 use App\Models\Parametre;
+use App\Models\PlanAnnuel;
 use App\Models\SessionFormation;
+use App\Models\Stage;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -147,11 +151,11 @@ class IndicateurService
      *  - Immersions : en cours, à venir, terminées sans attestation.
      *  - Formations diplômantes : en cours, diplômes obtenus dans l'année, coût total et prise en charge INPS (dossiers en cours).
      */
-    public function autresActivites(int $annee, \App\Models\User $u): array
+    public function autresActivites(int $annee, User $u): array
     {
         $r = [];
         if ($u->aPermission('actions.gerer')) {
-            $plan = \App\Models\PlanAnnuel::where('annee', $annee)->first();
+            $plan = PlanAnnuel::where('annee', $annee)->first();
             $lignes = $plan ? $plan->lignes()->with(['action', 'formation.session'])->get() : collect();
             $somme = fn ($ls) => $ls->sum(fn ($l) => (int) $l->budget());
             $r['budget'] = ['prevu' => $somme($lignes), 'programme' => $somme($lignes->filter(fn ($l) => in_array($l->etat(), ['programmee', 'terminee'], true))),
@@ -159,8 +163,8 @@ class IndicateurService
                 'terminees' => $lignes->filter(fn ($l) => $l->etat() === 'terminee')->count()];
         }
         if ($u->aPermission('stages.gerer')) {
-            $st = fn () => \App\Models\Stage::query()->where('type', '!=', \App\Models\Stage::IMMERSION);
-            $im = fn () => \App\Models\Stage::query()->where('type', \App\Models\Stage::IMMERSION);
+            $st = fn () => Stage::query()->where('type', '!=', Stage::IMMERSION);
+            $im = fn () => Stage::query()->where('type', Stage::IMMERSION);
             $r['stages'] = ['demandes' => $st()->etape('demande')->count(), 'en_cours' => $st()->etape('en_cours')->count(),
                 'retard' => $st()->etape('rapport_retard')->count(),
                 'attestations' => $st()->whereNotNull('attestation_reference')->whereYear('date_fin', $annee)->count()];
@@ -169,9 +173,9 @@ class IndicateurService
                 'attestations' => $im()->whereNotNull('attestation_reference')->whereYear('date_fin', $annee)->count()];
         }
         if ($u->aPermission('diplomantes.gerer')) {
-            $en = \App\Models\FormationDiplomante::query()->where('situation', 'en_cours');
-            $r['diplomantes'] = ['en_cours' => (clone $en)->count(), 'suspendus' => \App\Models\FormationDiplomante::where('situation', 'suspendu')->count(),
-                'obtenus' => \App\Models\FormationDiplomante::where('situation', 'obtenu')->whereYear('date_obtention', $annee)->count(),
+            $en = FormationDiplomante::query()->where('situation', 'en_cours');
+            $r['diplomantes'] = ['en_cours' => (clone $en)->count(), 'suspendus' => FormationDiplomante::where('situation', 'suspendu')->count(),
+                'obtenus' => FormationDiplomante::where('situation', 'obtenu')->whereYear('date_obtention', $annee)->count(),
                 'cout' => (int) (clone $en)->sum('cout_total'), 'inps' => (int) (clone $en)->sum('prise_en_charge_inps')];
         }
 

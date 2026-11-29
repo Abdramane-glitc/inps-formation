@@ -68,6 +68,7 @@ class ReferentielInitialSeeder extends Seeder
             ['notifications.email_actif', '0', 'bool', 'notifications', 'Envoyer aussi les notifications par e-mail', 'Nécessite un serveur SMTP configuré dans .env. Les notifications internes restent actives dans tous les cas.', false],
             ['notifications.delai_rappel_session_jours', '7', 'int', 'notifications', 'Rappel « formation à venir » (jours avant le début)', null, false],
             ['notifications.date_bilan_annuel', '01-15', 'string', 'notifications', 'Date du rappel « bilan annuel à produire » (MM-JJ)', null, false],
+            ['notifications.date_rentree_diplomantes', '10-01', 'string', 'notifications', 'Date du rappel « formations diplômantes à mettre à jour » (MM-JJ)', 'Rentrée universitaire : le rappel part une fois par an à partir de cette date.', false],
 
             ['exports.pied_de_page', null, 'string', 'exports', 'Mention de pied de page des documents exportés', 'Exemple : « Document interne — diffusion restreinte ».', false],
             ['documents.taille_max_ko', '10240', 'int', 'exports', 'Taille maximale d\'un document déposé (Ko)', null, false],

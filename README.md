@@ -1,10 +1,10 @@
 # Gestion des formations du personnel — INPS (Mali)
 
 Application web de gestion globale des formations du personnel de l'Institut National de Prévoyance Sociale :
-demandes de formation, programmation des formations à l'acceptation des demandes, participants,
-attestations, documents, rapports, notifications et journal d'audit.
+demandes de formation, plan de formation (annuel et sur 3 ans), programmation des formations, participants,
+attestations, évaluations, stages et immersions, formations diplômantes, documents, rapports, notifications et journal d'audit.
 
-> **Statut : version 2.6.0 (nouveau design et recherche générale ; nouvelle page de connexion ; formations diplômantes ; profil « Responsable de structure » ; accès des agents par code d'activation ; accès des agents par matricule, convocations ; évaluations simplifiées : ont-ils compris ? appliquent-ils ? ; analyse du besoin revue, aide à la décision, suppression des référentiels inutilisés ; droits personnalisables par compte ; évaluations à chaud et à 3–6 mois, rapport de réalisation, attestation du prestataire ; analyse du besoin dans la demande ; formateurs internes et externes ; choix direction puis service ; plan annuel simple ; import de la structure de l'INPS ; deux profils fixes RH / responsable de structure, journal en clair, suppression des erreurs et corbeille ; accepter une demande = programmer la formation ; formation en trois étapes : formation, participants, attestations ; sans budget ni plan annuel) — prête à être présentée pour recette.** La mise en production reste conditionnée
+> **Statut : version 2.7.0 (29/11/2026 : accueil du responsable de structure, menu repliable, tableau de bord complété, historique complet d'un agent en PDF, rappels des stages, immersions et formations diplômantes, e-mail d'essai, tables inutilisées retirées ; 27/11/2026 : demandes et comptes rattachés à toute une direction, immersion des agents, suivi complet des formations diplômantes ; 26/11/2026 : le rôle DSI s'appelle Administrateur ; 11/11/2026 : rôles simplifiés, plan de formation sur 3 ans, calendrier, textes et libellés modifiables, gestion des stages ; 2.6.0 et antérieures : voir `CHANGELOG.md`) — prête à être présentée pour recette.** La mise en production reste conditionnée
 > à la configuration du serveur, à la validation des règles institutionnelles (`docs/DECISIONS_A_VALIDER.md`),
 > à la recette par l'INPS (`docs/RECETTE_INPS.md`) et aux contrôles de sécurité finaux.
 

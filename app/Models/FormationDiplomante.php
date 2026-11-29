@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -87,7 +88,9 @@ class FormationDiplomante extends Model
     /** Sexe d'après la civilité de l'agent (Mme → F, M → M), comme la colonne « Sexe » du modèle de l'INPS. */
     public function getSexeAttribute(): ?string
     {
-        return match ($this->agent?->civilite) { 'Mme', 'Mlle' => 'F', 'M' => 'M', default => null };
+        return match ($this->agent?->civilite) {
+            'Mme', 'Mlle' => 'F', 'M' => 'M', default => null
+        };
     }
 
     /** Type de prise en charge déduit des montants : totale, partielle ou à ses frais ; null si le coût n'est pas connu. */
@@ -97,7 +100,9 @@ class FormationDiplomante extends Model
             return null;
         }
 
-        return match (true) { (int) $inps >= $cout => 'inps_totale', (int) $inps > 0 => 'inps_partielle', default => 'agent' };
+        return match (true) {
+            (int) $inps >= $cout => 'inps_totale', (int) $inps > 0 => 'inps_partielle', default => 'agent'
+        };
     }
 
     /** Durée en années déduite des dates (arrondie à l'année, au moins 1), si elle n'est pas saisie. */
@@ -107,7 +112,7 @@ class FormationDiplomante extends Model
             return null;
         }
 
-        return max(1, min(10, (int) round(\Carbon\Carbon::parse($debut)->diffInMonths(\Carbon\Carbon::parse($fin)) / 12)));
+        return max(1, min(10, (int) round(Carbon::parse($debut)->diffInMonths(Carbon::parse($fin)) / 12)));
     }
 
     /** Montant lisible : « 1 500 000 FCFA ». */

@@ -33,7 +33,7 @@ class Stage extends Model
     /** Types proposés pour une demande de stage d'une personne extérieure (l'immersion a son propre formulaire). */
     public static function typesExternes(): array
     {
-        return array_diff_key(\App\Support\Personnalisation::liste('stage_types'), [self::IMMERSION => true]);
+        return array_diff_key(Personnalisation::liste('stage_types'), [self::IMMERSION => true]);
     }
 
     public const STATUTS = ['recue' => 'Demande reçue', 'acceptee' => 'Acceptée', 'refusee' => 'Refusée', 'annulee' => 'Annulée'];

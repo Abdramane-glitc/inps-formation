@@ -2,6 +2,8 @@
 
 L'application s'utilise avec un navigateur récent (Edge, Chrome, Firefox) sur ordinateur, tablette ou téléphone.
 Le menu latéral n'affiche que les fonctions autorisées pour votre profil. Sur petit écran, le bouton « Menu » l'ouvre.
+Depuis le 29/11/2026, chaque rubrique du menu (Formations, Personnel, Administration…) se **replie** d'un clic sur son titre ;
+la rubrique de la page ouverte reste toujours dépliée et l'application se souvient de vos choix sur ce poste.
 
 **Le parcours (depuis la version 1.5.0)** :
 
@@ -27,9 +29,12 @@ avec le bouton correspondant.
 
 | Profil | Page d'accueil |
 |---|---|
-| Responsable DRH, autorité de validation, auditeur, administrateurs | Tableau de bord |
-| Responsable de structure | Demandes de son service |
-| Agent | Mon espace (ses formations et attestations) |
+| Responsable RH, Administrateur | Tableau de bord |
+| Responsable de structure | **Accueil de sa structure** (29/11/2026) : ses demandes par statut et celles à compléter, les évaluations « appliquent-ils ? » à faire, les prochaines formations de ses agents, les agents formés dans l'année et les immersions accueillies |
+| Agent | Mon espace (ses formations, immersions et attestations) |
+
+La structure d'un responsable est son **service**, ou **toute sa direction** si son compte est rattaché à une direction sans
+service (un directeur, 27/11/2026) : il fait alors des demandes pour n'importe quel service de la direction, ou pour la direction entière.
 
 ## 0. Recherche générale (2.6.0)
 
@@ -53,6 +58,10 @@ Filtres : année, direction, service, domaine, type (interne/externe). Les chiff
 | À traiter | Formations des prochains jours, formations passées pas encore marquées terminées, demandes à compléter, participants sans attestation |
 
 Les filtres direction/service portent sur le rattachement des **agents participants**.
+
+**Autres activités** (29/11/2026, en bas du tableau de bord) : budget du plan de formation de l'année (prévu, déjà programmé,
+réalisé, en FCFA), stages (demandes à traiter, en cours, rapports en retard), immersions (en cours, terminées, attestations)
+et formations diplômantes (en cours, diplômes obtenus dans l'année).
 
 ## 2. Demandes de formation (responsable de structure, RH)
 
@@ -98,9 +107,13 @@ Statuts : Envoyée → Formation programmée (puis Formation terminée ou annul�
 et son commentaire (« Historique des décisions »). Une demande ne donne lieu qu'à une seule formation. Une demande acceptée
 avant la version 1.5.0 sans formation affiche « Programmer la formation » (même fenêtre).
 
-## 2 b. Plan annuel
+## 2 b. Plan de formation
 
-Menu **Plan annuel** (choisir l'année). Les formations prévues sont regroupées par trimestre, avec leur état :
+Depuis le 11/11/2026, le plan se prépare **sur 3 ans** (menu « Plan de formation » › « Sur 3 ans ») : chaque action y a un
+objectif, une structure, un type et un budget (coût par agent ou montant fixe, en FCFA) ; elle se décline ensuite année par année.
+Les adresses ont changé le 29/11/2026 (`/plan-de-formation` et `/plan-de-formation/3-ans`) ; les anciens favoris redirigent automatiquement.
+
+Vue **annuelle** (choisir l'année). Les formations prévues sont regroupées par trimestre, avec leur état :
 Prévue, Programmée, Terminée ou Annulée.
 - **Ajouter une formation au plan** (RH) : formation prévue, période (mois, trimestre ou « dans l'année »), service concerné
   (ou plusieurs services), nombre d'agents prévus, interne/externe, organisme envisagé, observations.
@@ -200,7 +213,9 @@ Les documents ne sont accessibles que par l'application, selon vos droits ; un d
 
 ## 6. Référentiel du personnel et importations
 
-- Recherche (matricule, nom, prénom, fonction), filtres direction/service/statut, tri, fiche individuelle avec historique des formations (PDF).
+- Recherche (matricule, nom, prénom, fonction), filtres direction/service/statut, tri, fiche individuelle.
+- **Historique (PDF)** sur la fiche de l'agent (complété le 29/11/2026) : ses formations, et pour les comptes qui y ont accès,
+  ses immersions et ses formations diplômantes, chacune dans sa partie.
 - Désactivation (motif) au lieu de suppression ; réactivation possible.
 - **Importations** : choisir le type (structure de l'INPS, agents ou historique ; importer d'abord la structure), déposer le fichier CSV/Excel → aperçu ligne par ligne (valides, erreurs, doublons, références inconnues) → *Confirmer* (écriture des seules lignes valides, en une seule transaction) ou *Abandonner*. Un import n'écrase ni ne supprime jamais de données existantes. Dans un fichier Excel, les dates peuvent être de vraies dates ou du texte (JJ/MM/AAAA).
 - **Listes extraites du système du personnel** : la liste des directions (colonnes UA_CODE, DESIGNATION, SIGLE) s'importe telle quelle avec le type « Structure de l'INPS » (une ligne sans service crée seulement la direction) ; la liste du personnel (MATRICULE, NOM, PRENOM, UACODE_DIRECTION, FONCTION) s'importe telle quelle avec le type « Référentiel du personnel ». Les autres colonnes (n° de compte, banque, n° INPS, dates…) sont ignorées et ne sont jamais enregistrées. Un agent dont la direction n'existe pas est refusé : ajoutez la direction dans *Administration → Référentiels → Directions*, puis importez de nouveau le même fichier (les agents déjà présents sont ignorés, seuls les manquants sont ajoutés). Le sigle d'une direction se corrige dans ce même écran.
@@ -215,7 +230,9 @@ participants, nombre et taux de ceux qui l'ont suivie). L'application ne traite 
 ## 8. Notifications
 
 Icône « Notifications » : nouvelles demandes, précisions demandées, décisions (dont « Demande acceptée : formation programmée »),
-formations à venir, formations passées à marquer terminées, demandes toujours à compléter, bilan annuel, échéances de clôture.
+formations à venir, formations passées à marquer terminées, demandes toujours à compléter, bilan annuel, échéances de clôture,
+et depuis le 29/11/2026 : immersion terminée à clôturer (attestation), rapport de stage en retard, formations diplômantes à
+mettre à jour à la rentrée universitaire.
 Cliquer sur une notification la marque comme lue et ouvre l'élément concerné. L'envoi par e-mail est facultatif et dépend de la configuration du serveur de messagerie.
 
 ## 9. Mon espace (agents) — version 2.3.0

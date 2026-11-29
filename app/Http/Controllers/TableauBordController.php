@@ -6,13 +6,14 @@ use App\Enums\StatutBesoin;
 use App\Enums\StatutSession;
 use App\Models\ActionFormation;
 use App\Models\BesoinFormation;
-use App\Models\Inscription;
-use App\Models\SessionFormation;
-use App\Models\Stage;
-use App\Services\EvaluationService;
 use App\Models\Direction;
 use App\Models\Domaine;
+use App\Models\Inscription;
 use App\Models\Service;
+use App\Models\SessionFormation;
+use App\Models\Stage;
+use App\Models\User;
+use App\Services\EvaluationService;
 use App\Services\IndicateurService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ class TableauBordController extends Controller
      * ses demandes, les prochaines formations de ses agents et les immersions accueillies dans sa structure.
      * Tout est limité à sa structure : son service, ou toute sa direction pour un compte de direction.
      */
-    private function accueilResponsable(\App\Models\User $u): View
+    private function accueilResponsable(User $u): View
     {
         $annee = (int) now()->year;
         $demandes = BesoinFormation::visiblesPar($u);
@@ -75,7 +76,7 @@ class TableauBordController extends Controller
         $immersions = Stage::query()->where('type', Stage::IMMERSION)->where('statut', 'acceptee')->whereDate('date_fin', '>=', today())
             ->whereHas('affectations', fn ($a) => $u->service_id
                 ? $a->where('service_id', $u->service_id)
-                : $a->where(fn ($w) => $w->where('direction_id', $u->direction_id)->orWhereIn('service_id', \App\Models\Service::where('direction_id', $u->direction_id)->select('id'))))
+                : $a->where(fn ($w) => $w->where('direction_id', $u->direction_id)->orWhereIn('service_id', Service::where('direction_id', $u->direction_id)->select('id'))))
             ->with('affectations.service', 'affectations.direction')->orderBy('date_debut')->limit(6)->get();
 
         return view('accueil.responsable', [

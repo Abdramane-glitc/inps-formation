@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\StatutBesoin;
 use App\Models\Agent;
-use App\Models\BesoinFormation;
 use App\Models\FormationDiplomante;
+use App\Models\Service;
 use App\Models\Stage;
 use App\Services\BesoinService;
+use App\Services\InscriptionService;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,7 @@ class AccueilEtTableauBordTest extends TestCase
     {
         $s = $service ?? $this->service1->id;
 
-        return Agent::create(['matricule' => $m, 'nom' => 'AGENT', 'prenom' => $m, 'service_id' => $s, 'direction_id' => \App\Models\Service::find($s)->direction_id]);
+        return Agent::create(['matricule' => $m, 'nom' => 'AGENT', 'prenom' => $m, 'service_id' => $s, 'direction_id' => Service::find($s)->direction_id]);
     }
 
     public function test_accueil_du_responsable_de_structure(): void
@@ -35,7 +36,7 @@ class AccueilEtTableauBordTest extends TestCase
         // Formation à venir avec un agent de son service
         $rh = $this->utilisateur('responsable_drh');
         $s = $this->nouvelleFormation($rh, ['intitule' => 'Archivage', 'date_debut' => '2026-12-10', 'date_fin' => '2026-12-11']);
-        app(\App\Services\InscriptionService::class)->inscrire($s, [$a->id], $rh);
+        app(InscriptionService::class)->inscrire($s, [$a->id], $rh);
 
         // Immersion accueillie dans son service
         $imm = $this->agent('IMM-9', $this->service2->id);

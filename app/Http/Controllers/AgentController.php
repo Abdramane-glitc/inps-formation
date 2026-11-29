@@ -106,9 +106,16 @@ class AgentController extends Controller
     {
         $this->authorize('view', $agent);
         $inscriptions = $agent->inscriptions()->with(['session.action.domaine'])->get()->sortByDesc(fn ($i) => $i->session->date_debut);
+        // 29/11/2026 : historique complet. Immersions et formations diplômantes figurent seulement pour les comptes
+        // qui les voient déjà sur la fiche de l'agent (mêmes droits que la page).
+        $u = auth()->user();
+        $immersions = $u->aPermission('stages.gerer')
+            ? $agent->immersions()->with('affectations.direction', 'affectations.service.direction')->get() : null;
+        $diplomantes = $u->aPermission('diplomantes.gerer')
+            ? $agent->formationsDiplomantes()->orderByDesc('annee_debut')->get() : null;
         Audit::enregistrer('export.historique_agent', $agent, "Export de l'historique de formation de {$agent->matricule}");
 
-        return $export->pdf('pdf.historique-agent', compact('agent', 'inscriptions'), 'historique-'.$agent->matricule);
+        return $export->pdf('pdf.historique-agent', compact('agent', 'inscriptions', 'immersions', 'diplomantes'), 'historique-'.$agent->matricule);
     }
 
     public function edit(Agent $agent): View

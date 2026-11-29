@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\RegleMetierException;
 use App\Models\Agent;
 use App\Models\Direction;
 use App\Models\FormationDiplomante as D;
-use App\Exceptions\RegleMetierException;
 use App\Models\Nomenclature;
 use App\Services\Audit;
 use App\Services\DiplomanteExcelService;
@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -223,12 +224,12 @@ class DiplomanteController extends Controller
             $d['mention'] = null;
         }
         if (isset($d['cout_total'], $d['prise_en_charge_inps']) && $d['prise_en_charge_inps'] > $d['cout_total']) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['prise_en_charge_inps' => 'La prise en charge INPS ne peut pas dépasser le coût total.']);
+            throw ValidationException::withMessages(['prise_en_charge_inps' => 'La prise en charge INPS ne peut pas dépasser le coût total.']);
         }
         // Le type de prise en charge se déduit des montants s'il n'est pas choisi ; sans montant, il est obligatoire
         $d['prise_en_charge'] ??= D::priseEnChargeDeduite($d['cout_total'] ?? null, $d['prise_en_charge_inps'] ?? null);
         if (! $d['prise_en_charge']) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['prise_en_charge' => 'Indiquez la prise en charge, ou le coût total et la prise en charge INPS.']);
+            throw ValidationException::withMessages(['prise_en_charge' => 'Indiquez la prise en charge, ou le coût total et la prise en charge INPS.']);
         }
         $d['duree_annees'] ??= D::dureeDeduite($d['date_debut'] ?? null, $d['date_fin_prevue'] ?? null);
 

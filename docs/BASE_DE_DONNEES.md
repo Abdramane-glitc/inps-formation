@@ -1,7 +1,7 @@
 # Base de données
 
 MySQL 8.0, moteur InnoDB, jeu de caractères `utf8mb4_unicode_ci`. Schéma créé exclusivement par les migrations versionnées
-(`database/migrations`). 53 tables dont 6 techniques Laravel (`migrations`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
+(`database/migrations`). 57 tables (version 2.7.0) dont 6 techniques Laravel (`migrations`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
 
 ## Diagramme des principales relations
 
@@ -29,14 +29,19 @@ erDiagram
     inscriptions ||--o{ inscription_evenements : historique
     seances ||--o{ presences : releve
     inscriptions ||--o{ presences : releve
-    presences ||--o{ presence_corrections : corrections
-    inscriptions ||--o| evaluations_satisfaction : satisfaction
     inscriptions ||--o| evaluations_acquis : acquis
     inscriptions ||--o{ evaluations_impact : impact
     inscriptions ||--o| attestations : attestation
     organismes ||--o{ contacts_organisme : contacts
     organismes ||--o{ conventions : conventions
     organismes ||--o{ appreciations_prestataires : evaluations
+    plans_triennaux ||--o{ plan_triennal_actions : actions
+    plans_annuels ||--o{ plan_annuel_lignes : lignes
+    plan_triennal_actions |o--o{ plan_annuel_lignes : "declinee par annee"
+    stages ||--o{ stage_affectations : "structures d'accueil"
+    stages ||--o| stage_evaluations : evaluation
+    agents |o--o{ stages : "immersion (agent_id)"
+    agents ||--o{ formations_diplomantes : diplomantes
 ```
 
 Les tables polymorphes `decisions` (besoins), `documents` (besoin, action, session, organisme),
@@ -82,14 +87,13 @@ Statuts d'une demande (1.5.0) : envoyée (`soumise`), à compléter, refusée (`
 | `seances` | Journées de la formation (présences jour par jour sans usage depuis 1.5.0) |
 | `inscriptions` | Participants : unique (`session_id`, `agent_id`) ; statut (inscrit, retiré = `desiste`, annulé), date et motif du retrait, **résultat** (`achevee` = a suivi la formation, `non_achevee` = ne l'a pas suivie) ; colonnes d'attente, de convocation et de remplacement conservées pour l'historique |
 | `inscription_evenements` | Historique des inscriptions |
-| `presences`, `presence_corrections` | **Sans usage depuis 1.5.0** ; données antérieures conservées |
-| `evaluations_satisfaction`, `evaluations_acquis`, `evaluations_impact` | **Sans usage depuis 1.5.0** ; données antérieures conservées |
+| `presences` | **Sans usage depuis 1.5.0** ; données antérieures conservées (`presence_corrections` supprimée en 2.7.0) |
+| `evaluations_acquis`, `evaluations_impact` | Évaluations « ont-ils compris ? » (à chaud) et « appliquent-ils ? » (3 à 6 mois), voir 2.2.0 (`evaluations_satisfaction` supprimée en 2.7.0) |
 | `attestations` | Référence `ATT-AAAA-NNNN` unique, code de vérification aléatoire unique, émission, annulation motivée |
 
-### Documents, traçabilité (et données financières conservées)
+### Documents, traçabilité
 | Table | Rôle |
 |---|---|
-| `depenses` | **Sans usage depuis 1.4.0** (budget et finances retirés) ; données antérieures conservées |
 | `documents` | Pièces jointes polymorphes : chemin aléatoire unique, type MIME réel, taille, SHA-256, confidentialité ; retrait logique |
 | `notifications` | Notifications internes (Laravel) |
 | `rappels_envoyes` | Clés des rappels automatiques déjà émis (anti-doublon) |
@@ -222,3 +226,32 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   `prise_en_charge`, `situation`, `date_obtention`, `observations`, `cree_par`, `modifie_par`, horodatage.
   **Aucune colonne de montant.** Pièces jointes dans `documents` (type `diplomante`).
 - Permission `diplomantes.gerer` (rôle `responsable_drh`). `roles.nom` du rôle `chef_service` : « Responsable de structure ».
+
+## Version 2.6.x (10 et 11/11/2026) : rôles simplifiés, plan sur 3 ans, stages
+
+- `agents.civilite` (M | Mme, facultative) pour les attestations au modèle de l'INPS.
+- `besoins_formation` : `heure_debut_souhaitee`, `heure_fin_souhaitee`, `date_debut_souhaitee`, `date_fin_souhaitee`.
+- Rôles simplifiés : **un seul rôle par compte** ; les droits personnalisés ont été repris dans des rôles et la table
+  `permission_user` est vidée (conservée, sans usage). Rôle Administrateur (code `dsi`).
+- Plan de formation sur 3 ans : `plans_triennaux` (période, validation) et `plan_triennal_actions` (intitulé, objectif,
+  direction/service, type, organisme, mode de budget `par_agent` | `forfait`, coût par agent en FCFA) ;
+  `plans_annuels.plan_triennal_id`, `plan_annuel_lignes.plan_action_id`, `lieu` et `montant` (FCFA).
+- `personnalisations` : textes, libellés du menu et listes modifiables par l'administrateur (`cle` unique).
+- Stages : `stages` (référence STG-AAAA-NNNN, statut `recue` | `acceptee` | `refusee` | `annulee`, stagiaire, dates,
+  rapport, attestation unique), `stage_affectations` (structures d'accueil successives, encadreur ; suppression en cascade),
+  `stage_evaluations` (une par stage, notes par critère en JSON). Permission `stages.gerer`.
+
+## Version 2.7.0 (26 au 29/11/2026)
+
+- Rôle `dsi` affiché « Administrateur » (le code technique ne change pas).
+- `besoins_formation.direction_id` (RESTRICT) ; `service_id` devient facultatif : une demande peut viser toute une direction.
+  Un compte rattaché à une direction sans service (`users.direction_id`, `service_id` vide) voit toute la direction.
+- Immersion des agents : `stages.agent_id` (RESTRICT) et type `immersion` (référence IMM-AAAA-NNNN, attestation de fin d’immersion ATI-AAAA-NNNN).
+- `formations_diplomantes` : `domaine`, `date_debut`, `date_fin_prevue`, `cout_total`, `prise_en_charge_inps` (FCFA),
+  `progression`, `mention`, `autorisation_reference`, `autorisation_date` ; `prise_en_charge` devient facultative.
+- **Tables retirées** (`2026_11_29_003900_retrait_des_tables_inutilisees`) : `plans_formation`, `plan_versions`, `plan_actions`,
+  `circuits_validation`, `etapes_validation`, `depenses`, `evaluations_satisfaction`, `presence_corrections`, ainsi que les
+  colonnes `actions_formation.plan_id` et `plan_action_code`. Le contenu des tables non vides est d'abord **archivé en JSON**
+  dans `storage/app/private/archives/tables-retirees-AAAAMMJJ/` (inclus dans les sauvegardes). Retour arrière impossible :
+  restaurer une sauvegarde antérieure si nécessaire. Les paragraphes 1.3.0 à 1.5.0 ci-dessus décrivent l'état d'avant.
+- Paramètre `notifications.date_rentree_diplomantes` (MM-JJ, défaut 10-01) pour le rappel annuel des formations diplômantes.

@@ -33,6 +33,15 @@
             <dl class="dl-grille">@foreach ($technique as $k => $v)<dt>{{ $k }}</dt><dd>{{ $v }}</dd>@endforeach</dl>
             <p class="aide">Contrôle complet en ligne de commande : <code>php artisan inps:sante</code></p>
             <div>
+                <h3 class="font-semibold text-sm mb-2">Messagerie</h3>
+                <form method="POST" action="{{ route('admin.systeme.email-essai') }}" class="flex flex-wrap items-end gap-2 mb-2">
+                    @csrf
+                    <div><label for="adresse-essai">Envoyer un e-mail d'essai à</label>
+                        <input id="adresse-essai" type="email" name="adresse" required maxlength="190" value="{{ old('adresse', auth()->user()->email) }}" class="w-72"></div>
+                    <button class="btn btn-secondaire btn-petit">Envoyer l'essai</button>
+                </form>
+                <p class="aide mb-4">Après avoir renseigné le serveur SMTP de l'INPS dans le fichier .env (voir docs/GUIDE_ADMINISTRATEUR.md), vérifiez ici qu'un message part bien,
+                    puis activez « Envoyer aussi les notifications par e-mail » dans Administration > Paramètres.</p>
                 <h3 class="font-semibold text-sm mb-2">Derniers envois d'e-mails</h3>
                 @if ($emails->isEmpty())<p class="text-sm text-encre-3">Aucun envoi tenté (e-mails désactivés ou aucune notification).</p>@else
                     <table><thead><tr><th>Date</th><th>Sujet</th><th>Résultat</th><th>Détail</th></tr></thead>

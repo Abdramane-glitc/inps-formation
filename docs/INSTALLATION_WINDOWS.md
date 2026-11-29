@@ -95,6 +95,11 @@ Ou `composer dev` qui lance les deux.
 
 Créer `.env.testing` à partir de `.env.testing.example`, puis : `php artisan test`. Voir `docs/TESTS.md`.
 
+Si `php artisan test` affiche « Access denied … to database 'inps_formation_test' », donner les droits sur la base de test
+(dans HeidiSQL ou la console MySQL de Laragon, avec le compte `root`) :
+`CREATE DATABASE IF NOT EXISTS inps_formation_test; GRANT ALL ON inps_formation_test.* TO 'inps_formation'@'localhost';`
+(remplacer `inps_formation` par l'utilisateur indiqué dans `.env`).
+
 Le test de sauvegarde/restauration utilise `mysqldump` et `mysql` : ajouter `C:\Program Files\MySQL\MySQL Server 8.0\bin`
 au PATH, ou renseigner `MYSQLDUMP_PATH` / `MYSQL_CLIENT_PATH` dans `.env.testing`. Il crée et supprime la base
 `inps_formation_restore_test` (droit à accorder : `GRANT ALL ON inps_formation_restore_test.* TO 'inps_formation'@'localhost';`).
@@ -113,6 +118,7 @@ programme `C:\php\php.exe`, arguments `artisan schedule:run`, dossier de départ
 | Page blanche / erreur 500 | Consulter `storage\logs\laravel-AAAA-MM-JJ.log` |
 | `SQLSTATE[HY000] [1045]` | Identifiants MySQL de `.env` incorrects |
 | Exports PDF sans accents | Vérifier que `vendor\dompdf` est complet (`composer install`) |
+| Une modification du fichier `.env` (ou du code) n'a aucun effet | Le **cache de configuration** est actif : exécuter `php artisan optimize:clear`. Sur un poste de développement, ne pas lancer `php artisan optimize` / `config:cache` (réservés à la production) ; `php artisan inps:sante` signale ce cache |
 
 ## Mise à jour d'une installation 1.0.0 vers 1.1.0 (refonte visuelle)
 
@@ -203,6 +209,14 @@ Aucune migration. Nouveau dossier `inps-formation-1.7.1`, copie du `.env` et de 
 
 Aucune migration : même procédure que la 1.7.1 (nouveau dossier, copie du `.env` et de `storage\app\private`,
 `composer install && php artisan optimize:clear && php artisan serve`).
+
+## Mise à jour vers la version 2.7.0
+
+1. **Sauvegarder** : `php artisan inps:sauvegarde` (la migration du 29/11/2026 supprime des tables sans usage ; leur contenu
+   est archivé en JSON dans `storage\app\private\archives\`, mais une sauvegarde reste indispensable).
+2. `git pull` (ou copie des fichiers), puis `composer install`, `npm install` et `npm run build` (menu à rubriques repliables).
+3. `php artisan migrate` puis `php artisan optimize:clear`.
+4. Facultatif : Sauvegardes › Informations techniques › « Envoyer un e-mail d'essai » une fois le serveur SMTP renseigné.
 
 ## Mise à jour vers la version 2.6.0
 

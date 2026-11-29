@@ -6,10 +6,13 @@ use App\Enums\StatutBesoin;
 use App\Enums\StatutSession;
 use App\Models\AnneeReference;
 use App\Models\BesoinFormation;
+use App\Models\FormationDiplomante;
 use App\Models\Parametre;
 use App\Models\RappelEnvoye;
 use App\Models\SessionFormation;
+use App\Models\Stage;
 use App\Services\NotificationService;
+use Carbon\CarbonInterface;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
 
@@ -21,7 +24,7 @@ class Echeances extends Command
 {
     protected $signature = 'inps:echeances';
 
-    protected $description = 'Générer les notifications d\'échéances (sessions, convocations, évaluations, dossiers, clôtures)';
+    protected $description = 'Générer les notifications d\'échéances (sessions, évaluations, dossiers, clôtures, stages, immersions, formations diplômantes)';
 
     private int $total = 0;
 
@@ -88,9 +91,46 @@ class Echeances extends Command
                 "Le bilan des formations $annee peut être produit depuis le module Rapports.", route('rapports.index', ['annee' => $annee])));
         }
 
+        $this->stagesEtDiplomantes($n, $auj);
+
         $this->info("{$this->total} rappel(s) émis.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * 29/11/2026 : rappels du service des stages.
+     *  - immersion terminée sans attestation : la clôturer (attestation de fin d'immersion) ;
+     *  - stage dont le rapport est en retard : relancer le stagiaire ;
+     *  - à la rentrée universitaire : mettre à jour les formations diplômantes en cours (une fois par an).
+     */
+    private function stagesEtDiplomantes(NotificationService $n, CarbonInterface $auj): void
+    {
+        foreach (Stage::where('type', Stage::IMMERSION)->where('statut', 'acceptee')->whereNull('attestation_reference')
+            ->whereDate('date_fin', '<', $auj)->get() as $im) {
+            $this->une("immersion_a_cloturer:{$im->id}", fn () => $n->notifierPermission('stages.gerer', 'stage_a_suivre', 'Immersion à clôturer',
+                "L'immersion {$im->reference} de {$im->nom_complet} s'est terminée le {$im->date_fin->format('d/m/Y')} : délivrez l'attestation de fin d'immersion.",
+                route('stages.show', $im)));
+        }
+
+        foreach (Stage::query()->etape('rapport_retard')->get() as $st) {
+            $this->une("stage_rapport_retard:{$st->id}", fn () => $n->notifierPermission('stages.gerer', 'stage_a_suivre', 'Rapport de stage en retard',
+                "Le rapport du stage {$st->reference} ({$st->nom_complet}) était attendu le {$st->limiteRapport()->format('d/m/Y')}.",
+                route('stages.show', $st)));
+        }
+
+        // Rentrée universitaire (MM-JJ, paramètre) : le rappel part le premier jour où la commande tourne à partir de cette date.
+        $rentree = (string) Parametre::valeur('notifications.date_rentree_diplomantes', '10-01');
+        if ($auj->format('m-d') >= $rentree) {
+            $enCours = FormationDiplomante::where('situation', 'en_cours')->count();
+            if ($enCours > 0) {
+                $annee = $auj->year;
+                $this->une("diplomantes_rentree:$annee", fn () => $n->notifierPermission('diplomantes.gerer', 'diplomante_a_mettre_a_jour',
+                    'Formations diplômantes : rentrée '.$annee.'-'.($annee + 1),
+                    "$enCours formation(s) diplômante(s) sont en cours : mettez à jour leur statut et leur progression pour la nouvelle année universitaire.",
+                    route('diplomantes.index', ['situation' => 'en_cours'])));
+            }
+        }
     }
 
     private function une(string $cle, callable $envoi): void

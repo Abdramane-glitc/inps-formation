@@ -1,5 +1,50 @@
 # Historique des versions
 
+## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
+
+### 29/11/2026
+- **Accueil du responsable de structure** (nouvelle page d'accueil) : demandes par statut et demandes à compléter,
+  évaluations « appliquent-ils ? » à faire, prochaines formations de ses agents, agents formés dans l'année, immersions accueillies.
+- **Menu** : entrée « Accueil » ; rubriques repliables (la rubrique de la page ouverte reste dépliée, choix mémorisé sur le poste).
+- **Tableau de bord RH** : section « Autres activités » (budget du plan de l'année prévu / programmé / réalisé en FCFA,
+  stages, immersions, formations diplômantes).
+- **Historique complet d'un agent (PDF)** : formations, puis immersions et formations diplômantes pour les comptes qui y ont accès.
+- **Rappels automatiques** (`inps:echeances`) : immersion terminée à clôturer, rapport de stage en retard, formations diplômantes
+  à mettre à jour à la rentrée universitaire (nouveau paramètre `notifications.date_rentree_diplomantes`, 1er octobre par défaut).
+- **Messagerie** : bouton « Envoyer un e-mail d'essai » (Sauvegardes › Informations techniques) pour vérifier le serveur SMTP
+  avant d'activer les e-mails ; exemple de réglage dans `docs/GUIDE_ADMINISTRATEUR.md`.
+- **Notifications** : recherche des destinataires en une seule requête (plus de ralentissement quand les agents ont un compte).
+- **Adresses** : `/plan-annuel` → `/plan-de-formation`, `/plan-triennal` → `/plan-de-formation/3-ans` (anciennes adresses redirigées, filtres conservés).
+- Filtres des formations diplômantes : « Situation » devient « Statut », comme dans la fiche.
+- **Base de données** : suppression des tables sans usage (`plans_formation`, `plan_versions`, `plan_actions`,
+  `circuits_validation`, `etapes_validation`, `depenses`, `evaluations_satisfaction`, `presence_corrections`) et des colonnes
+  `actions_formation.plan_id` / `plan_action_code`, après **archivage JSON** de leur contenu (`storage/app/private/archives/`).
+  Retour arrière impossible : faire une sauvegarde avant `php artisan migrate`.
+- **Technique** : règles des stages et immersions regroupées dans `StageService` (contrôleur allégé) ; `inps:sante` signale
+  un cache de configuration actif hors production ; intégration continue GitHub sur MySQL 8, PHP 8.3 et 8.4 avec `npm run build`.
+- Contrôle complet des rôles et droits : toutes les pages sont protégées, chaque lien du menu répond pour chaque profil,
+  les 31 droits sont tous utilisés. Aucun changement de la répartition des droits.
+
+### 27/11/2026
+- **Direction** : une demande peut viser toute une direction ; un compte rattaché à une direction sans service (un directeur)
+  voit et demande pour toute sa direction.
+- **Immersion des agents de l'INPS** (menu Stages › « Nouvelle immersion ») : une rotation saisie une fois pour plusieurs agents,
+  programme PDF, rapport et évaluation facultatifs, attestation de fin d'immersion ; visible sur la fiche de l'agent et dans « Mon espace ».
+- **Formations diplômantes** : suivi complet au format du modèle de l'INPS (domaine, dates, coût et prise en charge en FCFA,
+  progression, mention, autorisation), synthèse, export et import du fichier Excel de l'INPS.
+
+### 26/11/2026
+- Le rôle « DSI » s'appelle désormais **« Administrateur »** (code technique `dsi` inchangé).
+
+### 10 et 11/11/2026
+- **Rôles simplifiés** : un seul rôle par compte ; l'Administrateur crée et modifie les rôles ; droits personnalisés repris dans des rôles.
+- **Plan de formation sur 3 ans** décliné par année, avec budget (coût par agent ou montant fixe), import et export.
+- Heures et dates souhaitées dans la demande (calendrier) ; attestation au modèle de l'INPS (civilité, signataire).
+- **Textes et libellés** modifiables (menu, listes, textes des documents).
+- **Gestion des stages** (service SFPPS) : demandes, programme, structures d'accueil, rapport, évaluation, attestation.
+
+- **214 tests réussis** (2609 assertions).
+
 ## [2.6.0] — 2026-10-28 — Nouveau design de l'application
 
 D'après le modèle de tableau de bord choisi par l'INPS, décliné aux couleurs de l'Institut (bleu #003B73 et bleu du

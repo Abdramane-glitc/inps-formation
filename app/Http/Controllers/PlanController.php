@@ -265,7 +265,7 @@ class PlanController extends Controller
         return $plan->lignes()->with(['service', 'organisme', 'besoin', 'action', 'formation.session'])
             ->when($limite, fn ($q) => $q->where(fn ($w) => $u->service_id
                 ? $w->where('service_id', $u->service_id)->orWhereHas('besoin', fn ($b) => $b->dansStructureDe($u))
-                : $w->whereIn('service_id', \App\Models\Service::where('direction_id', $u->direction_id ?? 0)->select('id'))->orWhereHas('besoin', fn ($b) => $b->dansStructureDe($u))))
+                : $w->whereIn('service_id', Service::where('direction_id', $u->direction_id ?? 0)->select('id'))->orWhereHas('besoin', fn ($b) => $b->dansStructureDe($u))))
             ->get()->sortBy(fn ($l) => sprintf('%02d %s %s', $ordre[$l->periode] ?? 99, $l->action?->partie, $l->intitule))->values();
     }
 

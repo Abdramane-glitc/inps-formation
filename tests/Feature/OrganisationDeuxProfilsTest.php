@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Enums\StatutAction;
 use App\Enums\StatutBesoin;
 use App\Models\ActionFormation;
 use App\Models\Agent;
-use App\Models\BesoinFormation;
 use App\Models\Parametre;
 use App\Models\Permission;
 use App\Models\Role;
@@ -17,6 +15,7 @@ use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -114,7 +113,7 @@ class OrganisationDeuxProfilsTest extends TestCase
      */
     public function test_le_retrait_des_tables_inutilisees_archive_leur_contenu(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('prive');
+        Storage::fake('prive');
         $rh = $this->utilisateur('responsable_drh');
         $migration = require database_path('migrations/2026_11_29_003900_retrait_des_tables_inutilisees.php');
         foreach (['plans_formation', 'depenses', 'evaluations_satisfaction', 'plan_versions', 'plan_actions', 'circuits_validation', 'etapes_validation', 'presence_corrections'] as $t) {
@@ -131,8 +130,8 @@ class OrganisationDeuxProfilsTest extends TestCase
         $migration->up();
         $this->assertFalse(Schema::hasTable('depenses'));
         $fichier = 'archives/tables-retirees-'.now()->format('Ymd').'/depenses.json';
-        \Illuminate\Support\Facades\Storage::disk('prive')->assertExists($fichier);
-        $this->assertStringContainsString('Pause-café', \Illuminate\Support\Facades\Storage::disk('prive')->get($fichier));
+        Storage::disk('prive')->assertExists($fichier);
+        $this->assertStringContainsString('Pause-café', Storage::disk('prive')->get($fichier));
         $this->assertNotNull($rh);
     }
 

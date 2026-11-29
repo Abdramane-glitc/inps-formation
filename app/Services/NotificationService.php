@@ -6,6 +6,7 @@ use App\Models\EnvoiEmail;
 use App\Models\Parametre;
 use App\Models\User;
 use App\Notifications\NotificationMetier;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -28,6 +29,8 @@ class NotificationService
         'rapport_a_produire' => 'Rapport à produire',
         'cloture_annuelle' => 'Échéance de clôture annuelle',
         'convocation' => 'Convocation',
+        'stage_a_suivre' => 'Stage ou immersion à suivre', // 29/11/2026
+        'diplomante_a_mettre_a_jour' => 'Formations diplômantes à mettre à jour', // 29/11/2026
         // Catégories des versions antérieures à 1.3.0 (plan annuel), conservées pour l'affichage des anciennes notifications
         'validation_attente' => 'Validation en attente',
         'plan_decision' => 'Décision sur le plan',
@@ -69,7 +72,7 @@ class NotificationService
     }
 
     /** Requête des comptes actifs dont le rôle contient la permission (même règle que User::aPermission). */
-    private function detenteurs(string $permission): \Illuminate\Database\Eloquent\Builder
+    private function detenteurs(string $permission): Builder
     {
         return User::query()->where('users.actif', true)
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('role_user')
@@ -112,6 +115,34 @@ class NotificationService
             EnvoiEmail::create(['user_id' => $userId, 'sujet' => mb_substr($sujet, 0, 255), 'statut' => 'echec', 'erreur' => mb_substr($e->getMessage(), 0, 500)]);
 
             return false;
+        }
+    }
+
+    /**
+     * E-mail d'essai (29/11/2026), pour vérifier le serveur SMTP avant d'activer les e-mails de notification :
+     * il part même si l'envoi des notifications par e-mail est désactivé. Renvoie null si le serveur l'a accepté,
+     * sinon la raison de l'échec en clair. Chaque essai est tracé dans « Derniers envois d'e-mails ».
+     */
+    public function essaiMessagerie(string $adresse, ?int $userId = null): ?string
+    {
+        $sujet = '['.Parametre::valeur('institution.sigle', 'INPS').'] E-mail d\'essai';
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            $raison = 'Aucun serveur SMTP n\'est configuré (MAIL_MAILER='.config('mail.default').' dans le fichier .env) : le message n\'est pas remis.';
+            EnvoiEmail::create(['user_id' => $userId, 'sujet' => $sujet, 'statut' => 'non_remis', 'erreur' => $raison]);
+
+            return $raison;
+        }
+        try {
+            Mail::raw("Ceci est un e-mail d'essai envoyé depuis l'application de gestion des formations.\n\n"
+                ."S'il vous parvient, la messagerie fonctionne : vous pouvez activer « Envoyer aussi les notifications par e-mail » dans Administration > Paramètres.",
+                fn ($m) => $m->to($adresse)->subject($sujet));
+            EnvoiEmail::create(['user_id' => $userId, 'sujet' => $sujet, 'statut' => 'envoye']);
+
+            return null;
+        } catch (Throwable $e) {
+            EnvoiEmail::create(['user_id' => $userId, 'sujet' => $sujet, 'statut' => 'echec', 'erreur' => mb_substr($e->getMessage(), 0, 500)]);
+
+            return 'Le serveur SMTP a refusé l\'envoi : '.mb_substr($e->getMessage(), 0, 300);
         }
     }
 

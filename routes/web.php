@@ -33,6 +33,7 @@ use App\Http\Controllers\StageController;
 use App\Http\Controllers\SuppressionController;
 use App\Http\Controllers\TableauBordController;
 use App\Models\Document;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -240,8 +241,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // Anciennes adresses (avant le 29/11/2026) : redirigées vers « plan-de-formation », filtres conservés
-    Route::get('/plan-annuel', fn (\Illuminate\Http\Request $r) => redirect()->route('plan.index', $r->query(), 301));
-    Route::get('/plan-triennal/{debut?}', fn (\Illuminate\Http\Request $r, ?string $debut = null) => redirect()->route('plan.triennal', array_filter(['debut' => $debut]) + $r->query(), 301))->where('debut', '20[0-9]{2}');
+    Route::get('/plan-annuel', fn (Request $r) => redirect()->route('plan.index', $r->query(), 301));
+    Route::get('/plan-triennal/{debut?}', fn (Request $r, ?string $debut = null) => redirect()->route('plan.triennal', array_filter(['debut' => $debut]) + $r->query(), 301))->where('debut', '20[0-9]{2}');
 
     // Plan de formation (11/11/2026 : plan triennal ; plan annuel simple depuis la 1.7.0 ; adresse « plan-de-formation » depuis le 29/11/2026) : vue d'une année (RH ; responsable de
     // structure limité à son service), vue 3 ans, import et export réservés à la RH
@@ -299,6 +300,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:systeme.superviser')->group(function () {
             Route::get('/systeme', [SystemeController::class, 'index'])->name('systeme.index');
             Route::post('/systeme/sauvegarde', [SystemeController::class, 'sauvegarder'])->name('systeme.sauvegarde');
+            Route::post('/systeme/email-essai', [SystemeController::class, 'emailEssai'])->middleware('throttle:5,1')->name('systeme.email-essai');
             Route::get('/systeme/sauvegardes/{fichier}', [SystemeController::class, 'telecharger'])->where('fichier', 'inps-formation-[0-9]{8}-[0-9]{6}\.zip')->name('systeme.telecharger');
         });
         Route::middleware('permission:parametres.gerer')->group(function () {

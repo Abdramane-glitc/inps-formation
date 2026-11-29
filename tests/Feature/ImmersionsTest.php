@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Agent;
 use App\Models\Stage;
+use App\Support\Personnalisation;
 use Tests\TestCase;
 
 /**
@@ -106,7 +107,7 @@ class ImmersionsTest extends TestCase
         $this->assertMatchesRegularExpression('/^ATI-2026-0001$/', $s->attestation_reference);
         $this->assertSame('attestation', $s->etape());
         $this->actingAs($rh)->get(route('stages.pdf.attestation', $s))->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertSame('ATTESTATION DE FIN D\'IMMERSION', \App\Support\Personnalisation::simple('immersion.attestation_titre'));
+        $this->assertSame('ATTESTATION DE FIN D\'IMMERSION', Personnalisation::simple('immersion.attestation_titre'));
     }
 
     public function test_modifier_annuler_reprogrammer_et_supprimer(): void

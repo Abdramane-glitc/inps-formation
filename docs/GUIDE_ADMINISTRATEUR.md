@@ -92,7 +92,7 @@ Administration → Paramètres. Les paramètres marqués **« À valider par l'I
 | Groupe | Exemples |
 |---|---|
 | Identité | Nom, sigle, intitulé de la direction, adresse, téléphone, couleur de l'interface, logo officiel (PNG/JPG, déposé par l'INPS), qualité du signataire des attestations |
-| Notifications | E-mail activé/désactivé, délai du rappel des formations à venir, date du rappel de bilan annuel |
+| Notifications | E-mail activé/désactivé, délai du rappel des formations à venir, dates du rappel de bilan annuel et du rappel des formations diplômantes |
 | Exports | Mention de pied de page, taille maximale des documents |
 | Conservation | Durées de conservation **à fixer** (aucune purge automatique n'est réalisée) |
 
@@ -173,8 +173,8 @@ ancienne ligne devient une action (A si interne, sinon B) avec un budget à comp
 
 Historique : décision INPS du 21/10/2026 : pour simplifier, le plan annuel et ses circuits de validation ont été retirés. Une demande acceptée
 est directement organisée en formation par la RH. Les menus « Plans annuels » et « Circuits de validation » n'existent plus.
-Sur une base existante, la migration de la version 1.3.0 conserve toutes les données du plan en base (tables `plans_formation`,
-`plan_versions`, `plan_actions`, `circuits_validation`, `etapes_validation`), sans les afficher ; voir `docs/BASE_DE_DONNEES.md`.
+Les tables de cet ancien plan (`plans_formation`, `plan_versions`, `plan_actions`, `circuits_validation`, `etapes_validation`),
+conservées sans usage jusque-là, sont supprimées en version 2.7.0 après archivage de leur contenu ; voir `docs/BASE_DE_DONNEES.md`.
 
 ## 6 b. Évaluations (1.9.0)
 
@@ -266,6 +266,37 @@ Une formation restaurée retrouve sa demande si celle-ci attend toujours une dé
 Par défaut `MAIL_MAILER=log` : **aucun e-mail n'est envoyé** (les notifications internes fonctionnent). Pour activer l'envoi :
 renseigner `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` dans `.env`,
 exécuter `php artisan optimize:clear`, puis activer « Envoyer aussi les notifications par e-mail ». Chaque tentative est tracée avec son résultat réel.
+
+Exemple de réglage (valeurs à obtenir auprès du service informatique de l'INPS) :
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.inps.ml        # serveur de messagerie de l'INPS
+MAIL_PORT=587                 # 587 (STARTTLS) ou 465 (SSL, avec MAIL_SCHEME=smtps)
+MAIL_USERNAME=formation@inps.ml
+MAIL_PASSWORD=…               # mot de passe du compte d'envoi
+MAIL_FROM_ADDRESS=formation@inps.ml
+MAIL_FROM_NAME="INPS - Formation"
+```
+
+**Vérifier avant d'activer** (29/11/2026) : Sauvegardes › « Informations techniques » › **Messagerie** › « Envoyer un e-mail
+d'essai ». L'essai part même si l'envoi des notifications par e-mail est désactivé ; en cas d'échec, la raison s'affiche
+(serveur introuvable, identifiants refusés…) et l'essai apparaît dans « Derniers envois d'e-mails ».
+
+### Rappels automatiques
+
+La tâche planifiée `php artisan schedule:run` (chaque minute) lance chaque jour à 6 h 30 `php artisan inps:echeances`.
+Chaque rappel n'est émis qu'une fois (table `rappels_envoyes`) :
+
+| Rappel | Destinataires |
+|---|---|
+| Formation à venir (délai paramétrable) ; formation passée non marquée terminée | RH (« Gérer les formations ») |
+| Évaluation de la mise en pratique (3 à 6 mois après) | Responsable de structure des agents, à défaut la RH |
+| Demande « à compléter » depuis plus de 7 jours | Auteur de la demande |
+| Date limite de recensement, clôture de l'exercice, bilan annuel | Selon le droit concerné |
+| **Immersion terminée** sans attestation (29/11/2026) | « Gérer les stages » |
+| **Rapport de stage en retard** (29/11/2026) | « Gérer les stages » |
+| **Formations diplômantes à mettre à jour** à la rentrée universitaire, une fois par an à partir de la date du paramètre « Date du rappel formations diplômantes » (1er octobre par défaut) (29/11/2026) | « Gérer les formations diplômantes » |
 
 ## 10. Données de démonstration
 

@@ -13,15 +13,15 @@
 
 | Dossier | Contenu |
 |---|---|
-| `app/Services` | **Règles métier** : `BesoinService` (demandes envoyées directement : envoyée → acceptée / refusée / à compléter → formation organisée ; année automatique), `ActionService` (formations : une action + une session créées ensemble, séances, reports, annulations, statut de l'action aligné sur celui de la session), `InscriptionService` (capacité, liste d'attente, chevauchements, remplacements), `PresenceService` (pondération, achèvement), `AttestationService`, `DocumentService`, `ImportService`, `IndicateurService`, `RapportService`, `ExportService`, `NotificationService`, `SauvegardeService`, `Audit`, `GenerateurReference` |
+| `app/Services` | **Règles métier** : `BesoinService` (demandes envoyées directement : envoyée → acceptée / refusée / à compléter → formation organisée ; année automatique), `ActionService` (formations : une action + une session créées ensemble, séances, reports, annulations, statut de l'action aligné sur celui de la session), `InscriptionService` (capacité, liste d'attente, chevauchements, remplacements), `AttestationService`, `ConvocationService`, `EvaluationService`, `AideDecisionService`, `AccesAgentService` (comptes des agents), `PlanService` / `PlanImportService` / `PlanExportService` (plan de formation annuel et sur 3 ans), `StageService` (stages et immersions : décision, rapport, évaluation, attestation), `DiplomanteImportService` / `DiplomanteExcelService` (formations diplômantes), `DocumentService`, `ImportService`, `IndicateurService`, `RapportService`, `ExportService`, `NotificationService`, `SauvegardeService`, `SuppressionService` (corbeille), `Audit`, `GenerateurReference` |
 | `app/Http/Controllers` | Contrôleurs minces : validation, autorisation, appel du service, réponse |
 | `app/Http/Requests` | Form Requests des formulaires complexes (agents, besoins, formations) |
 | `app/Http/Middleware` | `ExigerPermission` (contrôle d'accès par route), `VerifierCompteActif`, `EntetesSecurite` |
 | `app/Policies` | Cloisonnement par objet : besoins, agents, documents |
 | `app/Models` | Modèles Eloquent (champs autorisés explicitement listés, statuts typés par énumérations) |
 | `app/Enums` | Statuts métier (codes stables + libellés français + couleurs) |
-| `app/Support` | Catalogue des permissions et rôles proposés, protection du journal |
-| `app/Console/Commands` | `inps:creer-admin`, `inps:sante`, `inps:sauvegarde`, `inps:restaurer`, `inps:echeances`, `inps:proteger-audit` |
+| `app/Support` | Catalogue des permissions (`CataloguePermissions`), rôles (`Roles`), textes et listes modifiables (`Personnalisation`), journal en clair (`JournalLisible`), protection du journal |
+| `app/Console/Commands` | `inps:creer-admin`, `inps:sante`, `inps:sauvegarde`, `inps:restaurer`, `inps:echeances` (rappels quotidiens), `inps:proteger-audit`, `inps:importer`, `inps:code-agent`, `inps:comptes-test`, `inps:vider-personnel` |
 | `resources/views` | Vues Blade par module, composants réutilisables (`components/`), gabarits PDF (`pdf/`) |
 | `database/seeders` | `ReferentielInitialSeeder` (production), `DemoSeeder` (fictif, interdit en production) |
 
@@ -47,14 +47,20 @@ Les fiches « demande » et « formation » affichent le parcours et la **procha
 
 ## Contrôle d'accès
 
-- Tables `roles`, `permissions`, `permission_role`, `role_user`. 32 permissions regroupées par module ; 7 rôles proposés (modifiables).
+- Tables `roles`, `permissions`, `permission_role`, `role_user`. 31 permissions regroupées par module ; **un seul rôle par compte** (11/11/2026).
+  Rôles fournis : Administrateur (code technique `dsi`, verrouillé), Responsable RH (`responsable_drh`), Responsable de structure
+  (`chef_service`), Agent (`agent`, comptes créés depuis Personnel). L'administrateur peut créer d'autres rôles.
 - Une permission non détenue = accès refusé. Chaque permission est aussi une « ability » Laravel (`@can('rapports.voir')`).
-- Cloisonnement : `besoins.voir_service` / `agents.voir_service` limitent au `service_id` du compte ; `*.voir_tous` lève la limite.
+- Cloisonnement : `besoins.voir_service` / `agents.voir_service` limitent à la **structure** du compte ; `*.voir_tous` lève la limite.
+  Depuis le 27/11/2026, la structure est soit un service, soit une direction entière (compte rattaché à une direction sans service) :
+  méthodes `User::couvreStructure()`, `libelleStructure()` et scopes `dansStructureDe` sur `BesoinFormation` et `Agent`.
 - Depuis 1.3.0, il n'y a plus de plan annuel ni de circuit de validation : la RH (`besoins.instruire`) décide des demandes et (`actions.gerer`) organise les formations.
 
 ## Règles de calcul centralisées
 
-- Présence et achèvement : `PresenceService` (poids paramétrables, seuil paramétrable).
+- Achèvement : la RH coche « a suivi la formation » pour chaque participant (`Inscription::resultat`), puis marque la formation terminée.
+- Étape d'un stage ou d'une immersion : `Stage::etape()` et son équivalent SQL `scopeEtape()`.
+- Budget du plan : `PlanLigne::budget()` et `PlanLigne::etat()` (prévu, programmé, réalisé).
 - Indicateurs : `IndicateurService` (définitions en tête de classe), rapports : `RapportService` (note de calcul affichée avec chaque rapport).
 
 ## Fichiers et documents
@@ -77,5 +83,7 @@ Les fiches « demande » et « formation » affichent le parcours et la **procha
 
 - Interface mono-langue (français).
 - Pas d'authentification unique (annuaire LDAP/AD) : prévue comme évolution si l'INPS dispose d'un annuaire.
-- Depuis la version 1.4.0, l'application ne traite ni budget ni dépenses (la table `depenses` est conservée sans usage).
-- Depuis la version 1.5.0, une formation se gère en trois étapes (`FormationController` : participants, « Formation terminée » ; `ActionService::accepterEtProgrammer` et `ActionService::terminer`) ; les contrôleurs et services de présences, d'évaluations et d'inscriptions séparées sont retirés (tables conservées sans usage).
+- Depuis la version 1.4.0, l'application ne suit pas les dépenses réelles ; seul le budget **prévu** du plan de formation est calculé.
+- Version 2.7.0 : les tables sans usage (`depenses`, ancien plan 1.2, circuits de validation, présences corrigées, satisfaction) sont
+  supprimées après archivage de leur contenu (voir `docs/BASE_DE_DONNEES.md`).
+- Depuis la version 1.5.0, une formation se gère en trois étapes (`FormationController` : participants, « Formation terminée » ; `ActionService::accepterEtProgrammer` et `ActionService::terminer`) ; les contrôleurs et services de présences, d'évaluations et d'inscriptions séparées sont retirés (table `presences` conservée).

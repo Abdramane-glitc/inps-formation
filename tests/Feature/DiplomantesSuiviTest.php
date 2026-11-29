@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Agent;
 use App\Models\FormationDiplomante as D;
+use App\Services\DiplomanteExcelService;
 use Illuminate\Http\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -38,7 +39,7 @@ class DiplomantesSuiviTest extends TestCase
         $f->setTitle('Suivi formations diplômantes');
         $f->setCellValue('A1', 'INSTITUT NATIONAL DE PRÉVOYANCE SOCIALE (INPS)');
         $f->setCellValue('A2', 'LISTE DE SUIVI DES AGENTS EN FORMATION DIPLÔMANTE');
-        $f->fromArray(\App\Services\DiplomanteExcelService::COLONNES, null, 'A3');
+        $f->fromArray(DiplomanteExcelService::COLONNES, null, 'A3');
         $r = 4;
         foreach ($lignes as $l) {
             foreach ($l as $col => $v) {
@@ -107,7 +108,7 @@ class DiplomantesSuiviTest extends TestCase
         $f = $ss->getSheetByName('Suivi formations diplômantes');
         $this->assertNotNull($f);
         $this->assertSame('LISTE DE SUIVI DES AGENTS EN FORMATION DIPLÔMANTE', $f->getCell('A2')->getValue());
-        $this->assertSame(\App\Services\DiplomanteExcelService::COLONNES, $f->rangeToArray('A3:Z3')[0]);
+        $this->assertSame(DiplomanteExcelService::COLONNES, $f->rangeToArray('A3:Z3')[0]);
         $this->assertSame(['DS-001', 'KONATE Mariam', 'F', 'Comptable'], [$f->getCell('B4')->getValue(), $f->getCell('C4')->getValue(), $f->getCell('D4')->getValue(), $f->getCell('G4')->getValue()]);
         $this->assertSame('Terminé', $f->getCell('U4')->getValue(), 'Statut dans les mots du modèle.');
         $this->assertSame(1500000, (int) $f->getCell('R4')->getValue());
