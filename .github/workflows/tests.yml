@@ -1,13 +1,12 @@
+# Tests automatiques à chaque envoi sur GitHub (29/11/2026) : base MySQL 8.0 de test, interface compilée (Vite),
+# puis « php artisan test ». Le résultat apparaît dans l'onglet « Actions » du dépôt (coche verte ou croix rouge).
 name: Tests
 
 on:
   push:
-    branches:
-      - master
-      - '*.x'
+    branches: [main]
   pull_request:
-  schedule:
-    - cron: '0 0 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,31 +18,62 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.3, 8.4, 8.5]
+        php: ['8.3', '8.4']
 
     name: PHP ${{ matrix.php }}
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: racine
+          MYSQL_DATABASE: inps_formation_test
+          MYSQL_USER: inps
+          MYSQL_PASSWORD: inps
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pracine"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: inps_formation_test
+      DB_USERNAME: root
+      DB_PASSWORD: racine
+
     steps:
-      - name: Checkout code
+      - name: Récupérer le code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup PHP
+      - name: Installer PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pdo, pdo_mysql, gd, intl, fileinfo
           coverage: none
 
-      - name: Install Composer dependencies
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Dépendances PHP
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Copy environment file
-        run: cp .env.example .env
+      - name: Compiler l'interface
+        run: |
+          npm ci --ignore-scripts
+          npm run build
 
-      - name: Generate app key
-        run: php artisan key:generate
+      - name: Fichier .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
 
-      - name: Execute tests
+      - name: Lancer les tests
         run: php artisan test
