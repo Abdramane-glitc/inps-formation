@@ -19,7 +19,7 @@ use function Laravel\Prompts\text;
  */
 class CreerAdministrateur extends Command
 {
-    // --drh : conservé pour les anciennes procédures ; sans effet depuis le 10/11/2026 (le profil DSI a déjà tous les droits).
+    // --drh : conservé pour les anciennes procédures ; sans effet depuis le 10/11/2026 (le rôle Administrateur a déjà tous les droits).
     protected $signature = 'inps:creer-admin {--email=} {--nom=} {--drh : sans effet (le compte Administrateur a déjà tous les droits)}';
 
     protected $description = 'Créer un compte Administrateur : tous les droits, gestion des comptes et des droits (saisie masquée du mot de passe)';

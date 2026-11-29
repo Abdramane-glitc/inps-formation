@@ -308,4 +308,14 @@ class PlanAnnuelTest extends TestCase
 
         return new UploadedFile($chemin, 'plan_trienal_2025-2027.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
     }
+
+    /** 29/11/2026 : le plan s'ouvre à l'adresse « plan-de-formation » ; les anciennes adresses redirigent en gardant les filtres. */
+    public function test_anciennes_adresses_du_plan_redirigees(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $this->actingAs($rh)->get('/plan-annuel?annee=2026')->assertStatus(301)->assertRedirect(route('plan.index', ['annee' => 2026]));
+        $this->actingAs($rh)->get('/plan-triennal/2025')->assertStatus(301)->assertRedirect(route('plan.triennal', ['debut' => 2025]));
+        $this->assertStringEndsWith('/plan-de-formation', route('plan.index'));
+        $this->actingAs($rh)->get(route('plan.index'))->assertOk();
+    }
 }

@@ -59,7 +59,7 @@ class ReferentielController extends Controller
         $m = new $classe;
         if ($m instanceof AnneeReference) {
             // Les années ne sont pas des clés étrangères : on cherche leur valeur dans les tables qui portent une année
-            $tables = collect(['besoins_formation', 'actions_formation', 'plans_annuels', 'plans_formation'])->filter(fn ($t) => Schema::hasTable($t))
+            $tables = collect(['besoins_formation', 'actions_formation', 'plans_annuels'])->filter(fn ($t) => Schema::hasTable($t))
                 ->mapWithKeys(fn ($t) => [$t => 'annee'])->all();
 
             return Utilisations::compter($m->getTable(), $elements->pluck('id')->all(), $tables, $elements->pluck('annee', 'id')->all());

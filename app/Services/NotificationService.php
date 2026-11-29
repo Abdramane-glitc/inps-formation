@@ -52,20 +52,30 @@ class NotificationService
         return $liste->count();
     }
 
-    /** Destinataires = utilisateurs actifs détenant la permission (optionnellement limités à un service). */
+    /**
+     * Destinataires = utilisateurs actifs détenant la permission (optionnellement limités à un service).
+     * 29/11/2026 : la recherche se fait en une seule requête (rôles → droits) au lieu de charger tous les comptes et de
+     * vérifier leurs droits un par un : sans cela, chaque notification devenait lente dès que les agents ont un compte.
+     */
     public function utilisateursAvecPermission(string $permission, ?int $serviceId = null): Collection
     {
-        // Droits effectifs (profil + personnalisation, 2.0.0)
-        return User::query()->where('actif', true)
-            ->when($serviceId, fn ($q) => $q->where('service_id', $serviceId))
-            ->get()->filter(fn (User $u) => $u->aPermission($permission))->values();
+        return $this->detenteurs($permission)->when($serviceId, fn ($q) => $q->where('users.service_id', $serviceId))->get();
     }
 
     /** Comptes actifs rattachés à toute une direction (sans service, 26/11/2026) et détenant cette permission. */
     public function utilisateursDeDirection(string $permission, int $directionId): Collection
     {
-        return User::query()->where('actif', true)->whereNull('service_id')->where('direction_id', $directionId)
-            ->get()->filter(fn (User $u) => $u->aPermission($permission))->values();
+        return $this->detenteurs($permission)->whereNull('users.service_id')->where('users.direction_id', $directionId)->get();
+    }
+
+    /** Requête des comptes actifs dont le rôle contient la permission (même règle que User::aPermission). */
+    private function detenteurs(string $permission): \Illuminate\Database\Eloquent\Builder
+    {
+        return User::query()->where('users.actif', true)
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('role_user')
+                ->join('permission_role', 'permission_role.role_id', '=', 'role_user.role_id')
+                ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
+                ->whereColumn('role_user.user_id', 'users.id')->where('permissions.code', $permission));
     }
 
     public function notifierPermission(string $permission, string $categorie, string $titre, string $message, ?string $url = null, ?int $serviceId = null): int

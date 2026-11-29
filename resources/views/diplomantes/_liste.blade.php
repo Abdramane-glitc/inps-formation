@@ -1,7 +1,7 @@
 {{-- Formations diplômantes d'un agent (fiche agent pour la RH, « Mon espace » pour l'agent). $liens : lien vers la fiche (RH). --}}
 @php use App\Models\FormationDiplomante as D; @endphp
 <div class="overflow-x-auto"><table>
-    <thead><tr><th>Diplôme préparé</th><th>Établissement</th><th>Année</th><th>Situation</th></tr></thead>
+    <thead><tr><th>Diplôme préparé</th><th>Établissement</th><th>Année</th><th>Statut</th></tr></thead>
     <tbody>@foreach ($liste as $d)
         <tr>
             <td>@if ($liens)<a href="{{ route('diplomantes.show', $d) }}">{{ $d->libelle('niveau') }}</a>@else<strong>{{ $d->libelle('niveau') }}</strong>@endif — {{ $d->intitule }}</td>

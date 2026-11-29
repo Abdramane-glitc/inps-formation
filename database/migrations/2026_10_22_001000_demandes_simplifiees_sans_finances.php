@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Version 1.4.0 — simplification décidée par l'INPS (22/10/2026) :
@@ -23,7 +24,7 @@ return new class extends Migration
         DB::table('permissions')->where('code', 'like', 'finances.%')->delete(); // permission_role : suppression en cascade
         $role = DB::table('roles')->where('code', 'gestionnaire_financier')->value('id');
         $roleRetire = false;
-        if ($role && ! DB::table('role_user')->where('role_id', $role)->exists() && ! DB::table('etapes_validation')->where('role_id', $role)->exists()) {
+        if ($role && ! DB::table('role_user')->where('role_id', $role)->exists() && (! Schema::hasTable('etapes_validation') || ! DB::table('etapes_validation')->where('role_id', $role)->exists())) {
             DB::table('roles')->where('id', $role)->delete();
             $roleRetire = true;
         }

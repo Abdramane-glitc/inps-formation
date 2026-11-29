@@ -45,6 +45,10 @@ class Sante extends Command
             config('inps.forcer_https') ? $ok('HTTPS forcé') : $ko('FORCE_HTTPS désactivé en production');
             config('session.secure') ? $ok('Cookies de session sécurisés') : $ko('SESSION_SECURE_COOKIE doit valoir true');
         }
+        // 29/11/2026 : sur un poste de développement, le cache de configuration fait ignorer les changements du .env
+        if (! $prod && app()->configurationIsCached()) {
+            $warn('Cache de configuration actif hors production : les changements du .env sont ignorés (php artisan optimize:clear)');
+        }
         config('session.encrypt') ? $ok('Sessions chiffrées') : $warn('SESSION_ENCRYPT=false');
         in_array(config('mail.default'), ['log', 'array']) ? $warn('Aucun serveur SMTP configuré (MAIL_MAILER='.config('mail.default').') : seules les notifications internes sont actives') : $ok('Transport e-mail : '.config('mail.default'));
         $s = cache('inps.derniere_sauvegarde');

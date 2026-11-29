@@ -107,43 +107,32 @@ class OrganisationDeuxProfilsTest extends TestCase
             Role::where('code', 'chef_service')->firstOrFail()->permissions()->pluck('code')->all(), 'Le responsable de structure ne saisit pas de présences ; il évalue la mise en pratique (1.9.0).');
     }
 
-    public function test_la_migration_1_3_0_reprend_une_base_existante_sans_perte(): void
+    /**
+     * 29/11/2026 : les tables de l'ancien plan à circuit de validation (reprises par la migration de la 1.3.0, testée jusqu'ici
+     * ici) sont retirées ; on vérifie maintenant que leur contenu est archivé avant suppression.
+     */
+    public function test_le_retrait_des_tables_inutilisees_archive_leur_contenu(): void
     {
-        // Base de la version 1.2.0 : un plan validé dont une ligne vient d'une demande, une action à deux sessions,
-        // une demande « intégrée au plan » sans formation, la permission et le paramètre du plan.
-        $chef = $this->utilisateur('chef_service');
+        \Illuminate\Support\Facades\Storage::fake('prive');
         $rh = $this->utilisateur('responsable_drh');
-        $mk = fn (string $ref, string $statut) => DB::table('besoins_formation')->insertGetId(['reference' => $ref, 'annee' => 2026, 'service_id' => $this->service1->id,
-            'intitule' => $ref, 'statut' => $statut, 'auteur_id' => $chef->id, 'created_at' => now(), 'updated_at' => now()]);
-        $b1 = $mk('BES-2026-0901', 'integree_plan');
-        $b2 = $mk('BES-2026-0902', 'integree_plan');
-        $plan = DB::table('plans_formation')->insertGetId(['annee' => 2026, 'titre' => 'Plan 2026', 'cree_par' => $rh->id, 'created_at' => now(), 'updated_at' => now()]);
-        $v = DB::table('plan_versions')->insertGetId(['plan_id' => $plan, 'numero' => 1, 'statut' => 'validee', 'cree_par' => $rh->id, 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('plan_actions')->insert([['plan_version_id' => $v, 'code' => 'PA2026-001', 'besoin_id' => $b1, 'intitule' => 'L1', 'created_at' => now(), 'updated_at' => now()],
-            ['plan_version_id' => $v, 'code' => 'PA2026-002', 'besoin_id' => $b2, 'intitule' => 'L2', 'created_at' => now(), 'updated_at' => now()]]);
-        $a = DB::table('actions_formation')->insertGetId(['reference' => 'ACT-2026-0901', 'annee' => 2026, 'intitule' => 'Deux groupes', 'type' => 'interne', 'statut' => 'realisee',
-            'plan_id' => $plan, 'plan_action_code' => 'PA2026-001', 'cree_par' => $rh->id, 'created_at' => now(), 'updated_at' => now()]);
-        foreach ([['S01', '2026-03-02', 'terminee'], ['S02', '2026-06-01', 'planifiee']] as [$c, $d, $st]) {
-            DB::table('sessions_formation')->insert(['action_id' => $a, 'code' => 'ACT-2026-0901-'.$c, 'date_debut' => $d, 'date_fin' => $d, 'places' => 5, 'statut' => $st, 'created_at' => now(), 'updated_at' => now()]);
+        $migration = require database_path('migrations/2026_11_29_003900_retrait_des_tables_inutilisees.php');
+        foreach (['plans_formation', 'depenses', 'evaluations_satisfaction', 'plan_versions', 'plan_actions', 'circuits_validation', 'etapes_validation', 'presence_corrections'] as $t) {
+            $this->assertFalse(Schema::hasTable($t), "Table retirée : $t");
         }
-        $perm = DB::table('permissions')->insertGetId(['code' => 'plans.voir', 'module' => 'Plans', 'libelle' => 'Consulter les plans', 'sensible' => false, 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('permission_role')->insert(['role_id' => Role::where('code', 'responsable_drh')->value('id'), 'permission_id' => $perm]);
-        DB::table('parametres')->insert(['cle' => 'plans.interdire_auto_validation', 'valeur' => '0', 'type' => 'bool', 'groupe' => 'regles', 'libelle' => 'X', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertFalse(Schema::hasColumn('actions_formation', 'plan_id'));
 
-        (require database_path('migrations/2026_10_21_000900_formations_sans_plan_annuel.php'))->up();
-
-        $this->assertSame($b1, ActionFormation::findOrFail($a)->besoin_id, 'La formation est rattachée à la demande de sa ligne de plan.');
-        $this->assertSame(StatutBesoin::Organisee, BesoinFormation::findOrFail($b1)->statut);
-        $this->assertSame(StatutBesoin::Acceptee, BesoinFormation::findOrFail($b2)->statut, 'Sans formation : la demande redevient « acceptée », à organiser.');
-        $this->assertSame(1, DB::table('sessions_formation')->where('action_id', $a)->count(), 'Une formation = une session.');
-        $groupe2 = ActionFormation::where('reference', 'ACT-2026-0901-G2')->firstOrFail();
-        $this->assertSame('ACT-2026-0901-S02', $groupe2->session()->first()->code);
-        $this->assertSame(StatutAction::Planifiee, $groupe2->statut, 'Le statut suit celui de la session.');
-        $this->assertSame(StatutAction::Realisee, ActionFormation::findOrFail($a)->statut);
-        $this->assertDatabaseMissing('permissions', ['code' => 'plans.voir']);
-        $this->assertDatabaseMissing('parametres', ['cle' => 'plans.interdire_auto_validation']);
-        $this->assertDatabaseHas('plan_actions', ['code' => 'PA2026-001']); // données du plan conservées
-        $this->assertDatabaseHas('audit_logs', ['action' => 'migration.formations_sans_plan']);
+        // Base plus ancienne : une table encore présente et non vide est archivée puis supprimée
+        Schema::create('depenses', function ($t) {
+            $t->id();
+            $t->string('libelle');
+        });
+        DB::table('depenses')->insert(['libelle' => 'Pause-café (ancienne donnée)']);
+        $migration->up();
+        $this->assertFalse(Schema::hasTable('depenses'));
+        $fichier = 'archives/tables-retirees-'.now()->format('Ymd').'/depenses.json';
+        \Illuminate\Support\Facades\Storage::disk('prive')->assertExists($fichier);
+        $this->assertStringContainsString('Pause-café', \Illuminate\Support\Facades\Storage::disk('prive')->get($fichier));
+        $this->assertNotNull($rh);
     }
 
     public function test_la_migration_1_4_0_simplifie_sans_rien_supprimer(): void
@@ -163,7 +152,7 @@ class OrganisationDeuxProfilsTest extends TestCase
         $this->assertDatabaseMissing('permissions', ['code' => 'finances.voir']);
         $this->assertDatabaseMissing('roles', ['code' => 'gestionnaire_financier']);
         $this->assertDatabaseMissing('parametres', ['cle' => 'besoins.statut_en_examen_actif']);
-        $this->assertTrue(Schema::hasTable('depenses'));
+        $this->assertFalse(Schema::hasTable('depenses'), 'Table retirée le 29/11/2026 (contenu archivé).');
         $this->assertDatabaseHas('audit_logs', ['action' => 'migration.demandes_simplifiees']);
     }
 
@@ -194,7 +183,7 @@ class OrganisationDeuxProfilsTest extends TestCase
         $this->assertDatabaseMissing('permission_role', ['permission_id' => $perm]);
         $this->assertDatabaseMissing('parametres', ['cle' => 'regles.seuil_achevement']);
         $this->assertSame('Gérer les participants des formations', DB::table('permissions')->where('code', 'inscriptions.gerer')->value('libelle'));
-        $this->assertTrue(Schema::hasTable('presences') && Schema::hasTable('evaluations_satisfaction'), 'Les données de présence et d\'évaluation restent en base.');
+        $this->assertTrue(Schema::hasTable('presences'), 'Les données de présence restent en base.'); // evaluations_satisfaction : retirée le 29/11/2026
         $this->assertDatabaseHas('audit_logs', ['action' => 'migration.formation_trois_etapes']);
     }
 

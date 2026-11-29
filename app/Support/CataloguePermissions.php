@@ -6,8 +6,8 @@ namespace App\Support;
  * Catalogue des permissions (droits) et rôles de départ.
  *
  * Organisation simplifiée (11/11/2026) : les droits sont donnés aux rôles, les rôles aux utilisateurs, un seul rôle
- * par personne. La DSI crée et modifie les rôles dans Administration › Rôles et droits ; elle seule gère les comptes
- * et les rôles (droits RESERVES_DSI). Rôles de départ : DSI, RH, Responsable de structure, Agent.
+ * par personne. L'administrateur crée et modifie les rôles dans Administration › Rôles et droits ; elle seule gère les comptes
+ * et les rôles (droits RESERVES_DSI). Rôles de départ : Administrateur (code dsi), RH, Responsable de structure, Agent.
  * (Avant : profils composés de plusieurs rôles et droits personnalisés compte par compte.)
  *
  * Depuis la version 1.5.0, une formation se déroule en trois étapes (formation, participants, attestations) :
@@ -68,13 +68,13 @@ final class CataloguePermissions
         'systeme.superviser' => ['Administration', 'Superviser l\'état technique (santé, sauvegardes)', true],
     ];
 
-    /** Droits réservés au profil DSI : ils ne s'accordent pas un par un à un autre compte (10/11/2026). */
+    /** Droits réservés au rôle Administrateur : ils ne s'accordent pas un par un à un autre compte (10/11/2026). */
     public const RESERVES_DSI = ['utilisateurs.gerer', 'roles.gerer'];
 
     /**
      * Droits propres à un rôle de terrain, laissés hors du rôle « dsi » : l'espace personnel de l'agent, et les droits
      * « de son service » du responsable de structure (ils déclenchent les notifications destinées aux responsables ;
-     * la DSI voit déjà tout avec les droits « tous les services »).
+     * l'administrateur voit déjà tout avec les droits « tous les services »).
      */
     public const HORS_DSI = ['espace.personnel', 'agents.voir_service', 'besoins.voir_service', 'evaluations.froid'];
 
@@ -86,7 +86,7 @@ final class CataloguePermissions
 
     /**
      * Rôles de départ (11/11/2026 : droits → rôles → utilisateurs, un seul rôle par personne). Ils sont créés une fois ;
-     * ensuite la DSI les modifie dans Administration › Rôles et droits et peut en créer d'autres.
+     * ensuite l'administrateur les modifie dans Administration › Rôles et droits et peut en créer d'autres.
      * « dsi » reçoit toujours tous les droits (voir tousLesDroits) ; « dsi » et « agent » ne se modifient ni ne se suppriment.
      * code => [nom, description, permissions]
      */
@@ -135,8 +135,8 @@ final class CataloguePermissions
     ];
 
     /**
-     * Droits que la DSI peut cocher dans un rôle, groupés par thème : tout le catalogue, sauf l'espace personnel
-     * des agents et les droits réservés à la DSI. @return array<string, array<string, string>> module => [code => libellé]
+     * Droits que l'administrateur peut cocher dans un rôle, groupés par thème : tout le catalogue, sauf l'espace personnel
+     * des agents et les droits réservés à l'administrateur. @return array<string, array<string, string>> module => [code => libellé]
      */
     public static function droitsAttribuables(): array
     {

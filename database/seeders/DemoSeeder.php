@@ -86,7 +86,7 @@ class DemoSeeder extends Seeder
         }
 
         // Comptes fictifs : les trois profils retenus par l'INPS (10/11/2026).
-        //  - la DSI a tous les droits et gère seule les comptes et les droits ;
+        //  - l'administrateur a tous les droits et gère seule les comptes et les droits ;
         //  - la RH gère les formations ;
         //  - le responsable de structure déclare les besoins de son service.
         $profils = [

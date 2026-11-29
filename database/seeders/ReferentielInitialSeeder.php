@@ -22,8 +22,8 @@ class ReferentielInitialSeeder extends Seeder
         foreach (CataloguePermissions::PERMISSIONS as $code => [$module, $libelle, $sensible]) {
             Permission::updateOrCreate(['code' => $code], ['module' => $module, 'libelle' => $libelle, 'sensible' => $sensible]);
         }
-        // 11/11/2026 : les rôles appartiennent ensuite à la DSI. Les rôles de départ ne sont créés qu'à la première installation (aucun compte)
-        // (une mise à jour ne recrée pas un rôle supprimé par la DSI) ; DSI et Agent, indispensables, sont toujours présents.
+        // 11/11/2026 : les rôles appartiennent ensuite à l'administrateur. Les rôles de départ ne sont créés qu'à la première installation (aucun compte)
+        // (une mise à jour ne recrée pas un rôle supprimé par l'administrateur) ; Administrateur (dsi) et Agent, indispensables, sont toujours présents.
         $installationNeuve = ! User::query()->exists(); // aucun compte : première installation
         foreach (CataloguePermissions::ROLES as $code => [$nom, $desc, $perms]) {
             $role = Role::where('code', $code)->first();
@@ -34,7 +34,7 @@ class ReferentielInitialSeeder extends Seeder
                 $role->permissions()->sync(Permission::whereIn('code', $perms)->pluck('id'));
             }
         }
-        // La DSI « coiffe le tout » (10/11/2026) : son rôle reçoit tous les droits, y compris ceux ajoutés par une mise à jour.
+        // L'administrateur « coiffe le tout » (10/11/2026) : son rôle reçoit tous les droits, y compris ceux ajoutés par une mise à jour.
         Role::where('code', 'dsi')->first()?->permissions()->sync(Permission::whereIn('code', CataloguePermissions::tousLesDroits())->pluck('id'));
 
         // Nomenclatures génériques : libellés proposés, à valider/adapter par l'INPS.

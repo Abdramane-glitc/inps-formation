@@ -239,24 +239,28 @@ Route::middleware('auth')->group(function () {
         Route::get('/rapports/{code}/export/{format}', [RapportController::class, 'export'])->whereIn('format', ['xlsx', 'pdf'])->name('rapports.export');
     });
 
-    // Plan de formation (11/11/2026 : plan triennal ; plan annuel simple depuis la 1.7.0) : vue d'une année (RH ; responsable de
+    // Anciennes adresses (avant le 29/11/2026) : redirigées vers « plan-de-formation », filtres conservés
+    Route::get('/plan-annuel', fn (\Illuminate\Http\Request $r) => redirect()->route('plan.index', $r->query(), 301));
+    Route::get('/plan-triennal/{debut?}', fn (\Illuminate\Http\Request $r, ?string $debut = null) => redirect()->route('plan.triennal', array_filter(['debut' => $debut]) + $r->query(), 301))->where('debut', '20[0-9]{2}');
+
+    // Plan de formation (11/11/2026 : plan triennal ; plan annuel simple depuis la 1.7.0 ; adresse « plan-de-formation » depuis le 29/11/2026) : vue d'une année (RH ; responsable de
     // structure limité à son service), vue 3 ans, import et export réservés à la RH
-    Route::middleware('permission:actions.voir')->get('/plan-annuel', [PlanController::class, 'index'])->name('plan.index');
-    Route::middleware('permission:actions.voir')->get('/plan-annuel/{annee}/export/{format}', [PlanController::class, 'export'])->where('annee', '20[0-9]{2}|2100')->whereIn('format', ['xlsx', 'pdf'])->name('plan.export');
+    Route::middleware('permission:actions.voir')->get('/plan-de-formation', [PlanController::class, 'index'])->name('plan.index');
+    Route::middleware('permission:actions.voir')->get('/plan-de-formation/{annee}/export/{format}', [PlanController::class, 'export'])->where('annee', '20[0-9]{2}|2100')->whereIn('format', ['xlsx', 'pdf'])->name('plan.export');
     Route::middleware('permission:actions.gerer')->group(function () {
-        Route::get('/plan-triennal/{debut?}', [PlanController::class, 'triennal'])->where('debut', '20[0-9]{2}')->name('plan.triennal');
-        Route::get('/plan-triennal/{plan}/export/{format}', [PlanController::class, 'exportTriennal'])->whereNumber('plan')->whereIn('format', ['xlsx', 'pdf'])->name('plan.triennal.export');
-        Route::get('/plan-triennal/{plan}/actions/creer', [PlanController::class, 'creerAction'])->whereNumber('plan')->name('plan.actions.create');
-        Route::post('/plan-triennal/{plan}/actions', [PlanController::class, 'enregistrerAction'])->whereNumber('plan')->name('plan.actions.store');
-        Route::get('/plan-triennal/actions/{action}/modifier', [PlanController::class, 'modifierAction'])->name('plan.actions.edit');
-        Route::put('/plan-triennal/actions/{action}', [PlanController::class, 'mettreAJourAction'])->name('plan.actions.update');
-        Route::delete('/plan-triennal/actions/{action}', [PlanController::class, 'supprimerAction'])->name('plan.actions.destroy');
-        Route::post('/plan-triennal/{plan}/validation', [PlanController::class, 'validerPlan'])->whereNumber('plan')->name('plan.valider');
-        Route::post('/plan-triennal/import', [PlanController::class, 'importer'])->name('plan.import');
-        Route::get('/plan-triennal/import/{jeton}', [PlanController::class, 'apercuImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.apercu');
-        Route::post('/plan-triennal/import/{jeton}', [PlanController::class, 'confirmerImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.confirmer');
-        Route::delete('/plan-annuel/lignes/{ligne}', [PlanController::class, 'destroy'])->name('plan.lignes.destroy');
-        Route::post('/plan-annuel/lignes/{ligne}/programmation', [PlanController::class, 'programmer'])->name('plan.lignes.programmer');
+        Route::get('/plan-de-formation/3-ans/{debut?}', [PlanController::class, 'triennal'])->where('debut', '20[0-9]{2}')->name('plan.triennal');
+        Route::get('/plan-de-formation/3-ans/{plan}/export/{format}', [PlanController::class, 'exportTriennal'])->whereNumber('plan')->whereIn('format', ['xlsx', 'pdf'])->name('plan.triennal.export');
+        Route::get('/plan-de-formation/3-ans/{plan}/actions/creer', [PlanController::class, 'creerAction'])->whereNumber('plan')->name('plan.actions.create');
+        Route::post('/plan-de-formation/3-ans/{plan}/actions', [PlanController::class, 'enregistrerAction'])->whereNumber('plan')->name('plan.actions.store');
+        Route::get('/plan-de-formation/3-ans/actions/{action}/modifier', [PlanController::class, 'modifierAction'])->name('plan.actions.edit');
+        Route::put('/plan-de-formation/3-ans/actions/{action}', [PlanController::class, 'mettreAJourAction'])->name('plan.actions.update');
+        Route::delete('/plan-de-formation/3-ans/actions/{action}', [PlanController::class, 'supprimerAction'])->name('plan.actions.destroy');
+        Route::post('/plan-de-formation/3-ans/{plan}/validation', [PlanController::class, 'validerPlan'])->whereNumber('plan')->name('plan.valider');
+        Route::post('/plan-de-formation/3-ans/import', [PlanController::class, 'importer'])->name('plan.import');
+        Route::get('/plan-de-formation/3-ans/import/{jeton}', [PlanController::class, 'apercuImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.apercu');
+        Route::post('/plan-de-formation/3-ans/import/{jeton}', [PlanController::class, 'confirmerImport'])->where('jeton', '[A-Za-z0-9]{32}')->name('plan.import.confirmer');
+        Route::delete('/plan-de-formation/lignes/{ligne}', [PlanController::class, 'destroy'])->name('plan.lignes.destroy');
+        Route::post('/plan-de-formation/lignes/{ligne}/programmation', [PlanController::class, 'programmer'])->name('plan.lignes.programmer');
         Route::post('/besoins/{besoin}/plan', [PlanController::class, 'inscrireDemande'])->name('besoins.plan');
     });
 
@@ -280,7 +284,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/utilisateurs/{utilisateur}/reinitialiser', [UtilisateurController::class, 'reinitialiserMotDePasse'])->name('utilisateurs.reinitialiser');
         });
         Route::middleware('permission:roles.gerer')->group(function () {
-            // Rôles et droits (11/11/2026) : la DSI crée, modifie et supprime les rôles
+            // Rôles et droits (11/11/2026) : l'administrateur crée, modifie et supprime les rôles
             Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
             Route::get('/roles/creer', [RoleController::class, 'create'])->name('roles.create');
             Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');

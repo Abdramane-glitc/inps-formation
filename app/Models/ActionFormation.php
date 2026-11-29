@@ -24,8 +24,8 @@ class ActionFormation extends Model
     /**
      * Une formation = cette action + sa session unique (depuis 1.3.0).
      * Référence, année, statut, demande d'origine et créateur sont gérés par le service métier.
-     * Les colonnes plan_id et plan_action_code (plan annuel retiré en 1.3.0) et cout_previsionnel ainsi que la table depenses
-     * (finances retirées en 1.4.0) sont conservées pour l'historique, sans usage.
+     * La colonne cout_previsionnel (finances retirées en 1.4.0) est conservée sans usage ; plan_id, plan_action_code et la
+     * table depenses sont retirés le 29/11/2026 (contenu archivé).
      */
     protected $fillable = [
         'intitule', 'description', 'domaine_id', 'objectifs_pedagogiques', 'type', 'modalite',

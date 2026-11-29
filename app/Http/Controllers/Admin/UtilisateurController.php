@@ -18,11 +18,11 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Gestion des comptes, réservée à la DSI. Depuis le 11/11/2026 : un seul rôle par compte (droits → rôles → utilisateurs),
+ * Gestion des comptes, réservée à l'administrateur. Depuis le 11/11/2026 : un seul rôle par compte (droits → rôles → utilisateurs),
  * plus de profils ni de droits personnalisés. Garde-fous :
  *  - personne ne change son propre rôle ni ne désactive son propre compte ;
- *  - le rôle DSI ne s'attribue ou ne se retire que par un détenteur de « roles.gerer » ;
- *  - le dernier compte DSI actif ne peut être ni désactivé ni privé de ce rôle ;
+ *  - le rôle Administrateur ne s'attribue ou ne se retire que par un détenteur de « roles.gerer » ;
+ *  - le dernier compte Administrateur actif ne peut être ni désactivé ni privé de ce rôle ;
  *  - le service est obligatoire si le rôle contient un droit « de son service » ;
  *  - 26/11/2026 : un compte peut être rattaché à une direction sans service (un directeur) : il voit alors toute la direction.
  *    Pour un rôle « de son service », il faut au moins une direction.
@@ -166,7 +166,7 @@ class UtilisateurController extends Controller
         return $serviceId ? Service::whereKey($serviceId)->value('direction_id') : null;
     }
 
-    /** Le rôle DSI (gestion des comptes et des rôles) ne s'attribue ou ne se retire que par un détenteur de « roles.gerer ». */
+    /** Le rôle Administrateur (gestion des comptes et des rôles) ne s'attribue ou ne se retire que par un détenteur de « roles.gerer ». */
     private function verifierRoleAttribuable(User $acteur, int $roleId): void
     {
         if (! $acteur->aPermission('roles.gerer') && Role::whereKey($roleId)->where('code', Roles::DSI)->exists()) {
@@ -174,7 +174,7 @@ class UtilisateurController extends Controller
         }
     }
 
-    /** Le dernier compte actif ayant un rôle d'administration (DSI) ne peut être ni désactivé ni privé de ce rôle. */
+    /** Le dernier compte actif ayant un rôle Administrateur (code dsi) ne peut être ni désactivé ni privé de ce rôle. */
     private function protegerDernierAdmin(User $u, array $nouveauxRoles): void
     {
         $admins = Role::where('code', Roles::DSI)->pluck('id')->map(fn ($id) => (int) $id)->all();

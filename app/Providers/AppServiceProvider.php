@@ -19,7 +19,6 @@ use App\Models\Domaine;
 use App\Models\EnvoiEmail;
 use App\Models\EvaluationAcquis;
 use App\Models\EvaluationImpact;
-use App\Models\EvaluationSatisfaction;
 use App\Models\Formateur;
 use App\Models\FormationDiplomante;
 use App\Models\Import;
@@ -35,7 +34,6 @@ use App\Models\PlanAnnuel;
 use App\Models\PlanLigne;
 use App\Models\PlanTriennal;
 use App\Models\Presence;
-use App\Models\PresenceCorrection;
 use App\Models\RappelEnvoye;
 use App\Models\Role;
 use App\Models\Seance;
@@ -86,10 +84,10 @@ class AppServiceProvider extends ServiceProvider
             'plan_annuel' => PlanAnnuel::class, 'plan_ligne' => PlanLigne::class,
             'plan_triennal' => PlanTriennal::class, 'plan_action' => PlanAction::class, 'seance' => Seance::class,
             'session_changement' => SessionChangement::class, 'inscription_evenement' => InscriptionEvenement::class,
-            'presence' => Presence::class, 'presence_correction' => PresenceCorrection::class,
+            'presence' => Presence::class,
             'attestation_intervenant' => AttestationIntervenant::class, 'diplomante' => FormationDiplomante::class, 'stage' => Stage::class,
             'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class,
-            'evaluation_satisfaction' => EvaluationSatisfaction::class, 'evaluation_acquis' => EvaluationAcquis::class,
+            'evaluation_acquis' => EvaluationAcquis::class,
             'evaluation_impact' => EvaluationImpact::class, 'import_ligne' => ImportLigne::class,
             'envoi_email' => EnvoiEmail::class, 'rappel' => RappelEnvoye::class, 'audit_log' => AuditLog::class,
         ]);

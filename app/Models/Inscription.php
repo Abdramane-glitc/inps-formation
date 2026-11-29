@@ -44,11 +44,6 @@ class Inscription extends Model
         return $this->hasMany(InscriptionEvenement::class)->latest('id');
     }
 
-    public function evaluationSatisfaction(): HasOne
-    {
-        return $this->hasOne(EvaluationSatisfaction::class);
-    }
-
     /** Évaluation à chaud (2.2.0) : le participant a-t-il compris la formation ? */
     public function evaluationAcquis(): HasOne
     {

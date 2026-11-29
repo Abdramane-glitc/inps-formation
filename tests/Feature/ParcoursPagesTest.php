@@ -43,7 +43,8 @@ class ParcoursPagesTest extends TestCase
             $u = $this->utilisateur($role);
             foreach ($pages as $p) {
                 $statut = $this->actingAs($u)->get($p)->getStatusCode();
-                $this->assertContains($statut, [200, 302, 403, 404], "$role $p → $statut");
+                $this->assertContains($statut, [200, 301, 302, 403, 404], // 301 : anciennes adresses redirigées (29/11/2026)
+                     "$role $p → $statut");
             }
         }
     }

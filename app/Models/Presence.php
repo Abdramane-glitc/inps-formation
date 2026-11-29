@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\StatutPresence;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Presence extends Model
 {
@@ -26,10 +25,5 @@ class Presence extends Model
     public function inscription(): BelongsTo
     {
         return $this->belongsTo(Inscription::class);
-    }
-
-    public function corrections(): HasMany
-    {
-        return $this->hasMany(PresenceCorrection::class)->latest('id');
     }
 }

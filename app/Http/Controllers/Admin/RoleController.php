@@ -16,8 +16,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Rôles et droits (11/11/2026), réservé à la DSI : les droits sont donnés aux rôles, les rôles aux utilisateurs
- * (un seul rôle par personne). La DSI crée, modifie et supprime les rôles ; « DSI » (tous les droits) et « Agent »
+ * Rôles et droits (11/11/2026), réservé à l'administrateur : les droits sont donnés aux rôles, les rôles aux utilisateurs
+ * (un seul rôle par personne). L'administrateur crée, modifie et supprime les rôles ; « Administrateur » (tous les droits) et « Agent »
  * ne se modifient ni ne se suppriment ; un rôle encore attribué ne se supprime pas. Tout est journalisé.
  */
 class RoleController extends Controller
