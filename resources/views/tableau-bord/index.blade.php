@@ -72,6 +72,58 @@
                :detail="'sur '.$k['base_taux'].' participant(s) des formations terminées'" />
     </section>
 
+    {{-- Autres activités de la DRH (29/11/2026) : budget du plan, stages, immersions, formations diplômantes --}}
+    @if ($autres)
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-5" aria-label="Autres activités">
+            @isset($autres['budget'])
+                @php $b = $autres['budget']; @endphp
+                <x-carte :titre="'Budget du plan '.$f['annee']" icone="calendrier">
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Prévu</dt><dd class="font-semibold tabular-nums">{{ fcfa($b['prevu']) }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Programmé</dt><dd class="tabular-nums">{{ fcfa($b['programme']) }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Réalisé</dt><dd class="tabular-nums">{{ fcfa($b['realise']) }}</dd></div>
+                    </dl>
+                    @if ($b['prevu'] > 0)<div class="jauge mt-3" aria-hidden="true"><span style="width: {{ min(100, round(100 * $b['realise'] / $b['prevu'])) }}%"></span></div>@endif
+                    <p class="mt-2 text-xs text-encre-3">{{ $b['terminees'] }} action(s) réalisée(s) sur {{ $b['actions'] }} prévue(s). <a href="{{ route('plan.index', ['annee' => $f['annee']]) }}">Voir le plan</a></p>
+                </x-carte>
+            @endisset
+            @isset($autres['stages'])
+                @php $s = $autres['stages']; @endphp
+                <x-carte titre="Stages" icone="stages">
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Demandes à traiter</dt><dd class="font-semibold tabular-nums">{{ $s['demandes'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">En cours</dt><dd class="tabular-nums">{{ $s['en_cours'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="{{ $s['retard'] ? 'text-alerte font-medium' : 'text-encre-2' }}">Rapports en retard</dt><dd class="tabular-nums {{ $s['retard'] ? 'text-alerte font-semibold' : '' }}">{{ $s['retard'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Attestations {{ $f['annee'] }}</dt><dd class="tabular-nums">{{ $s['attestations'] }}</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs"><a href="{{ route('stages.index') }}">Voir les stages</a></p>
+                </x-carte>
+                @php $im = $autres['immersions']; @endphp
+                <x-carte titre="Immersions des agents" icone="personnel">
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">En cours</dt><dd class="font-semibold tabular-nums">{{ $im['en_cours'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">À venir</dt><dd class="tabular-nums">{{ $im['a_venir'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="{{ $im['terminees'] ? 'text-alerte font-medium' : 'text-encre-2' }}">Terminées, attestation à délivrer</dt><dd class="tabular-nums">{{ $im['terminees'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Attestations {{ $f['annee'] }}</dt><dd class="tabular-nums">{{ $im['attestations'] }}</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs"><a href="{{ route('stages.index', ['type' => 'immersion']) }}">Voir les immersions</a></p>
+                </x-carte>
+            @endisset
+            @isset($autres['diplomantes'])
+                @php $d = $autres['diplomantes']; @endphp
+                <x-carte titre="Formations diplômantes" icone="diplome">
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">En cours</dt><dd class="font-semibold tabular-nums">{{ $d['en_cours'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Suspendues</dt><dd class="tabular-nums">{{ $d['suspendus'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Diplômes obtenus en {{ $f['annee'] }}</dt><dd class="tabular-nums">{{ $d['obtenus'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Prise en charge INPS (en cours)</dt><dd class="tabular-nums">{{ fcfa($d['inps']) }}</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs"><a href="{{ route('diplomantes.index') }}">Voir les formations diplômantes</a></p>
+                </x-carte>
+            @endisset
+        </section>
+    @endif
+
     {{-- Activité mois par mois --}}
     <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] mb-5">
         <x-carte titre="Formations par mois" icone="calendrier">

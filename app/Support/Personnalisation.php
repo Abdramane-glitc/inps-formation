@@ -82,7 +82,7 @@ class Personnalisation
     /** Entrées du menu : clé => libellé d'origine. « application » : nom affiché en haut du menu et dans l'onglet. */
     public const MENU = [
         'application' => 'INPS Formation',
-        'tableau_bord' => 'Tableau de bord', 'espace' => 'Mon espace',
+        'tableau_bord' => 'Tableau de bord', 'accueil' => 'Accueil', 'espace' => 'Mon espace',
         'besoins' => 'Demandes', 'plan' => 'Plan de formation', 'formations' => 'Formations', 'evaluations' => 'Évaluations',
         'attestations' => 'Attestations', 'diplomantes' => 'Formations diplômantes', 'stages' => 'Stages',
         'agents' => 'Personnel', 'imports' => 'Importations', 'organismes' => 'Organismes', 'formateurs' => 'Formateurs',

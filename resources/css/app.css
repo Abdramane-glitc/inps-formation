@@ -193,6 +193,13 @@
     /* Navigation latérale : menu blanc, rubriques en petites capitales, lien actif sur fond gris */
     .barre-laterale { background: #fff; border-right: 1px solid var(--color-filet); }
     .titre-menu { padding: 1.15rem 0.75rem 0.4rem; font-size: 0.66rem; font-weight: 650; color: #98A2B3; letter-spacing: .08em; text-transform: uppercase; }
+    /* Rubriques repliables (29/11/2026) */
+    .bouton-section { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .9rem; cursor: pointer; border-radius: .375rem; }
+    .bouton-section:hover { color: var(--color-encre-2); }
+    .bouton-section:focus-visible { outline: 2px solid var(--color-inps, #003B73); outline-offset: 1px; }
+    .chevron-section { transition: transform .15s; }
+    .section-menu[data-ouvert="0"] .chevron-section { transform: rotate(-90deg); }
+    .section-menu[data-ouvert="0"] .liens-section { display: none; }
     .lien-menu { position: relative; display: flex; align-items: center; gap: 0.7rem; min-height: 2.35rem; padding: 0.4rem 0.75rem;
                  margin: 1px 0; border-radius: var(--radius-controle); font-size: 0.88rem; font-weight: 500; color: #344054; text-decoration: none; }
     .lien-menu:hover { background: var(--color-fond-2); color: var(--color-encre); text-decoration: none; }
@@ -297,6 +304,7 @@
     html.menu-reduit .barre-laterale > div:first-child img { width: 3rem; }
     html.menu-reduit .barre-laterale .lien-menu { justify-content: center; padding-inline: 0; }
     html.menu-reduit .barre-laterale .separateur-menu { display: block; }
+    html.menu-reduit .barre-laterale .liens-section { display: block !important; }
     html.menu-reduit .bouton-replier svg { transform: rotate(180deg); }
 }
 .separateur-menu { display: none; height: 1px; background: var(--color-filet); margin: .6rem .4rem; }

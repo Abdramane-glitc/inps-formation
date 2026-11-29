@@ -19,6 +19,8 @@
     $menu = [
         $S('pilotage') => [
             [$M('tableau_bord'), 'tableau-bord', 'tableau-bord', $p('tableau_bord.voir'), 'tableau'],
+            // 29/11/2026 : accueil du responsable de structure
+            [$M('accueil'), 'accueil', 'accueil', ! $p('tableau_bord.voir') && $p('besoins.voir_service') && $u->aUneStructure(), 'tableau'],
             [$M('espace'), 'espace.index', 'espace.*', $p('espace.personnel'), 'espace'],
         ],
         $S('gestion') => [
@@ -87,19 +89,31 @@
                 <span class="block text-[11.5px] text-encre-3 truncate" title="{{ $nomInstitution }}">{{ $nomInstitution }}</span>
             </span>
         </div>
+        {{-- 29/11/2026 : rubriques repliables (un clic sur le titre) ; la rubrique de la page en cours reste ouverte ;
+             les deux premières sont ouvertes par défaut, le choix de chacun est retenu par le navigateur. --}}
         <nav aria-label="Rubriques">
             @foreach ($menu as $section => $liens)
-                @php $visibles = array_filter($liens, fn ($l) => $l[3]); @endphp
+                @php
+                    $visibles = array_filter($liens, fn ($l) => $l[3]);
+                    $contientActif = collect($visibles)->contains(fn ($l) => request()->routeIs(...explode('|', $l[2])));
+                    $idSection = 'rubrique-'.$loop->index;
+                @endphp
                 @if ($visibles)
-                    <div class="titre-menu">{{ $section }}</div>
-                    <div class="separateur-menu" aria-hidden="true"></div>
-                    @foreach ($visibles as [$libelle, $route, $motif, , $icone])
-                        @php $url = is_array($route) ? route($route[0], $route[1]) : route($route); $actif = request()->routeIs(...explode('|', $motif)); @endphp
-                        <a href="{{ $url }}" class="lien-menu {{ $actif ? 'actif' : '' }}" title="{{ $libelle }}" @if ($actif) aria-current="page" @endif>
-                            <x-icone :nom="$icone" class="h-[18px] w-[18px]" /><span class="libelle-menu">{{ $libelle }}</span>
-                            @if (! is_array($route) && ($compteurs[$route] ?? 0))<span class="compteur-menu" aria-label="{{ $compteurs[$route] }} en attente">{{ $compteurs[$route] }}</span>@endif
-                        </a>
-                    @endforeach
+                    <div class="section-menu" data-section-menu="{{ $loop->index }}" data-ouvert="{{ $contientActif || $loop->index < 2 ? '1' : '0' }}" @if ($contientActif) data-active="1" @endif>
+                        <button type="button" class="titre-menu bouton-section" data-section-bascule aria-expanded="{{ $contientActif || $loop->index < 2 ? 'true' : 'false' }}" aria-controls="{{ $idSection }}">
+                            <span>{{ $section }}</span><x-icone nom="chevron" class="h-3.5 w-3.5 chevron-section" />
+                        </button>
+                        <div class="separateur-menu" aria-hidden="true"></div>
+                        <div class="liens-section" id="{{ $idSection }}">
+                            @foreach ($visibles as [$libelle, $route, $motif, , $icone])
+                                @php $url = is_array($route) ? route($route[0], $route[1]) : route($route); $actif = request()->routeIs(...explode('|', $motif)); @endphp
+                                <a href="{{ $url }}" class="lien-menu {{ $actif ? 'actif' : '' }}" title="{{ $libelle }}" @if ($actif) aria-current="page" @endif>
+                                    <x-icone :nom="$icone" class="h-[18px] w-[18px]" /><span class="libelle-menu">{{ $libelle }}</span>
+                                    @if (! is_array($route) && ($compteurs[$route] ?? 0))<span class="compteur-menu" aria-label="{{ $compteurs[$route] }} en attente">{{ $compteurs[$route] }}</span>@endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
                 @endif
             @endforeach
         </nav>

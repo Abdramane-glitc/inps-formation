@@ -139,6 +139,46 @@ class IndicateurService
     }
 
     /**
+     * Autres activités de la DRH pour l'exercice (29/11/2026) : budget du plan de formation, stages, immersions des agents
+     * et formations diplômantes. Chaque bloc n'est calculé que si l'utilisateur a le droit correspondant.
+     *  - Budget prévu : budgets des actions du plan pour l'année ; programmé : celles dont la formation est programmée ou
+     *    terminée ; réalisé : celles dont la formation est terminée (pas de suivi des dépenses réelles dans l'application).
+     *  - Stages : demandes reçues, en cours, rapports en retard, attestations délivrées dans l'année.
+     *  - Immersions : en cours, à venir, terminées sans attestation.
+     *  - Formations diplômantes : en cours, diplômes obtenus dans l'année, coût total et prise en charge INPS (dossiers en cours).
+     */
+    public function autresActivites(int $annee, \App\Models\User $u): array
+    {
+        $r = [];
+        if ($u->aPermission('actions.gerer')) {
+            $plan = \App\Models\PlanAnnuel::where('annee', $annee)->first();
+            $lignes = $plan ? $plan->lignes()->with(['action', 'formation.session'])->get() : collect();
+            $somme = fn ($ls) => $ls->sum(fn ($l) => (int) $l->budget());
+            $r['budget'] = ['prevu' => $somme($lignes), 'programme' => $somme($lignes->filter(fn ($l) => in_array($l->etat(), ['programmee', 'terminee'], true))),
+                'realise' => $somme($lignes->filter(fn ($l) => $l->etat() === 'terminee')), 'actions' => $lignes->count(),
+                'terminees' => $lignes->filter(fn ($l) => $l->etat() === 'terminee')->count()];
+        }
+        if ($u->aPermission('stages.gerer')) {
+            $st = fn () => \App\Models\Stage::query()->where('type', '!=', \App\Models\Stage::IMMERSION);
+            $im = fn () => \App\Models\Stage::query()->where('type', \App\Models\Stage::IMMERSION);
+            $r['stages'] = ['demandes' => $st()->etape('demande')->count(), 'en_cours' => $st()->etape('en_cours')->count(),
+                'retard' => $st()->etape('rapport_retard')->count(),
+                'attestations' => $st()->whereNotNull('attestation_reference')->whereYear('date_fin', $annee)->count()];
+            $r['immersions'] = ['en_cours' => $im()->etape('en_cours')->count(), 'a_venir' => $im()->etape('a_venir')->count(),
+                'terminees' => $im()->etape('immersion_terminee')->count(),
+                'attestations' => $im()->whereNotNull('attestation_reference')->whereYear('date_fin', $annee)->count()];
+        }
+        if ($u->aPermission('diplomantes.gerer')) {
+            $en = \App\Models\FormationDiplomante::query()->where('situation', 'en_cours');
+            $r['diplomantes'] = ['en_cours' => (clone $en)->count(), 'suspendus' => \App\Models\FormationDiplomante::where('situation', 'suspendu')->count(),
+                'obtenus' => \App\Models\FormationDiplomante::where('situation', 'obtenu')->whereYear('date_obtention', $annee)->count(),
+                'cout' => (int) (clone $en)->sum('cout_total'), 'inps' => (int) (clone $en)->sum('prise_en_charge_inps')];
+        }
+
+        return $r;
+    }
+
+    /**
      * Activité mois par mois de l'exercice (2.6.0), pour les graphiques du tableau de bord.
      * Une formation est rattachée au mois de son début. Participants = inscriptions retenues.
      *

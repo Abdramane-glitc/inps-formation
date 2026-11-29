@@ -72,6 +72,30 @@ document.addEventListener('click', (e) => {
     document.querySelectorAll('details.menu-compte[open]').forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); });
 });
 
+// Rubriques du menu repliables (29/11/2026) : état retenu par rubrique ; la rubrique de la page en cours reste ouverte
+const ouvrirSection = (s, ouvert) => {
+    s.dataset.ouvert = ouvert ? '1' : '0';
+    s.querySelector('[data-section-bascule]')?.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+};
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-section-bascule]');
+    if (!b || document.documentElement.classList.contains('menu-reduit')) return;
+    const s = b.closest('[data-section-menu]');
+    const ouvert = s.dataset.ouvert !== '1';
+    ouvrirSection(s, ouvert);
+    try {
+        const etat = JSON.parse(localStorage.getItem('inps.rubriques') || '{}');
+        etat[s.dataset.sectionMenu] = ouvert ? 1 : 0;
+        localStorage.setItem('inps.rubriques', JSON.stringify(etat));
+    } catch (err) { /* stockage indisponible */ }
+});
+try {
+    const etat = JSON.parse(localStorage.getItem('inps.rubriques') || '{}');
+    document.querySelectorAll('[data-section-menu]').forEach((s) => {
+        if (s.dataset.active !== '1' && s.dataset.sectionMenu in etat) ouvrirSection(s, etat[s.dataset.sectionMenu] === 1);
+    });
+} catch (err) { /* ignoré */ }
+
 // Préférence « menu réduit » (bureau)
 try { if (localStorage.getItem('inps.menuReduit') === '1') document.documentElement.classList.add('menu-reduit'); } catch (err) { /* ignoré */ }
 

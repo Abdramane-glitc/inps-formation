@@ -75,7 +75,8 @@ class OrganisationDeuxProfilsTest extends TestCase
         $this->assertFalse(Route::has('depenses.index') || Route::has('depenses.create'));
         $this->actingAs($rh)->get('/finances')->assertNotFound();
         $a = $this->nouvelleFormation($rh, ['intitule' => 'Sans coût'])->action;
-        foreach ([route('tableau-bord'), route('formations.show', $a), route('formations.create'), route('besoins.create'), route('rapports.index')] as $url) {
+        // 29/11/2026 : le tableau de bord affiche le budget du plan de formation (prévu / programmé / réalisé) : il n'est plus vérifié ici
+        foreach ([route('formations.show', $a), route('formations.create'), route('besoins.create'), route('rapports.index')] as $url) {
             $this->actingAs($rh)->get($url)->assertOk()->assertDontSee('FCFA')->assertDontSee('Dépense')->assertDontSee('Budget')->assertDontSee('Finances');
         }
         $this->assertArrayNotHasKey('budget', RapportService::RAPPORTS);
