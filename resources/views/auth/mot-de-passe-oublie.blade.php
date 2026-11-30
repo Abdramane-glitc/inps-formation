@@ -10,7 +10,7 @@
         </form>
     @else
         <div class="message message-info"><x-icone nom="info" class="h-5 w-5 mt-px" />
-            <p>L'envoi d'e-mails n'est pas configuré sur ce serveur. Demandez à l'administrateur de l'application de vous attribuer un mot de passe temporaire ; vous le changerez dès votre connexion.</p></div>
+            <p>Demandez au service informatique un nouveau <strong>mot de passe provisoire de 6 chiffres</strong>. Connectez-vous avec votre identifiant (matricule pour les agents) et ces 6 chiffres : l'application vous demandera aussitôt de choisir un nouveau mot de passe.</p></div>
     @endif
     <p class="mt-6 text-sm"><a href="{{ route('login') }}">Retour à la connexion</a></p>
 </x-invite>

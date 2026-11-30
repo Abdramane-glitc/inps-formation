@@ -104,7 +104,7 @@ class AuthentificationTest extends TestCase
     public function test_sans_smtp_la_page_ne_propose_pas_d_envoi(): void
     {
         config(['mail.default' => 'log']);
-        $this->get('/mot-de-passe-oublie')->assertOk()->assertSee('Demandez à l\'administrateur', false)->assertDontSee('Recevoir le lien');
+        $this->get('/mot-de-passe-oublie')->assertOk()->assertSee('Demandez au service informatique', false)->assertDontSee('Recevoir le lien');
     }
 
     public function test_politique_de_mot_de_passe_appliquee(): void

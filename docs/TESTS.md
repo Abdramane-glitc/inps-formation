@@ -24,12 +24,12 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 
 | Indicateur | Valeur |
 |---|---|
-| Tests exécutés | **216** |
-| Réussis | **216** |
+| Tests exécutés | **218** |
+| Réussis | **218** |
 | Échoués | 0 |
 | En erreur | 0 |
 | Ignorés / non exécutés | 0 |
-| Assertions | 2655 |
+| Assertions | 2671 |
 | Durée | ≈ 100 s |
 
 | Fichier | Tests | Couverture fonctionnelle |
@@ -77,6 +77,7 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 | `Feature/AccueilEtTableauBordTest` | 2 | Accueil du responsable de structure (cloisonnement par structure) ; tableau de bord RH complété (budget du plan, stages, immersions, formations diplômantes) |
 | `Feature/HistoriqueRappelsMessagerieTest` | 3 | Historique PDF complet d'un agent selon les droits ; rappels « immersion à clôturer », « rapport de stage en retard », « formations diplômantes à la rentrée » sans doublon ; e-mail d'essai (sans SMTP, avec serveur simulé, réservé à l'administrateur) |
 | `Feature/ListeFormationsTest` | 1 | Liste des formations classée selon les dates (à terminer, à venir, dates à fixer, passées), filtres compris |
+| `Feature/PagesErreurEtAgentTest` | 2 | Pages d'erreur en français (404, 403, 429) ; agent sans recherche générale ; « mot de passe oublié » à jour |
 
 ## Autres vérifications réellement exécutées
 

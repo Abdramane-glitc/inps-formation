@@ -131,7 +131,9 @@
                 <button type="button" class="bouton-menu-mobile btn btn-secondaire btn-petit !px-2" data-menu-ouvrir aria-controls="menu-lateral" aria-label="Ouvrir le menu">
                     <x-icone nom="menu" />
                 </button>
-                {{-- Recherche générale : Entrée ou la loupe ouvre la page de résultats ; suggestions pendant la frappe (app.js, data-suggestions) --}}
+                {{-- Recherche générale : Entrée ou la loupe ouvre la page de résultats ; suggestions pendant la frappe (app.js, data-suggestions).
+                     30/11/2026 : masquée pour les comptes qui n'ont rien à y chercher (un agent ne voit que « Mon espace »). --}}
+                @if ($u->aUneDesPermissions('agents.voir_tous', 'agents.voir_service', 'actions.voir', 'besoins.voir_tous', 'besoins.voir_service', 'organismes.voir', 'diplomantes.gerer', 'stages.gerer'))
                 <form method="GET" action="{{ route('recherche') }}" class="recherche-globale" role="search" data-sans-chargement>
                     <button type="submit" class="recherche-loupe" aria-label="Lancer la recherche" title="Rechercher"><x-icone nom="loupe" class="h-[17px] w-[17px]" /></button>
                     <label for="recherche-globale" class="sr-only">Rechercher</label>
@@ -140,6 +142,7 @@
                     <kbd aria-hidden="true">/</kbd>
                     <div id="recherche-suggestions" class="recherche-suggestions" role="listbox" aria-label="Suggestions" hidden></div>
                 </form>
+                @endif
                 <div class="flex-1"></div>
                 @unless (app()->environment('production'))
                     <span class="hidden md:inline-flex statut bg-alerte-fond text-alerte" title="Cette instance n'est pas l'environnement de production">{{ app()->environment() === 'local' ? 'Environnement de test' : 'Environnement : '.app()->environment() }}</span>
