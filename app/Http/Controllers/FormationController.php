@@ -49,10 +49,25 @@ class FormationController extends Controller
             ->when($f['domaine_id'] ?? null, fn ($q, $v) => $q->where('domaine_id', $v))
             ->when(isset($f['historique']), fn ($q) => $q->where('historique_importe', $f['historique'] === '1'))
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('intitule', 'like', '%'.addcslashes($v, '%_').'%')->orWhere('reference', 'like', '%'.addcslashes($v, '%_').'%')))
-            ->orderByDesc('annee')->orderByDesc('id')->paginate(25)->withQueryString();
+            ->tap(fn ($q) => $this->classerParDate($q))->paginate(25)->withQueryString();
 
         return view('formations.index', ['formations' => $formations, 'f' => $f, 'limite' => $limite, 'domaines' => Domaine::actifs()->get(),
             'annees' => ActionFormation::select('annee')->distinct()->orderByDesc('annee')->pluck('annee')]);
+    }
+
+    /**
+     * Ordre de la liste (30/11/2026), selon les dates de la formation et non plus sa date de création :
+     * 1. à terminer (date passée, pas encore marquée terminée) ; 2. en cours et à venir, la plus proche d'abord ;
+     * 3. dates à fixer ; 4. terminées ou annulées, la plus récente d'abord.
+     */
+    private function classerParDate(Builder $q): void
+    {
+        $premiere = fn (string $col) => SessionFormation::query()->select($col)->whereColumn('action_id', 'actions_formation.id')->orderBy('date_debut')->limit(1);
+        $q->addSelect(['tri_debut' => $premiere('date_debut'), 'tri_fin' => $premiere('date_fin'), 'tri_statut' => $premiere('statut')]);
+        $finis = "('".StatutSession::Terminee->value."','".StatutSession::Annulee->value."')";
+        $q->orderByRaw("CASE WHEN tri_debut IS NULL THEN 3 WHEN tri_statut IN $finis THEN 4 WHEN tri_fin < ? THEN 1 ELSE 2 END", [today()->toDateString()])
+            ->orderByRaw("CASE WHEN tri_statut IN $finis THEN NULL ELSE tri_debut END ASC")
+            ->orderByDesc('tri_debut')->orderByDesc('actions_formation.id');
     }
 
     /** Nouvelle formation directe (sans demande), éventuellement sur le modèle d'une autre formation (?modele=). */

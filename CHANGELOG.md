@@ -21,6 +21,8 @@
   (l'ancienne adresse renvoie à la connexion) ; les comptes créés par l'administrateur reçoivent aussi 6 chiffres au lieu
   d'un long mot de passe temporaire. Les codes déjà distribués restent valables.
 - Les pages de connexion indiquent que le mot de passe provisoire est donné par le **service informatique** (et non la RH).
+- **Liste des formations** (30/11/2026) : classée selon les dates (à terminer, puis en cours et à venir la plus proche
+  d'abord, puis dates à fixer, puis terminées ou annulées la plus récente d'abord) et non plus selon la date de création.
 - **Messagerie** : bouton « Envoyer un e-mail d'essai » (Sauvegardes › Informations techniques) pour vérifier le serveur SMTP
   avant d'activer les e-mails ; exemple de réglage dans `docs/GUIDE_ADMINISTRATEUR.md`.
 - **Notifications** : recherche des destinataires en une seule requête (plus de ralentissement quand les agents ont un compte).
@@ -53,7 +55,7 @@
 - **Textes et libellés** modifiables (menu, listes, textes des documents).
 - **Gestion des stages** (service SFPPS) : demandes, programme, structures d'accueil, rapport, évaluation, attestation.
 
-- **215 tests réussis** (2651 assertions).
+- **216 tests réussis** (2655 assertions).
 
 ## [2.6.0] — 2026-10-28 — Nouveau design de l'application
 

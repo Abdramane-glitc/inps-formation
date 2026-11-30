@@ -24,12 +24,12 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 
 | Indicateur | Valeur |
 |---|---|
-| Tests exécutés | **215** |
-| Réussis | **215** |
+| Tests exécutés | **216** |
+| Réussis | **216** |
 | Échoués | 0 |
 | En erreur | 0 |
 | Ignorés / non exécutés | 0 |
-| Assertions | 2651 |
+| Assertions | 2655 |
 | Durée | ≈ 100 s |
 
 | Fichier | Tests | Couverture fonctionnelle |
@@ -76,6 +76,7 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 | `Feature/ViderPersonnelTest` | 2 | Vidage du personnel (comptes et formations gardés), import en console |
 | `Feature/AccueilEtTableauBordTest` | 2 | Accueil du responsable de structure (cloisonnement par structure) ; tableau de bord RH complété (budget du plan, stages, immersions, formations diplômantes) |
 | `Feature/HistoriqueRappelsMessagerieTest` | 3 | Historique PDF complet d'un agent selon les droits ; rappels « immersion à clôturer », « rapport de stage en retard », « formations diplômantes à la rentrée » sans doublon ; e-mail d'essai (sans SMTP, avec serveur simulé, réservé à l'administrateur) |
+| `Feature/ListeFormationsTest` | 1 | Liste des formations classée selon les dates (à terminer, à venir, dates à fixer, passées), filtres compris |
 
 ## Autres vérifications réellement exécutées
 

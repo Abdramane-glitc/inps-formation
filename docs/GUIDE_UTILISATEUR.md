@@ -130,6 +130,10 @@ Prévue, Programmée, Terminée ou Annulée.
 
 Une **formation** réunit sur une seule fiche : ce qui est enseigné, les dates et le lieu, les participants, les attestations et les documents.
 
+**Ordre de la liste** (30/11/2026) : d'abord les formations **à terminer** (date passée, pas encore marquées terminées),
+puis celles **en cours et à venir** (la plus proche en premier), puis celles dont les **dates sont à fixer**, enfin les
+formations **terminées ou annulées** (la plus récente en premier). Les filtres gardent cet ordre.
+
 **Créer une formation** :
 - depuis une demande, avec « Accepter et programmer » (voir ci-dessus) ;
 - ou directement, pour une formation décidée par la RH : Formations → **« Nouvelle formation »** : intitulé, dates, lieu,
