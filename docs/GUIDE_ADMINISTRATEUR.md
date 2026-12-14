@@ -143,7 +143,7 @@ de structure, RH, administrateur. La RH et l'administrateur voient tous les guid
 - Chaque guide est un **fichier texte** au format Markdown : `resources/guides/agent.md`, `responsable.md`, `rh.md`,
   `administrateur.md`. Pour corriger une phrase, on modifie ce fichier : aucun code à changer.
 - Les captures d'écran sont dans `public/images/aide/<guide>/` et s'insèrent par `![texte](images/aide/agent/connexion.png)`.
-- Un guide dont le fichier n'existe pas encore n'est pas proposé. Aujourd'hui : guide de l'agent.
+- Un guide dont le fichier n'existe pas n'est pas proposé. Les quatre guides sont écrits (14/12/2026).
 - Le libellé « Aide » se change dans **Textes et libellés** › Menu.
 
 ## 5. Référentiels

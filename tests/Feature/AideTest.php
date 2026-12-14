@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AideController;
 use Tests\TestCase;
 
 /** 14/12/2026 : Aide — guides d'utilisation par profil, intégrés à l'application. */
@@ -25,20 +26,29 @@ class AideTest extends TestCase
     {
         $agent = $this->utilisateur('agent');
         $this->actingAs($agent)->get(route('aide.show', 'inconnu'))->assertNotFound();
-        // Guide pas encore écrit : introuvable, quel que soit le compte
-        $this->actingAs($this->utilisateur('dsi'))->get(route('aide.show', 'responsable'))->assertNotFound();
+        $this->actingAs($agent)->get(route('aide.show', 'rh'))->assertForbidden();
+        $this->actingAs($agent)->get(route('aide.show', 'administrateur'))->assertForbidden();
+
+        $chef = $this->utilisateur('chef_service');
+        $this->actingAs($chef)->get(route('aide.index'))->assertRedirect(route('aide.show', 'responsable'));
+        $this->actingAs($chef)->get(route('aide.show', 'responsable'))->assertOk()->assertSee('Demander une formation');
+        $this->actingAs($chef)->get(route('aide.show', 'rh'))->assertForbidden();
     }
 
     public function test_la_rh_et_l_administrateur_voient_tous_les_guides(): void
     {
-        foreach (['responsable_drh', 'dsi'] as $role) {
+        foreach (['responsable_drh' => 'rh', 'dsi' => 'administrateur'] as $role => $sien) {
             $u = $this->utilisateur($role);
-            $reponse = $this->actingAs($u)->get(route('aide.index'));
-            // Un seul guide écrit pour l'instant : ouvert directement ; ensuite, la liste
-            count(glob(resource_path('guides/*.md'))) === 1
-                ? $reponse->assertRedirect(route('aide.show', 'agent'))
-                : $reponse->assertOk()->assertSee('Guide de l');
-            $this->actingAs($u)->get(route('aide.show', 'agent'))->assertOk();
+            $this->actingAs($u)->get(route('aide.index'))->assertOk()
+                ->assertSee(route('aide.show', 'agent'), false)
+                ->assertSee(route('aide.show', 'responsable'), false)
+                ->assertSee(route('aide.show', 'rh'), false)
+                ->assertSee(route('aide.show', 'administrateur'), false)
+                ->assertSee('Votre profil');
+            foreach (array_keys(AideController::GUIDES) as $guide) {
+                $this->actingAs($u)->get(route('aide.show', $guide))->assertOk()->assertSee('Tous les guides');
+            }
+            $this->actingAs($u)->get(route('aide.show', $sien))->assertOk();
         }
     }
 

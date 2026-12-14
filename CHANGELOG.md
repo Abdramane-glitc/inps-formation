@@ -19,10 +19,10 @@
   lancer `npm install` une fois). Sur les navigateurs récents, l'affichage est identique (vérifié écran par écran).
 - **Aide** : nouvelle entrée en bas du menu (et sous le nom de l'utilisateur). Chacun y lit le guide d'utilisation de son
   profil, avec sommaire, captures d'écran et bouton « Imprimer / PDF » ; la RH et l'Administrateur voient tous les guides.
-  Les guides sont des fichiers texte (`resources/guides/*.md`) modifiables sans toucher au code. Premier guide : l'agent
-  (fiche de profil comprise) ; les guides du responsable, de la RH et de l'administrateur suivront.
+  Les guides sont des fichiers texte (`resources/guides/*.md`) modifiables sans toucher au code. Quatre guides, avec
+  captures d'écran : agent (fiche de profil comprise), responsable de structure, RH, administrateur.
 - Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
-- **225 tests réussis** (2795 assertions).
+- **225 tests réussis** (2825 assertions).
 
 ## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
 
