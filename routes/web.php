@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SystemeController;
 use App\Http\Controllers\Admin\TexteController;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AideController;
 use App\Http\Controllers\ApresFormationController;
 use App\Http\Controllers\AttestationController;
 use App\Http\Controllers\Auth\ConnexionController;
@@ -66,6 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/tableau-de-bord', [TableauBordController::class, 'index'])->middleware('permission:tableau_bord.voir')->name('tableau-bord');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+
+    // 14/12/2026 : aide — guides d'utilisation par profil (ouverts à tout compte connecté)
+    Route::get('/aide', [AideController::class, 'index'])->name('aide.index');
+    Route::get('/aide/{guide}', [AideController::class, 'show'])->where('guide', '[a-z]+')->name('aide.show');
 
     Route::get('/recherche', [RechercheController::class, 'index'])->middleware('throttle:60,1')->name('recherche');
     Route::post('/notifications/{id}/lue', [NotificationController::class, 'lue'])->name('notifications.lue');

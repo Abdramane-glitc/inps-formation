@@ -134,6 +134,18 @@ Administration › Textes et libellés permet de changer des textes **sans touch
 Un champ vidé revient au texte d'origine. Chaque enregistrement est inscrit au journal (« Textes et libellés modifiés »).
 Les règles de fonctionnement (validations, calculs, droits) restent dans le code, volontairement.
 
+## 4 c. Aide : guides d'utilisation (14/12/2026)
+
+L'entrée **Aide** (en bas du menu, et sous le nom de l'utilisateur) affiche le guide de son profil : agent, responsable
+de structure, RH, administrateur. La RH et l'administrateur voient tous les guides. Chaque guide peut être imprimé
+(bouton « Imprimer / PDF »).
+
+- Chaque guide est un **fichier texte** au format Markdown : `resources/guides/agent.md`, `responsable.md`, `rh.md`,
+  `administrateur.md`. Pour corriger une phrase, on modifie ce fichier : aucun code à changer.
+- Les captures d'écran sont dans `public/images/aide/<guide>/` et s'insèrent par `![texte](images/aide/agent/connexion.png)`.
+- Un guide dont le fichier n'existe pas encore n'est pas proposé. Aujourd'hui : guide de l'agent.
+- Le libellé « Aide » se change dans **Textes et libellés** › Menu.
+
 ## 5. Référentiels
 
 **Structure de l'INPS (1.6.1).** Les directions et services peuvent être créés en une fois : Personnel › Importations ›

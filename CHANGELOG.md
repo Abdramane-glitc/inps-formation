@@ -17,8 +17,12 @@
   vise Safari 16.4 et plus. La compilation (`npm run build`) produit maintenant des styles lisibles aussi par Safari 13 et
   plus, Chrome et Edge 80 et plus, Firefox 78 et plus (`vite.config.js`, nouvelle dépendance `postcss-preset-env` :
   lancer `npm install` une fois). Sur les navigateurs récents, l'affichage est identique (vérifié écran par écran).
+- **Aide** : nouvelle entrée en bas du menu (et sous le nom de l'utilisateur). Chacun y lit le guide d'utilisation de son
+  profil, avec sommaire, captures d'écran et bouton « Imprimer / PDF » ; la RH et l'Administrateur voient tous les guides.
+  Les guides sont des fichiers texte (`resources/guides/*.md`) modifiables sans toucher au code. Premier guide : l'agent
+  (fiche de profil comprise) ; les guides du responsable, de la RH et de l'administrateur suivront.
 - Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
-- **220 tests réussis** (2767 assertions).
+- **225 tests réussis** (2795 assertions).
 
 ## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
 

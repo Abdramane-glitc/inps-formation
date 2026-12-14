@@ -363,6 +363,11 @@ document.querySelectorAll('[data-lignes]').forEach((bloc) => {
     });
 });
 
+// Bouton « Imprimer » (14/12/2026, guides de l'Aide) : la CSP interdit onclick, d'où ce branchement.
+document.querySelectorAll('[data-imprimer]').forEach((bouton) => {
+    bouton.addEventListener('click', () => window.print());
+});
+
 // Liste dont le choix recharge la page (ex. année du plan) : pas de script en ligne (CSP)
 document.addEventListener('change', (e) => {
     const s = e.target.closest('select[data-soumission-auto]');

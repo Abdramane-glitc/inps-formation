@@ -118,6 +118,13 @@
                 @endif
             @endforeach
         </nav>
+        {{-- 14/12/2026 : Aide, ouverte à tous les comptes --}}
+        <div class="border-t border-filet p-2">
+            @php $actifAide = request()->routeIs('aide.*'); @endphp
+            <a href="{{ route('aide.index') }}" class="lien-menu {{ $actifAide ? 'actif' : '' }}" title="{{ $M('aide') }}" @if ($actifAide) aria-current="page" @endif>
+                <x-icone nom="aide" class="h-[18px] w-[18px]" /><span class="libelle-menu">{{ $M('aide') }}</span>
+            </a>
+        </div>
         <div class="hidden lg:block border-t border-filet p-2">
             <button type="button" class="lien-menu w-full bouton-replier" data-menu-reduire aria-label="Réduire ou déployer le menu" title="Réduire le menu">
                 <x-icone nom="replier" class="h-[18px] w-[18px] transition-transform" /><span class="libelle-menu">Réduire le menu</span>
@@ -169,6 +176,7 @@
                         </div>
                         @if ($u->aPermission('espace.personnel'))<a href="{{ route('espace.index') }}"><x-icone nom="espace" class="h-4 w-4 text-encre-3" /> Mon espace</a>@endif
                         <a href="{{ route('mot-de-passe.edit') }}"><x-icone nom="cle" class="h-4 w-4 text-encre-3" /> Changer mon mot de passe</a>
+                        <a href="{{ route('aide.index') }}"><x-icone nom="aide" class="h-4 w-4 text-encre-3" /> {{ $M('aide') }}</a>
                         <form method="POST" action="{{ route('logout') }}" data-sans-chargement>
                             @csrf
                             <button type="submit"><x-icone nom="deconnexion" class="h-4 w-4 text-encre-3" /> Se déconnecter</button>
