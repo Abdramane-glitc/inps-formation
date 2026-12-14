@@ -1,6 +1,7 @@
 <x-layout :titre="$agent->nom_complet">
     <x-entete :titre="$agent->nom_complet" :sous-titre="'Matricule '.$agent->matricule">
         <a class="btn btn-secondaire" href="{{ route('agents.historique-pdf', $agent) }}">Historique (PDF)</a>
+        @if ($agent->ficheProfil && auth()->user()->aUneDesPermissions('profils.gerer', 'agents.voir_service'))<a class="btn btn-secondaire" href="{{ route('profils.show', $agent) }}">Fiche de profil</a>@endif
         @permission('utilisateurs.gerer')
             @if ($agent->actif)
                 @if (! $agent->user)

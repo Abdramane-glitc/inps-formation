@@ -210,6 +210,12 @@ Aucune migration. Nouveau dossier `inps-formation-1.7.1`, copie du `.env` et de 
 Aucune migration : même procédure que la 1.7.1 (nouveau dossier, copie du `.env` et de `storage\app\private`,
 `composer install && php artisan optimize:clear && php artisan serve`).
 
+## Mise à jour vers la version 2.8.0
+
+1. `php artisan inps:sauvegarde`, puis `git pull` (ou copie des fichiers).
+2. `php artisan migrate` (table `fiches_profil` et droit « fiches de profil » donné à la RH et à l'Administrateur).
+3. `npm run build` (nouveaux écrans), puis `php artisan optimize:clear`.
+
 ## Mise à jour vers la version 2.7.0
 
 1. **Sauvegarder** : `php artisan inps:sauvegarde` (la migration du 29/11/2026 supprime des tables sans usage ; leur contenu

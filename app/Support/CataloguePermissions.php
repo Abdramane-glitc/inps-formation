@@ -49,6 +49,8 @@ final class CataloguePermissions
         'diplomantes.gerer' => ['Formations', 'Enregistrer et suivre les formations diplômantes des agents (licence, master, doctorat…)', false],
         // 11/11/2026 : gestion des stages (service SFPPS)
         'stages.gerer' => ['Stages', 'Gérer les stages : demandes, programmes, rapports, évaluations et attestations de stage', false],
+        // 14/12/2026 : fiche individuelle de profil professionnel (remplie par l'agent, vérifiée par la RH)
+        'profils.gerer' => ['Personnel', 'Consulter toutes les fiches de profil professionnel, vérifier les diplômes et les exporter', true],
 
         // 1.9.0 : évaluations à chaud (RH, depuis les fiches papier) et à 3–6 mois (responsable de structure)
         'evaluations.gerer' => ['Évaluations', 'Vérifier en fin de formation que les participants ont compris, et suivre les évaluations à 3–6 mois', false],
@@ -98,7 +100,7 @@ final class CataloguePermissions
             'actions.voir', 'actions.gerer',
             'organismes.voir', 'organismes.gerer', 'organismes.contrats', 'inscriptions.gerer',
             'attestations.emettre', 'documents.confidentiels', 'rapports.voir',
-            'parametres.gerer', 'evaluations.gerer', 'diplomantes.gerer', 'stages.gerer',
+            'parametres.gerer', 'evaluations.gerer', 'diplomantes.gerer', 'stages.gerer', 'profils.gerer',
         ]],
         'chef_service' => ['Responsable de structure', 'Fait les demandes de formation de son service et suit les formations de ses agents.', [
             'agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid',

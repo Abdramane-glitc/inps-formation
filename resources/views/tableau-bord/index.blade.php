@@ -121,6 +121,18 @@
                     <p class="mt-2 text-xs"><a href="{{ route('diplomantes.index') }}">Voir les formations diplômantes</a></p>
                 </x-carte>
             @endisset
+            @isset($autres['profils'])
+                @php $pr = $autres['profils']; @endphp
+                <x-carte titre="Fiches de profil" icone="utilisateurs">
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-2"><dt class="{{ $pr['a_verifier'] ? 'text-alerte font-medium' : 'text-encre-2' }}">À vérifier</dt><dd class="font-semibold tabular-nums {{ $pr['a_verifier'] ? 'text-alerte' : '' }}">{{ $pr['a_verifier'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Vérifiées</dt><dd class="tabular-nums">{{ $pr['verifiees'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">En cours chez l'agent</dt><dd class="tabular-nums">{{ $pr['en_cours'] }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-encre-2">Pas encore remplies</dt><dd class="tabular-nums">{{ $pr['non_remplies'] }}</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs"><a href="{{ route('profils.index', $pr['a_verifier'] ? ['etat' => 'envoyee'] : []) }}">Voir les fiches</a></p>
+                </x-carte>
+            @endisset
         </section>
     @endif
 

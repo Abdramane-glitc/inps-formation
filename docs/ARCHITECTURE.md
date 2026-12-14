@@ -13,7 +13,7 @@
 
 | Dossier | Contenu |
 |---|---|
-| `app/Services` | **Règles métier** : `BesoinService` (demandes envoyées directement : envoyée → acceptée / refusée / à compléter → formation organisée ; année automatique), `ActionService` (formations : une action + une session créées ensemble, séances, reports, annulations, statut de l'action aligné sur celui de la session), `InscriptionService` (capacité, liste d'attente, chevauchements, remplacements), `AttestationService`, `ConvocationService`, `EvaluationService`, `AideDecisionService`, `AccesAgentService` (comptes des agents), `PlanService` / `PlanImportService` / `PlanExportService` (plan de formation annuel et sur 3 ans), `StageService` (stages et immersions : décision, rapport, évaluation, attestation), `DiplomanteImportService` / `DiplomanteExcelService` (formations diplômantes), `DocumentService`, `ImportService`, `IndicateurService`, `RapportService`, `ExportService`, `NotificationService`, `SauvegardeService`, `SuppressionService` (corbeille), `Audit`, `GenerateurReference` |
+| `app/Services` | **Règles métier** : `BesoinService` (demandes envoyées directement : envoyée → acceptée / refusée / à compléter → formation organisée ; année automatique), `ActionService` (formations : une action + une session créées ensemble, séances, reports, annulations, statut de l'action aligné sur celui de la session), `InscriptionService` (capacité, liste d'attente, chevauchements, remplacements), `AttestationService`, `ConvocationService`, `EvaluationService`, `AideDecisionService`, `AccesAgentService` (comptes des agents), `PlanService` / `PlanImportService` / `PlanExportService` (plan de formation annuel et sur 3 ans), `StageService` (stages et immersions : décision, rapport, évaluation, attestation), `FicheProfilService` (fiche de profil professionnel : envoi, vérification, renvoi), `DiplomanteImportService` / `DiplomanteExcelService` (formations diplômantes), `DocumentService`, `ImportService`, `IndicateurService`, `RapportService`, `ExportService`, `NotificationService`, `SauvegardeService`, `SuppressionService` (corbeille), `Audit`, `GenerateurReference` |
 | `app/Http/Controllers` | Contrôleurs minces : validation, autorisation, appel du service, réponse |
 | `app/Http/Requests` | Form Requests des formulaires complexes (agents, besoins, formations) |
 | `app/Http/Middleware` | `ExigerPermission` (contrôle d'accès par route), `VerifierCompteActif`, `EntetesSecurite` |
@@ -47,7 +47,7 @@ Les fiches « demande » et « formation » affichent le parcours et la **procha
 
 ## Contrôle d'accès
 
-- Tables `roles`, `permissions`, `permission_role`, `role_user`. 31 permissions regroupées par module ; **un seul rôle par compte** (11/11/2026).
+- Tables `roles`, `permissions`, `permission_role`, `role_user`. 32 permissions regroupées par module (`profils.gerer` ajoutée le 14/12/2026) ; **un seul rôle par compte** (11/11/2026).
   Rôles fournis : Administrateur (code technique `dsi`, verrouillé), Responsable RH (`responsable_drh`), Responsable de structure
   (`chef_service`), Agent (`agent`, comptes créés depuis Personnel). L'administrateur peut créer d'autres rôles.
 - Une permission non détenue = accès refusé. Chaque permission est aussi une « ability » Laravel (`@can('rapports.voir')`).

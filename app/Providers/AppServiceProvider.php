@@ -19,6 +19,7 @@ use App\Models\Domaine;
 use App\Models\EnvoiEmail;
 use App\Models\EvaluationAcquis;
 use App\Models\EvaluationImpact;
+use App\Models\FicheProfil;
 use App\Models\Formateur;
 use App\Models\FormationDiplomante;
 use App\Models\Import;
@@ -86,7 +87,7 @@ class AppServiceProvider extends ServiceProvider
             'session_changement' => SessionChangement::class, 'inscription_evenement' => InscriptionEvenement::class,
             'presence' => Presence::class,
             'attestation_intervenant' => AttestationIntervenant::class, 'diplomante' => FormationDiplomante::class, 'stage' => Stage::class,
-            'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class,
+            'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class, 'fiche_profil' => FicheProfil::class,
             'evaluation_acquis' => EvaluationAcquis::class,
             'evaluation_impact' => EvaluationImpact::class, 'import_ligne' => ImportLigne::class,
             'envoi_email' => EnvoiEmail::class, 'rappel' => RappelEnvoye::class, 'audit_log' => AuditLog::class,

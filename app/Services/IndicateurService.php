@@ -6,7 +6,9 @@ use App\Enums\StatutAction;
 use App\Enums\StatutBesoin;
 use App\Enums\StatutSession;
 use App\Models\ActionFormation;
+use App\Models\Agent;
 use App\Models\BesoinFormation;
+use App\Models\FicheProfil;
 use App\Models\FormationDiplomante;
 use App\Models\Inscription;
 use App\Models\Parametre;
@@ -177,6 +179,14 @@ class IndicateurService
             $r['diplomantes'] = ['en_cours' => (clone $en)->count(), 'suspendus' => FormationDiplomante::where('situation', 'suspendu')->count(),
                 'obtenus' => FormationDiplomante::where('situation', 'obtenu')->whereYear('date_obtention', $annee)->count(),
                 'cout' => (int) (clone $en)->sum('cout_total'), 'inps' => (int) (clone $en)->sum('prise_en_charge_inps')];
+        }
+        if ($u->aPermission('profils.gerer')) {
+            // 14/12/2026 : fiches de profil professionnel des agents actifs
+            $actifs = Agent::where('actif', true);
+            $parStatut = FicheProfil::whereIn('agent_id', (clone $actifs)->select('id'))->selectRaw('statut, COUNT(*) n')->groupBy('statut')->pluck('n', 'statut');
+            $r['profils'] = ['a_verifier' => (int) ($parStatut['envoyee'] ?? 0), 'verifiees' => (int) ($parStatut['verifiee'] ?? 0),
+                'en_cours' => (int) ($parStatut['brouillon'] ?? 0) + (int) ($parStatut['a_corriger'] ?? 0),
+                'non_remplies' => (clone $actifs)->doesntHave('ficheProfil')->count()];
         }
 
         return $r;

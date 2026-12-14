@@ -18,6 +18,7 @@ use App\Http\Controllers\ConvocationController;
 use App\Http\Controllers\DiplomanteController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EspaceAgentController;
+use App\Http\Controllers\FicheProfilController;
 use App\Http\Controllers\FormateurController;
 use App\Http\Controllers\FormationController;
 use App\Http\Controllers\IdentiteController;
@@ -74,6 +75,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/mon-espace', [EspaceAgentController::class, 'index'])->name('espace.index');
         // 28/10/2026 : l'agent ne télécharge plus son attestation (remise par la RH) ; il voit seulement qu'elle est délivrée
         Route::get('/mon-espace/convocations/{inscription}', [ConvocationController::class, 'agent'])->name('espace.convocation');
+        // 14/12/2026 : fiche individuelle de profil professionnel, remplie par l'agent
+        Route::get('/mon-espace/profil', [FicheProfilController::class, 'monProfil'])->name('espace.profil');
+        Route::put('/mon-espace/profil', [FicheProfilController::class, 'enregistrer'])->name('espace.profil.update');
+    });
+
+    // Fiches de profil professionnel (14/12/2026) : la RH voit tout, le responsable de structure ses agents (lecture seule)
+    Route::middleware('permission:profils.gerer|agents.voir_service')->group(function () {
+        Route::get('/fiches-profil', [FicheProfilController::class, 'index'])->name('profils.index');
+        Route::get('/fiches-profil/export', [FicheProfilController::class, 'export'])->middleware('permission:profils.gerer')->name('profils.export');
+        Route::get('/fiches-profil/{agent}', [FicheProfilController::class, 'show'])->name('profils.show');
+        Route::post('/fiches-profil/{agent}/verifier', [FicheProfilController::class, 'verifier'])->middleware('permission:profils.gerer')->name('profils.verifier');
+        Route::post('/fiches-profil/{agent}/renvoyer', [FicheProfilController::class, 'renvoyer'])->middleware('permission:profils.gerer')->name('profils.renvoyer');
     });
 
     // Accès des agents à l'application (2.3.0) — avant /agents/{agent}

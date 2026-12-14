@@ -20,16 +20,16 @@ Les tests utilisent `RefreshDatabase` (migrations rejouées sur base vierge, tra
 
 ## Résultats réels de la dernière exécution
 
-Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, MySQL 8.0.46, Laravel 13.37.0, PHPUnit 12.5.40.
+Date : 14/12/2026 (version 2.8.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, MySQL 8.0.46, Laravel 13.37.0, PHPUnit 12.5.40.
 
 | Indicateur | Valeur |
 |---|---|
-| Tests exécutés | **218** |
-| Réussis | **218** |
+| Tests exécutés | **220** |
+| Réussis | **220** |
 | Échoués | 0 |
 | En erreur | 0 |
 | Ignorés / non exécutés | 0 |
-| Assertions | 2671 |
+| Assertions | 2758 |
 | Durée | ≈ 100 s |
 
 | Fichier | Tests | Couverture fonctionnelle |
@@ -78,6 +78,7 @@ Date : 29/11/2026 (version 2.7.0) — Environnement : Ubuntu 24.04, PHP 8.3.6, M
 | `Feature/HistoriqueRappelsMessagerieTest` | 3 | Historique PDF complet d'un agent selon les droits ; rappels « immersion à clôturer », « rapport de stage en retard », « formations diplômantes à la rentrée » sans doublon ; e-mail d'essai (sans SMTP, avec serveur simulé, réservé à l'administrateur) |
 | `Feature/ListeFormationsTest` | 1 | Liste des formations classée selon les dates (à terminer, à venir, dates à fixer, passées), filtres compris |
 | `Feature/PagesErreurEtAgentTest` | 2 | Pages d'erreur en français (404, 403, 429) ; agent sans recherche générale ; « mot de passe oublié » à jour |
+| `Feature/FicheProfilTest` | 2 | Fiche de profil : brouillon, envoi contrôlé, notification RH, liste, filtre par compétence, export, avis par diplôme, vérification, mise à jour (avis gardés), renvoi avec commentaire ; cloisonnement agent / responsable / RH |
 
 ## Autres vérifications réellement exécutées
 

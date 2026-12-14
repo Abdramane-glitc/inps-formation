@@ -8,6 +8,18 @@
     @if (! $agent)
         <x-carte><p class="text-sm">Votre compte n'est associé à aucune fiche du référentiel du personnel. Contactez la Direction des ressources humaines.</p></x-carte>
     @else
+        {{-- 14/12/2026 : fiche individuelle de profil professionnel --}}
+        @php $profil = $agent->ficheProfil; @endphp
+        <div class="message {{ ! $profil || in_array($profil->statut, ['brouillon', 'a_corriger'], true) ? 'message-alerte' : 'message-info' }} mb-5">
+            <x-icone :nom="$profil && $profil->statut === 'verifiee' ? 'succes' : 'info'" class="h-5 w-5 flex-none" />
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 w-full">
+                <p class="flex-1 min-w-[14rem]"><strong>Ma fiche de profil professionnel</strong> —
+                    @if (! $profil) pas encore remplie. La DRH vous demande de décrire vos diplômes, votre parcours et vos besoins de formation.
+                    @else {{ $profil->libelleStatut() }}@if ($profil->statut === 'a_corriger') : la DRH vous demande une correction.@endif
+                    @endif</p>
+                <a class="btn {{ ! $profil || in_array($profil->statut, ['brouillon', 'a_corriger'], true) ? 'btn-primaire' : 'btn-secondaire' }} btn-petit" href="{{ route('espace.profil') }}">{{ $profil ? 'Ouvrir ma fiche' : 'Remplir ma fiche' }}</a>
+            </div>
+        </div>
         <x-carte titre="À venir" class="mb-5" sans-marge>
             @if ($aVenir->isEmpty())
                 <x-vide message="Aucune formation prévue pour vous en ce moment." />

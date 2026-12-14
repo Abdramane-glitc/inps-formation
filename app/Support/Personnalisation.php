@@ -85,7 +85,7 @@ class Personnalisation
         'tableau_bord' => 'Tableau de bord', 'accueil' => 'Accueil', 'espace' => 'Mon espace',
         'besoins' => 'Demandes', 'plan' => 'Plan de formation', 'formations' => 'Formations', 'evaluations' => 'Évaluations',
         'attestations' => 'Attestations', 'diplomantes' => 'Formations diplômantes', 'stages' => 'Stages',
-        'agents' => 'Personnel', 'imports' => 'Importations', 'organismes' => 'Organismes', 'formateurs' => 'Formateurs',
+        'agents' => 'Personnel', 'profils' => 'Fiches de profil', 'imports' => 'Importations', 'organismes' => 'Organismes', 'formateurs' => 'Formateurs',
         'rapports' => 'Rapports',
         'parametres' => 'Paramètres', 'textes' => 'Textes et libellés', 'referentiels' => 'Référentiels', 'utilisateurs' => 'Utilisateurs',
         'roles' => 'Rôles et droits', 'audit' => 'Journal d\'audit', 'systeme' => 'Sauvegardes', 'corbeille' => 'Corbeille',

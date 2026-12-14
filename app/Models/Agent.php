@@ -49,6 +49,12 @@ class Agent extends Model
         return $this->hasMany(FormationDiplomante::class);
     }
 
+    /** Fiche individuelle de profil professionnel (14/12/2026). */
+    public function ficheProfil(): HasOne
+    {
+        return $this->hasOne(FicheProfil::class);
+    }
+
     /** Immersions de l'agent (27/11/2026), les plus récentes d'abord. */
     public function immersions(): HasMany
     {

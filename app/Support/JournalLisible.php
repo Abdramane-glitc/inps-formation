@@ -21,7 +21,7 @@ final class JournalLisible
         'formations' => ['Formations, participants et plan annuel', ['action.', 'session.', 'inscription.', 'plan.']],
         'attestations' => ['Attestations', ['attestation.']],
         'stages' => ['Stages', ['stage.', 'export.stages']],
-        'personnel' => ['Personnel et importations', ['agent.', 'import.', 'export.agents', 'export.historique_agent']],
+        'personnel' => ['Personnel et importations', ['agent.', 'import.', 'export.agents', 'export.historique_agent', 'profil.', 'export.profils']],
         'comptes' => ['Comptes utilisateurs', ['utilisateur.']],
         'administration' => ['Administration (paramètres, sauvegardes, documents, organismes…)', ['parametres.', 'referentiel.', 'systeme.', 'audit.', 'migration.', 'document.', 'organisme.', 'formateur.', 'export.rapport', 'export.emargement', 'corbeille.']],
     ];
@@ -53,6 +53,8 @@ final class JournalLisible
         'document.depot' => 'Document déposé', 'document.retrait' => 'Document retiré', 'document.telechargement_confidentiel' => 'Document confidentiel ouvert',
         'export.rapport' => 'Rapport exporté', 'export.plan' => 'Plan annuel exporté', 'plan.ajout' => 'Ajout au plan annuel', 'plan.modification' => 'Plan annuel modifié', 'plan.retrait' => 'Retrait du plan annuel', 'plan.programmation' => 'Formation du plan programmée', 'plan.validation' => 'Plan annuel validé', 'besoin.inscription_plan' => 'Demande inscrite au plan', 'besoin.retrait_plan' => 'Demande retirée du plan', 'export.emargement' => 'Liste des participants imprimée', 'export.agents' => 'Personnel exporté',
         'export.historique_agent' => 'Historique d\'un agent imprimé', 'corbeille.restauration' => 'Élément restauré',
+        'profil.brouillon' => 'Fiche de profil enregistrée', 'profil.envoi' => 'Fiche de profil envoyée', 'profil.verification' => 'Fiche de profil vérifiée',
+        'profil.renvoi' => 'Fiche de profil renvoyée à l\'agent', 'export.profils' => 'Fiches de profil exportées',
     ];
 
     /** @return list<string> préfixes de la catégorie */

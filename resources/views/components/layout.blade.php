@@ -34,6 +34,7 @@
         ],
         $S('referentiels') => [
             [$M('agents'), 'agents.index', 'agents.*', $p('agents.voir_tous', 'agents.voir_service'), 'personnel'],
+            [$M('profils'), 'profils.index', 'profils.*', $p('profils.gerer', 'agents.voir_service'), 'utilisateurs'],
             [$M('imports'), 'imports.index', 'imports.*', $p('agents.importer'), 'importations'],
             [$M('organismes'), 'organismes.index', 'organismes.*', $p('organismes.voir'), 'organismes'],
             [$M('formateurs'), 'formateurs.index', 'formateurs.*', $p('organismes.voir'), 'formateurs'],

@@ -1,5 +1,16 @@
 # Historique des versions
 
+## [2.8.0] — 2026-12-14 — Fiche de profil professionnel
+
+- **Fiche individuelle de profil professionnel** (remplace le formulaire Google de la DRH) : l'agent la remplit dans
+  « Mon espace » (identification préremplie, diplômes reconnus et autres diplômes, parcours, formations continues,
+  compétences avec niveau, besoins de formation par priorité), l'enregistre en brouillon puis l'envoie.
+- La RH est prévenue à chaque envoi ; nouvelle page **Fiches de profil** (compteurs par état, filtres dont la compétence,
+  export Excel), avis sur chaque diplôme, « Fiche vérifiée » ou renvoi à l'agent avec un commentaire ; carré « Fiches de
+  profil » sur le tableau de bord. Le responsable de structure voit les fiches de ses agents en lecture seule.
+- Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
+- **220 tests réussis** (2758 assertions).
+
 ## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
 
 ### 29/11/2026

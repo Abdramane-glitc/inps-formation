@@ -1,7 +1,7 @@
 # Base de données
 
 MySQL 8.0, moteur InnoDB, jeu de caractères `utf8mb4_unicode_ci`. Schéma créé exclusivement par les migrations versionnées
-(`database/migrations`). 57 tables (version 2.7.0) dont 6 techniques Laravel (`migrations`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
+(`database/migrations`). 58 tables (version 2.8.0) dont 6 techniques Laravel (`migrations`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
 
 ## Diagramme des principales relations
 
@@ -255,3 +255,12 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   dans `storage/app/private/archives/tables-retirees-AAAAMMJJ/` (inclus dans les sauvegardes). Retour arrière impossible :
   restaurer une sauvegarde antérieure si nécessaire. Les paragraphes 1.3.0 à 1.5.0 ci-dessus décrivent l'état d'avant.
 - Paramètre `notifications.date_rentree_diplomantes` (MM-JJ, défaut 10-01) pour le rappel annuel des formations diplômantes.
+
+## Version 2.8.0 (14/12/2026) : fiche de profil professionnel
+
+- `fiches_profil` : une fiche par agent (`agent_id` unique, suppression en cascade avec l'agent), `statut`
+  (`brouillon` | `envoyee` | `a_corriger` | `verifiee`), identification déclarée (`localite`, `service_division`,
+  `categorie_grade`, `contact`, `date_entree_inps`, `date_prise_fonction`), listes en JSON (`diplomes` avec `rubrique`
+  reconnu/autre, `situation` et `avis` de la RH ; `experiences` ; `formations` ; `competences` avec `niveau` ; `besoins`),
+  `envoyee_le`, `commentaire_rh`, `verifiee_le`, `verifiee_par` (users, NULL à la suppression).
+- Permission `profils.gerer` donnée aux rôles Administrateur et RH.

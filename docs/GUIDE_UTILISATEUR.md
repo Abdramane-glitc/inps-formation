@@ -251,7 +251,26 @@ Il ne voit que « Mon espace » :
 - **À venir** : ses formations prévues (dates, horaires, lieu) et « Télécharger ma convocation » dès qu'il est convoqué ;
 - **Formations suivies et passées** : s'il a suivi chaque formation, et si son attestation est délivrée (« Délivrée — à retirer
   auprès de la RH ») ; depuis le 28/10/2026, il ne la télécharge plus lui-même.
-Il reçoit une notification à chaque convocation. En cas d'oubli du mot de passe, il demande un nouveau code à la RH.
+Il reçoit une notification à chaque convocation. En cas d'oubli du mot de passe, il demande un nouveau mot de passe
+provisoire au service informatique.
+
+## 9 a. Fiche de profil professionnel — 14/12/2026
+
+Remplace le formulaire Google « Fiche individuelle de profil professionnel » de la DRH.
+
+- **L'agent** : « Mon espace » › **Remplir ma fiche**. Identification préremplie (matricule, nom, fonction, direction, service),
+  puis localité, catégorie et grade, dates d'entrée et de prise de fonction ; diplômes reconnus par l'INPS et autres diplômes
+  (avec la situation de la demande de reconnaissance) ; parcours professionnel (poste actuel d'abord) ; formations continues
+  (celles suivies à l'INPS sont déjà affichées) ; compétences avec leur niveau ; besoins de formation par priorité.
+  « Enregistrer le brouillon » garde une fiche incomplète ; « Envoyer ma fiche à la DRH » exige la localité, au moins une
+  expérience, au moins une compétence avec son niveau, les détails de chaque diplôme et la case de confirmation.
+  Il peut mettre sa fiche à jour à tout moment : elle repart alors à la DRH.
+- **La RH** (droit « Consulter toutes les fiches de profil… ») : menu **Référentiels › Fiches de profil**. Compteurs par état
+  (à vérifier, à corriger, en cours de saisie, vérifiées, pas encore remplies), filtres (agent, compétence, état, direction),
+  **Exporter (Excel)**. Sur une fiche : un avis par diplôme (« Reconnu » / « Non reconnu »), puis **Fiche vérifiée** ; ou
+  **Renvoyer à l'agent** avec un commentaire. Une notification arrive à chaque envoi ; le tableau de bord affiche le carré
+  « Fiches de profil ».
+- **Le responsable de structure** voit les fiches des agents de sa structure, en lecture seule.
 
 ## 9 b. Formations diplômantes (RH) — version 2.5.0, suivi complet le 27/11/2026
 
