@@ -13,6 +13,10 @@
   avis diplôme par diplôme. Les fiches déjà remplies sont converties (migration `2026_12_14_000200`), rien n'est effacé.
 - Bouton **« + Ajouter un diplôme »** et **« + Ajouter une compétence »** : l'agent ajoute autant de lignes que nécessaire
   (20 diplômes et 30 compétences au plus) ; les besoins de formation restent limités à 3 priorités.
+- **Anciens navigateurs** (vieux iPad, anciens téléphones) : la mise en forme ne s'y appliquait presque pas, car Tailwind 4
+  vise Safari 16.4 et plus. La compilation (`npm run build`) produit maintenant des styles lisibles aussi par Safari 13 et
+  plus, Chrome et Edge 80 et plus, Firefox 78 et plus (`vite.config.js`, nouvelle dépendance `postcss-preset-env` :
+  lancer `npm install` une fois). Sur les navigateurs récents, l'affichage est identique (vérifié écran par écran).
 - Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
 - **220 tests réussis** (2767 assertions).
 
