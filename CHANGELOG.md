@@ -8,8 +8,11 @@
 - La RH est prévenue à chaque envoi ; nouvelle page **Fiches de profil** (compteurs par état, filtres dont la compétence,
   export Excel), avis sur chaque diplôme, « Fiche vérifiée » ou renvoi à l'agent avec un commentaire ; carré « Fiches de
   profil » sur le tableau de bord. Le responsable de structure voit les fiches de ses agents en lecture seule.
+- **Version simplifiée le jour même**, à la demande de la DRH : 4 parties (informations, diplômes en 4 cases, compétences
+  avec niveau, 3 besoins de formation), parcours en une case libre facultative ; la RH vérifie la fiche d'un clic, sans
+  avis diplôme par diplôme. Les fiches déjà remplies sont converties (migration `2026_12_14_000200`), rien n'est effacé.
 - Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
-- **220 tests réussis** (2758 assertions).
+- **220 tests réussis** (2762 assertions).
 
 ## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
 

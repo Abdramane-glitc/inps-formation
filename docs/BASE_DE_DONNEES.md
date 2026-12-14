@@ -264,3 +264,7 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   reconnu/autre, `situation` et `avis` de la RH ; `experiences` ; `formations` ; `competences` avec `niveau` ; `besoins`),
   `envoyee_le`, `commentaire_rh`, `verifiee_le`, `verifiee_par` (users, NULL à la suppression).
 - Permission `profils.gerer` donnée aux rôles Administrateur et RH.
+- Simplification du même jour (`2026_12_14_000200`) : colonne `parcours` (texte libre) ; diplômes réduits à `intitule`,
+  `niveau` (bac, bts_dut, licence, master, doctorat, autre), `annee`, `reconnaissance` (oui, non, en_cours), déduits des
+  anciennes données ; `competences` : `competence`, `niveau` ; `besoins` : trois formations souhaitées. Les colonnes de la
+  première version restent en base sans être saisies.

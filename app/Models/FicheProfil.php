@@ -9,14 +9,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Fiche individuelle de profil professionnel (14/12/2026), une par agent.
  * Remplie par l'agent dans « Mon espace » (brouillon, puis envoi), vérifiée par la RH (droit profils.gerer),
  * consultable en lecture seule par le responsable de la structure de l'agent.
+ * Version simplifiée (14/12/2026) : informations, diplômes, compétences, besoins de formation, parcours en texte libre.
+ * Les colonnes de la première version (dates, contact, formations continues…) restent en base, sans être saisies.
  */
 class FicheProfil extends Model
 {
     protected $table = 'fiches_profil';
 
     protected $fillable = [
-        'localite', 'service_division', 'categorie_grade', 'contact', 'date_entree_inps', 'date_prise_fonction',
-        'diplomes', 'experiences', 'formations', 'competences', 'besoins',
+        'localite', 'categorie_grade', 'parcours', 'diplomes', 'competences', 'besoins',
     ];
 
     /** État de la fiche : code => [libellé, couleur du badge]. « non remplie » = pas de fiche. */
@@ -27,30 +28,26 @@ class FicheProfil extends Model
         'verifiee' => ['Vérifiée', 'vert'],
     ];
 
-    /** Diplôme : déjà reconnu par l'INPS, ou autre diplôme (reconnaissance à demander). */
-    public const RUBRIQUES = ['reconnu' => 'Reconnu par l\'INPS', 'autre' => 'Autre diplôme'];
+    /** Niveau d'un diplôme (liste courte, version simplifiée du 14/12/2026). */
+    public const NIVEAUX_DIPLOME = ['bac' => 'BAC', 'bts_dut' => 'BTS / DUT', 'licence' => 'Licence', 'master' => 'Master', 'doctorat' => 'Doctorat', 'autre' => 'Autre'];
 
-    /** Situation de la demande de reconnaissance d'un « autre diplôme » (comme dans le formulaire de la DRH). */
-    public const SITUATIONS = ['en_cours' => 'Demande en cours', 'aucune' => 'Aucune demande déposée', 'autre' => 'Autre situation'];
-
-    /** Avis de la RH sur un diplôme. */
-    public const AVIS = ['reconnu' => 'Reconnu', 'non_reconnu' => 'Non reconnu'];
-
-    public const TYPES_COMPETENCE = ['professionnelle' => 'Professionnelle', 'numerique' => 'Numérique', 'linguistique' => 'Langue'];
+    /** Le diplôme est-il reconnu par l'INPS ? */
+    public const RECONNAISSANCES = ['oui' => 'Oui', 'non' => 'Non', 'en_cours' => 'Demande en cours'];
 
     public const NIVEAUX_COMPETENCE = ['debutant' => 'Débutant', 'autonome' => 'Autonome', 'avance' => 'Avancé'];
 
     /** Champs de chaque ligne des listes (les lignes vides sont ignorées à l'enregistrement). */
     public const LISTES = [
-        'diplomes' => ['rubrique', 'intitule', 'niveau', 'specialite', 'etablissement', 'pays', 'annee', 'reference', 'situation', 'avis'],
-        'experiences' => ['periode', 'organisme', 'poste', 'missions'],
-        'formations' => ['intitule', 'organisme', 'annee', 'duree', 'attestation'],
-        'competences' => ['competence', 'type', 'niveau', 'exemple'],
-        'besoins' => ['competence', 'tache'],
+        'diplomes' => ['intitule', 'niveau', 'annee', 'reconnaissance'],
+        'competences' => ['competence', 'niveau'],
+        'besoins' => ['competence'], // « formation souhaitée », par ordre de priorité
     ];
 
     /** Champ qui doit être rempli pour qu'une ligne compte. */
-    public const CHAMP_PRINCIPAL = ['diplomes' => 'intitule', 'experiences' => 'poste', 'formations' => 'intitule', 'competences' => 'competence', 'besoins' => 'competence'];
+    public const CHAMP_PRINCIPAL = ['diplomes' => 'intitule', 'competences' => 'competence', 'besoins' => 'competence'];
+
+    /** Nombre de besoins de formation demandés. */
+    public const BESOINS_MAX = 3;
 
     protected function casts(): array
     {
@@ -85,11 +82,5 @@ class FicheProfil extends Model
     public function lignes(string $liste): array
     {
         return array_values($this->{$liste} ?? []);
-    }
-
-    /** Diplômes d'une rubrique (« reconnu » ou « autre »), avec leur position dans la liste complète. */
-    public function diplomesDe(string $rubrique): array
-    {
-        return array_filter($this->lignes('diplomes'), fn ($d) => ($d['rubrique'] ?? 'autre') === $rubrique);
     }
 }

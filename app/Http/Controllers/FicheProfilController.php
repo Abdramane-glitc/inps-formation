@@ -27,7 +27,7 @@ class FicheProfilController extends Controller
     /** Lignes vides proposées en plus des lignes déjà remplies, et nombre minimal de lignes par liste. */
     public const LIGNES_EN_PLUS = 2;
 
-    public const LIGNES_MIN = ['reconnu' => 2, 'autre' => 2, 'experiences' => 3, 'formations' => 3, 'competences' => 4, 'besoins' => 3];
+    public const LIGNES_MIN = ['diplomes' => 3, 'competences' => 4];
 
     public function __construct(private FicheProfilService $fiches) {}
 
@@ -36,11 +36,9 @@ class FicheProfilController extends Controller
     {
         $agent = $r->user()->agent;
         abort_unless($agent, 404);
-        $fiche = FicheProfil::where('agent_id', $agent->id)->first() ?? new FicheProfil(['diplomes' => [], 'experiences' => [], 'formations' => [], 'competences' => [], 'besoins' => []]);
-        $formationsInps = $agent->inscriptions()->where('resultat', 'achevee')->with('session.action')->get()
-            ->sortByDesc(fn ($i) => $i->session->date_debut);
+        $fiche = FicheProfil::where('agent_id', $agent->id)->first() ?? new FicheProfil(['diplomes' => [], 'competences' => [], 'besoins' => []]);
 
-        return view('profils.saisie', compact('agent', 'fiche', 'formationsInps'));
+        return view('profils.saisie', compact('agent', 'fiche'));
     }
 
     public function enregistrer(Request $r): RedirectResponse
@@ -48,19 +46,15 @@ class FicheProfilController extends Controller
         $agent = $r->user()->agent;
         abort_unless($agent, 404);
         $d = $r->validate([
-            'localite' => ['nullable', 'string', 'max:120'], 'service_division' => ['nullable', 'string', 'max:190'],
-            'categorie_grade' => ['nullable', 'string', 'max:120'], 'contact' => ['nullable', 'string', 'max:190'],
-            'date_entree_inps' => ['nullable', 'date', 'before_or_equal:today'], 'date_prise_fonction' => ['nullable', 'date', 'before_or_equal:today'],
-            'diplomes' => ['nullable', 'array', 'max:30'], 'experiences' => ['nullable', 'array', 'max:30'], 'formations' => ['nullable', 'array', 'max:40'],
-            'competences' => ['nullable', 'array', 'max:40'], 'besoins' => ['nullable', 'array', 'max:20'],
-            'diplomes.*' => ['array'], 'experiences.*' => ['array'], 'formations.*' => ['array'], 'competences.*' => ['array'], 'besoins.*' => ['array'],
-            'diplomes.*.rubrique' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::RUBRIQUES))],
-            'diplomes.*.situation' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::SITUATIONS))],
-            'competences.*.type' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::TYPES_COMPETENCE))],
+            'localite' => ['nullable', 'string', 'max:120'], 'categorie_grade' => ['nullable', 'string', 'max:120'], 'parcours' => ['nullable', 'string', 'max:5000'],
+            'diplomes' => ['nullable', 'array', 'max:20'], 'competences' => ['nullable', 'array', 'max:30'], 'besoins' => ['nullable', 'array', 'max:'.FicheProfil::BESOINS_MAX],
+            'diplomes.*' => ['array'], 'competences.*' => ['array'], 'besoins.*' => ['array'],
+            'diplomes.*.intitule' => ['nullable', 'string', 'max:190'], 'diplomes.*.annee' => ['nullable', 'string', 'max:4'],
+            'diplomes.*.niveau' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::NIVEAUX_DIPLOME))],
+            'diplomes.*.reconnaissance' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::RECONNAISSANCES))],
+            'competences.*.competence' => ['nullable', 'string', 'max:190'],
             'competences.*.niveau' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::NIVEAUX_COMPETENCE))],
-            'formations.*.attestation' => ['nullable', 'in:oui,non'],
-            'diplomes.*.*' => ['nullable', 'string', 'max:2000'], 'experiences.*.*' => ['nullable', 'string', 'max:2000'], 'formations.*.*' => ['nullable', 'string', 'max:2000'],
-            'competences.*.*' => ['nullable', 'string', 'max:2000'], 'besoins.*.*' => ['nullable', 'string', 'max:2000'],
+            'besoins.*.competence' => ['nullable', 'string', 'max:190'],
             'confirmation' => ['nullable', 'boolean'],
             'action' => ['required', 'in:brouillon,envoyer'],
         ]);
@@ -96,18 +90,15 @@ class FicheProfilController extends Controller
     {
         $this->autoriser($r, $agent);
         $fiche = $agent->ficheProfil;
-        $formationsInps = $agent->inscriptions()->where('resultat', 'achevee')->with('session.action')->get()
-            ->sortByDesc(fn ($i) => $i->session->date_debut);
 
-        return view('profils.show', compact('agent', 'fiche', 'formationsInps'));
+        return view('profils.show', compact('agent', 'fiche'));
     }
 
     public function verifier(Request $r, Agent $agent): RedirectResponse
     {
         $fiche = $agent->ficheProfil;
         abort_unless($fiche, 404);
-        $d = $r->validate(['avis' => ['nullable', 'array'], 'avis.*' => ['nullable', 'in:'.implode(',', array_keys(FicheProfil::AVIS))]]);
-        $this->fiches->verifier($fiche, $d['avis'] ?? [], $r->user());
+        $this->fiches->verifier($fiche, $r->user());
 
         return redirect()->route('profils.show', $agent)->with('succes', 'Fiche vérifiée. L\'agent est prévenu.');
     }
@@ -132,26 +123,22 @@ class FicheProfilController extends Controller
         }
         $agents = $this->filtrer($this->agentsVisibles($r)->has('ficheProfil'), $f)->with(['ficheProfil', 'service', 'direction'])->orderBy('nom')->orderBy('prenom')->get();
         $joindre = fn (array $lignes, callable $f) => implode("\n", array_map($f, $lignes));
-        $diplome = fn ($d) => trim(($d['intitule'] ?? '').' — '.implode(', ', array_filter([$d['niveau'] ?? null, $d['specialite'] ?? null, $d['etablissement'] ?? null, $d['pays'] ?? null, $d['annee'] ?? null]))
-            .(! empty($d['reference']) ? ' — réf. '.$d['reference'] : '').(! empty($d['situation']) ? ' — '.(FicheProfil::SITUATIONS[$d['situation']] ?? '') : '')
-            .(! empty($d['avis']) ? ' — avis DRH : '.FicheProfil::AVIS[$d['avis']] : ''));
-        $lignes = $agents->map(function ($a) use ($joindre, $diplome) {
+        $lignes = $agents->map(function ($a) use ($joindre) {
             $p = $a->ficheProfil;
 
-            return [$a->matricule, $a->nom, $a->prenom, $a->direction?->nom, $a->service?->nom ?? $p->service_division, $a->fonction, $p->localite, $p->categorie_grade,
-                $p->date_entree_inps?->format('d/m/Y'), $p->date_prise_fonction?->format('d/m/Y'), $p->contact, $p->libelleStatut(), $p->envoyee_le?->format('d/m/Y'),
-                $joindre(array_values($p->diplomesDe('reconnu')), $diplome), $joindre(array_values($p->diplomesDe('autre')), $diplome),
-                $joindre($p->lignes('experiences'), fn ($e) => implode(' — ', array_filter([$e['periode'] ?? null, $e['organisme'] ?? null, $e['poste'] ?? null, $e['missions'] ?? null]))),
-                $joindre($p->lignes('formations'), fn ($e) => implode(' — ', array_filter([$e['intitule'] ?? null, $e['organisme'] ?? null, $e['annee'] ?? null, $e['duree'] ?? null, ($e['attestation'] ?? null) === 'oui' ? 'attestation obtenue' : null]))),
-                $joindre($p->lignes('competences'), fn ($e) => ($e['competence'] ?? '').' ('.(FicheProfil::NIVEAUX_COMPETENCE[$e['niveau'] ?? ''] ?? '?').')'.(! empty($e['exemple']) ? ' — '.$e['exemple'] : '')),
-                $joindre($p->lignes('besoins'), fn ($e) => ($e['competence'] ?? '').(! empty($e['tache']) ? ' — '.$e['tache'] : '')),
+            return [$a->matricule, $a->nom, $a->prenom, $a->direction?->nom, $a->service?->nom, $a->fonction, $p->localite, $p->categorie_grade,
+                $p->libelleStatut(), $p->envoyee_le?->format('d/m/Y'),
+                $joindre($p->lignes('diplomes'), fn ($d) => ($d['intitule'] ?? '').' — '.(FicheProfil::NIVEAUX_DIPLOME[$d['niveau'] ?? ''] ?? ($d['niveau'] ?? '?')).' — '.($d['annee'] ?? '?')
+                    .' — reconnu INPS : '.(FicheProfil::RECONNAISSANCES[$d['reconnaissance'] ?? ''] ?? '?')),
+                $joindre($p->lignes('competences'), fn ($c) => ($c['competence'] ?? '').' ('.(FicheProfil::NIVEAUX_COMPETENCE[$c['niveau'] ?? ''] ?? '?').')'),
+                $joindre($p->lignes('besoins'), fn ($b) => $b['competence'] ?? ''),
+                $p->parcours,
             ];
         })->all();
         Audit::enregistrer('export.profils', null, 'Export Excel de '.count($lignes).' fiche(s) de profil');
 
         return $export->excel('Fiches de profil professionnel', ['Matricule', 'Nom', 'Prénoms', 'Direction', 'Service', 'Fonction', 'Localité', 'Catégorie et grade',
-            'Entrée à l\'INPS', 'Prise de fonction', 'Contact', 'État', 'Envoyée le', 'Diplômes reconnus', 'Autres diplômes', 'Parcours professionnel',
-            'Formations continues', 'Compétences', 'Besoins de formation (par priorité)'], $lignes, 'fiches-profil-'.now()->format('Ymd'));
+            'État', 'Envoyée le', 'Diplômes', 'Compétences', 'Formations souhaitées (par priorité)', 'Parcours professionnel'], $lignes, 'fiches-profil-'.now()->format('Ymd'));
     }
 
     /** Agents actifs que le compte peut voir : tous avec profils.gerer, sinon ceux de sa structure. */

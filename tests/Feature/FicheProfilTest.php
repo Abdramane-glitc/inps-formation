@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Agent;
-use App\Models\FicheProfil;
 use App\Services\AccesAgentService;
 use Tests\TestCase;
 
@@ -24,15 +23,15 @@ class FicheProfilTest extends TestCase
     private function donneesCompletes(array $plus = []): array
     {
         return array_replace_recursive([
-            'localite' => 'Bamako', 'categorie_grade' => 'B2', 'date_entree_inps' => '2015-03-01',
+            'localite' => 'Bamako', 'categorie_grade' => 'B2',
             'diplomes' => [
-                ['rubrique' => 'reconnu', 'intitule' => 'Licence en gestion', 'niveau' => 'Licence', 'specialite' => 'Gestion', 'etablissement' => 'FSEG', 'pays' => 'Mali', 'annee' => '2012', 'reference' => 'REC-12'],
-                ['rubrique' => 'reconnu', 'intitule' => '', 'niveau' => ''], // ligne vide ignorée
-                ['rubrique' => 'autre', 'intitule' => 'Master RH', 'niveau' => 'Master', 'specialite' => 'Ressources humaines', 'etablissement' => 'USJPB', 'pays' => 'Mali', 'annee' => '2020', 'situation' => 'en_cours'],
+                ['intitule' => 'Licence en gestion', 'niveau' => 'licence', 'annee' => '2012', 'reconnaissance' => 'oui'],
+                ['intitule' => '', 'niveau' => ''], // ligne vide ignorée
+                ['intitule' => 'Master RH', 'niveau' => 'master', 'annee' => '2020', 'reconnaissance' => 'en_cours'],
             ],
-            'experiences' => [['periode' => 'depuis 2019', 'organisme' => 'INPS', 'poste' => 'Gestionnaire', 'missions' => 'Suivi des dossiers']],
-            'competences' => [['competence' => 'Comptabilité générale', 'type' => 'professionnelle', 'niveau' => 'avance', 'exemple' => 'Clôture annuelle'], ['competence' => '']],
-            'besoins' => [['competence' => 'Excel avancé', 'tache' => 'Tableaux de suivi']],
+            'competences' => [['competence' => 'Comptabilité générale', 'niveau' => 'avance'], ['competence' => '']],
+            'besoins' => [['competence' => 'Excel avancé'], ['competence' => ''], ['competence' => 'Anglais']],
+            'parcours' => "Depuis 2019 : gestionnaire à l'INPS",
             'confirmation' => '1', 'action' => 'envoyer',
         ], $plus);
     }
@@ -45,7 +44,8 @@ class FicheProfilTest extends TestCase
 
         // L'agent voit l'invitation dans « Mon espace » et ouvre sa fiche, préremplie avec ce qui est connu
         $this->actingAs($agent)->get(route('espace.index'))->assertOk()->assertSee('Ma fiche de profil professionnel')->assertSee('Remplir ma fiche');
-        $this->actingAs($agent)->get(route('espace.profil'))->assertOk()->assertSee('PRO-1')->assertSee('Gestionnaire')->assertSee('Diplômes reconnus par');
+        $this->actingAs($agent)->get(route('espace.profil'))->assertOk()->assertSee('PRO-1')->assertSee('Gestionnaire')->assertSee('Mes diplômes')->assertSee('Mes besoins de formation')
+            ->assertDontSee('Formations continues');
 
         // Brouillon incomplet : accepté, la RH n'est pas prévenue
         $this->actingAs($agent)->put(route('espace.profil.update'), ['localite' => '', 'action' => 'brouillon'])->assertRedirect(route('espace.profil'));
@@ -54,13 +54,18 @@ class FicheProfilTest extends TestCase
 
         // Envoi incomplet : refusé avec des messages clairs
         $this->actingAs($agent)->put(route('espace.profil.update'), ['action' => 'envoyer'])
-            ->assertSessionHasErrors(['localite', 'experiences', 'competences', 'confirmation']);
+            ->assertSessionHasErrors(['localite', 'competences', 'confirmation']);
+        // Diplôme sans niveau ni année : refusé
+        $this->actingAs($agent)->put(route('espace.profil.update'), $this->donneesCompletes(['diplomes' => [0 => ['niveau' => '', 'annee' => '']]]))
+            ->assertSessionHasErrors('diplomes');
         // Envoi complet : la RH est prévenue
         $this->actingAs($agent)->put(route('espace.profil.update'), $this->donneesCompletes())->assertRedirect(route('espace.profil'))->assertSessionHas('succes');
         $fiche = $a->fresh()->ficheProfil;
         $this->assertSame('envoyee', $fiche->statut);
         $this->assertCount(2, $fiche->diplomes, 'Les lignes vides sont ignorées.');
         $this->assertCount(1, $fiche->competences);
+        $this->assertSame(['Excel avancé', 'Anglais'], array_column($fiche->besoins, 'competence'));
+        $this->assertSame("Depuis 2019 : gestionnaire à l'INPS", $fiche->parcours);
         $this->assertSame('Nouvelle fiche de profil', $rh->fresh()->notifications()->first()->data['titre']);
 
         // RH : liste, compteur, fiche, export
@@ -68,23 +73,18 @@ class FicheProfilTest extends TestCase
         $this->actingAs($rh)->get(route('profils.index', ['competence' => 'comptabilité']))->assertOk()->assertSee('PRO-1');
         $this->actingAs($rh)->get(route('profils.index', ['competence' => 'plomberie']))->assertOk()->assertDontSee('PRO-1');
         $this->actingAs($rh)->get(route('tableau-bord'))->assertOk()->assertSee('Fiches de profil');
-        $this->actingAs($rh)->get(route('profils.show', $a))->assertOk()->assertSee('Licence en gestion')->assertSee('Master RH')->assertSee('Demande en cours')->assertSee('Fiche vérifiée');
+        $this->actingAs($rh)->get(route('profils.show', $a))->assertOk()->assertSee('Licence en gestion')->assertSee('Master RH')->assertSee('Demande en cours')->assertSee('Excel avancé')->assertSee('Fiche vérifiée');
         $this->actingAs($rh)->get(route('profils.export'))->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
-        // Vérification : un avis par diplôme obligatoire
-        $this->actingAs($rh)->post(route('profils.verifier', $a), ['avis' => [0 => 'reconnu']])->assertSessionHas('erreur');
-        $this->actingAs($rh)->post(route('profils.verifier', $a), ['avis' => [0 => 'reconnu', 1 => 'non_reconnu']])->assertSessionHas('succes');
-        $fiche = $fiche->fresh();
-        $this->assertSame('verifiee', $fiche->statut);
-        $this->assertSame(['reconnu', 'non_reconnu'], array_column($fiche->diplomes, 'avis'));
+        // Vérification
+        $this->actingAs($rh)->post(route('profils.verifier', $a))->assertSessionHas('succes');
+        $this->assertSame('verifiee', $fiche->fresh()->statut);
         $this->assertSame('Fiche de profil vérifiée', $agent->fresh()->notifications()->first()->data['titre']);
 
-        // L'agent met à jour sa fiche : l'avis sur le diplôme inchangé est gardé, la fiche redevient « À vérifier »
+        // L'agent met à jour sa fiche : elle redevient « À vérifier » et la RH est prévenue
         $this->actingAs($agent)->put(route('espace.profil.update'), $this->donneesCompletes(['diplomes' => [2 => ['annee' => '2021']]]))->assertSessionHas('succes');
-        $fiche = $fiche->fresh();
-        $this->assertSame('envoyee', $fiche->statut);
-        $this->assertSame(['reconnu', null], [$fiche->diplomes[0]['avis'] ?? null, $fiche->diplomes[1]['avis'] ?? null]);
-        $this->assertSame('Fiche de profil mise à jour', $rh->fresh()->notifications()->first()->data['titre']);
+        $this->assertSame('envoyee', $fiche->fresh()->statut);
+        $this->assertContains('Fiche de profil mise à jour', $rh->fresh()->notifications->pluck('data.titre'));
 
         // Renvoi à l'agent avec commentaire
         $this->actingAs($rh)->post(route('profils.renvoyer', $a), ['commentaire' => ''])->assertSessionHasErrors('commentaire');
@@ -110,11 +110,10 @@ class FicheProfilTest extends TestCase
         $this->actingAs($chef)->get(route('profils.index'))->assertOk()->assertSee('PRO-A')->assertDontSee('PRO-B')->assertDontSee('Exporter (Excel)');
         $this->actingAs($chef)->get(route('profils.show', $a1))->assertOk()->assertSee('Licence en gestion')->assertDontSee('Fiche vérifiée');
         $this->actingAs($chef)->get(route('profils.show', $a2))->assertForbidden();
-        $this->actingAs($chef)->post(route('profils.verifier', $a1), ['avis' => ['reconnu', 'reconnu']])->assertForbidden();
+        $this->actingAs($chef)->post(route('profils.verifier', $a1))->assertForbidden();
         $this->actingAs($chef)->get(route('profils.export'))->assertForbidden();
 
-        // L'avis de la RH ne peut pas être envoyé par l'agent lui-même
-        $this->actingAs($a1->user)->put(route('espace.profil.update'), $this->donneesCompletes(['diplomes' => [0 => ['avis' => 'reconnu']]]));
-        $this->assertArrayNotHasKey('avis', FicheProfil::where('agent_id', $a1->id)->first()->diplomes[0]);
+        // Plus de 3 besoins : refusé
+        $this->actingAs($a1->user)->put(route('espace.profil.update'), $this->donneesCompletes(['besoins' => [3 => ['competence' => 'Quatrième']]]))->assertSessionHasErrors('besoins');
     }
 }

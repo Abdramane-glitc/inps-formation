@@ -254,22 +254,25 @@ Il ne voit que « Mon espace » :
 Il reçoit une notification à chaque convocation. En cas d'oubli du mot de passe, il demande un nouveau mot de passe
 provisoire au service informatique.
 
-## 9 a. Fiche de profil professionnel — 14/12/2026
+## 9 a. Fiche de profil professionnel — 14/12/2026 (version simplifiée)
 
-Remplace le formulaire Google « Fiche individuelle de profil professionnel » de la DRH.
+Remplace le formulaire Google « Fiche individuelle de profil professionnel » de la DRH. Quatre parties :
 
-- **L'agent** : « Mon espace » › **Remplir ma fiche**. Identification préremplie (matricule, nom, fonction, direction, service),
-  puis localité, catégorie et grade, dates d'entrée et de prise de fonction ; diplômes reconnus par l'INPS et autres diplômes
-  (avec la situation de la demande de reconnaissance) ; parcours professionnel (poste actuel d'abord) ; formations continues
-  (celles suivies à l'INPS sont déjà affichées) ; compétences avec leur niveau ; besoins de formation par priorité.
-  « Enregistrer le brouillon » garde une fiche incomplète ; « Envoyer ma fiche à la DRH » exige la localité, au moins une
-  expérience, au moins une compétence avec son niveau, les détails de chaque diplôme et la case de confirmation.
-  Il peut mettre sa fiche à jour à tout moment : elle repart alors à la DRH.
-- **La RH** (droit « Consulter toutes les fiches de profil… ») : menu **Référentiels › Fiches de profil**. Compteurs par état
-  (à vérifier, à corriger, en cours de saisie, vérifiées, pas encore remplies), filtres (agent, compétence, état, direction),
-  **Exporter (Excel)**. Sur une fiche : un avis par diplôme (« Reconnu » / « Non reconnu »), puis **Fiche vérifiée** ; ou
-  **Renvoyer à l'agent** avec un commentaire. Une notification arrive à chaque envoi ; le tableau de bord affiche le carré
-  « Fiches de profil ».
+1. **Mes informations** : matricule, nom, fonction, direction et service déjà remplis ; l'agent ajoute sa **localité** et sa
+   **catégorie / grade**.
+2. **Mes diplômes** : une ligne par diplôme — intitulé, niveau (BAC, BTS / DUT, Licence, Master, Doctorat, Autre), année,
+   reconnu par l'INPS (Oui / Non / Demande en cours).
+3. **Mes compétences** : une ligne par compétence, avec le niveau (Débutant / Autonome / Avancé).
+4. **Mes besoins de formation** : trois priorités au plus, et le **parcours professionnel** en texte libre (facultatif).
+
+« Enregistrer sans envoyer » garde une fiche incomplète. « Envoyer ma fiche à la DRH » exige la localité, au moins une
+compétence avec son niveau, le niveau, l'année et la reconnaissance de chaque diplôme, et la case de confirmation.
+L'agent peut mettre sa fiche à jour à tout moment : elle repart alors à la DRH.
+
+- **La RH** (droit « Consulter toutes les fiches de profil… ») : menu **Référentiels › Fiches de profil** — compteurs par
+  état, filtres (agent, compétence, état, direction), **Exporter (Excel)**. Sur une fiche : **Fiche vérifiée**, ou
+  **Renvoyer à l'agent** avec un commentaire. Une notification arrive à chaque envoi ; carré « Fiches de profil » sur le
+  tableau de bord.
 - **Le responsable de structure** voit les fiches des agents de sa structure, en lecture seule.
 
 ## 9 b. Formations diplômantes (RH) — version 2.5.0, suivi complet le 27/11/2026
