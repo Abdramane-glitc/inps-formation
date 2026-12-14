@@ -776,7 +776,7 @@ Les points clés :
 
 - **`Model::preventSilentlyDiscardingAttributes`** : en développement, si du code tente de remplir un champ non autorisé (absent de `$fillable`), Laravel lève une erreur au lieu de l'ignorer silencieusement. Cela aide à détecter les erreurs pendant le développement.
 - **`Relation::enforceMorphMap`** : pour les tables « polymorphes » (`documents`, `decisions`, `notifications`, `audit_logs`), la colonne de type stocke un alias court et stable (`besoin`, `session`, `diplomante`…) plutôt que le nom complet de la classe PHP. Renommer une classe ne casse donc pas les données. Depuis la 1.7.1, **tous** les modèles y figurent : un modèle absent de la liste faisait échouer l'écriture dans le journal (« Aucune morph map définie… »). Tout nouveau modèle doit y être ajouté.
-- **`Password::defaults`** : la politique de mot de passe (12 caractères minimum par défaut, lettres majuscules et minuscules, chiffres, symboles). Elle est réutilisée partout avec `RegleMotDePasse::defaults()`.
+- **`Password::defaults`** : la politique de mot de passe (8 caractères minimum par défaut, avec au moins une lettre et un chiffre). Elle est réutilisée partout avec `RegleMotDePasse::defaults()`.
 - **`RateLimiter::for('connexion', …)`** : 5 tentatives par minute par couple identifiant (e-mail ou matricule) + adresse IP, et 30 par minute par adresse IP. C'est cette règle qui produit le message « Trop de tentatives ». `activation` (2.4.0) limite l'activation des comptes d'agents à 10 essais par minute et par poste, en plus des 5 essais par code.
 - **`Gate::after`** : branche le système de permissions maison sur le système d'autorisation de Laravel. Grâce à lui, `$user->can('rapports.voir')` et la directive Blade `@can('rapports.voir')` fonctionnent avec les droits effectifs du compte (profil et droits personnalisés).
 - **`Blade::if('permission', …)`** : crée la directive `@permission('code') … @endpermission` utilisée dans les vues pour afficher un bouton seulement si l'utilisateur a le droit.
@@ -8274,7 +8274,7 @@ Pour chaque scène : ce qui est affiché, puis le texte exact de la narration. C
 
 **Scène 06** · Code — `app/Providers/AppServiceProvider.php#L57-L80` · *Brancher les permissions sur Laravel*
 
-> Dans le fournisseur de services AppServiceProvider, plusieurs réglages globaux de sécurité. La politique de mot de passe : douze caractères minimum, majuscules, minuscules, chiffres et symboles. La limitation des tentatives de connexion. Gate after branche les permissions de la base sur le système d'autorisation de Laravel : c'est ce qui fait fonctionner la directive arobase can dans les vues. Et la directive arobase permission, créée ici, affiche un bouton seulement si l'utilisateur détient la permission.
+> Dans le fournisseur de services AppServiceProvider, plusieurs réglages globaux de sécurité. La politique de mot de passe : huit caractères minimum, avec au moins une lettre et un chiffre. La limitation des tentatives de connexion. Gate after branche les permissions de la base sur le système d'autorisation de Laravel : c'est ce qui fait fonctionner la directive arobase can dans les vues. Et la directive arobase permission, créée ici, affiche un bouton seulement si l'utilisateur détient la permission.
 
 **Scène 07** · Démonstration — compte `demo.admin_technique@exemple.invalid` ; pages : `/administration/roles`, `/administration/audit`
 

@@ -21,7 +21,7 @@ avec le bouton correspondant.
 
 - Identifiant : adresse e-mail professionnelle. Après 5 tentatives erronées en une minute, la connexion est temporairement bloquée.
 - Session fermée automatiquement après 30 minutes d'inactivité (valeur paramétrable) et à la fermeture du navigateur.
-- « Mot de passe » (en haut à droite) : changement du mot de passe (12 caractères minimum, majuscule, minuscule, chiffre, caractère spécial).
+- « Mot de passe » (en haut à droite) : changement du mot de passe (8 caractères minimum, avec au moins une lettre et un chiffre).
 - **Première connexion** : saisir son identifiant et le **mot de passe provisoire de 6 chiffres** remis par le service
   informatique ; l'application demande aussitôt de choisir son mot de passe (8 caractères, au moins une lettre et un chiffre).
 - « Mot de passe oublié » : lien par e-mail si un serveur de messagerie est configuré ; sinon, s'adresser à l'administrateur.

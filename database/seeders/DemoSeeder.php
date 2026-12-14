@@ -37,8 +37,8 @@ class DemoSeeder extends Seeder
             throw new RuntimeException('Le jeu de démonstration est interdit en production.');
         }
         $mdp = (string) config('inps.demo_mot_de_passe'); // via config : env() renvoie null après « php artisan optimize »
-        if (! $mdp || strlen($mdp) < 12) {
-            throw new RuntimeException('Définissez DEMO_PASSWORD (12 caractères minimum, majuscule, minuscule, chiffre, symbole) avant de charger la démonstration.');
+        if (! $mdp || strlen($mdp) < (int) config('inps.securite.mot_de_passe_longueur', 8)) {
+            throw new RuntimeException('Définissez DEMO_PASSWORD (8 caractères minimum, avec au moins une lettre et un chiffre) avant de charger la démonstration.');
         }
         if (Agent::where('matricule', 'like', 'DEMO%')->exists()) {
             $this->command?->warn('Données de démonstration déjà présentes : rien à faire.');

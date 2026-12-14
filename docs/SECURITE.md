@@ -9,7 +9,7 @@ ainsi qu'un contrôle de sécurité indépendant avant la mise en production.
 | Mesure | Mise en œuvre |
 |---|---|
 | Authentification native Laravel | `ConnexionController`, mots de passe hachés bcrypt (12 tours en production) |
-| Politique de mot de passe | 12 caractères minimum (`PASSWORD_MIN_LENGTH`), majuscule, minuscule, chiffre, symbole ; contrôle des mots de passe compromis activable (`PASSWORD_CHECK_PWNED`, nécessite Internet) |
+| Politique de mot de passe | 8 caractères minimum (`PASSWORD_MIN_LENGTH`, jamais moins de 8), au moins une lettre et un chiffre (règle allégée ; avant : 12 caractères avec majuscule, minuscule, chiffre et symbole) ; contrôle des mots de passe compromis activable (`PASSWORD_CHECK_PWNED`, nécessite Internet) |
 | Limitation des tentatives | 5 par minute par couple e-mail/IP, 30 par minute par IP (`LOGIN_MAX_ATTEMPTS`) ; 3 demandes de réinitialisation par minute |
 | Fixation de session | Régénération de l'identifiant à la connexion ; invalidation à la déconnexion |
 | Sessions | Stockées en base, **chiffrées**, expiration après 30 min d'inactivité et à la fermeture du navigateur, cookies `HttpOnly`, `SameSite=Lax`, `Secure` en production |

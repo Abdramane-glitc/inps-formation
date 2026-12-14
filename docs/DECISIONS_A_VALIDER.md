@@ -38,7 +38,7 @@ Chaque point ci-dessous doit être confirmé (ou corrigé dans l'application) pa
 | 18 | Données minimales du personnel collectées | Matricule, nom, prénom, direction, service, fonction, statut, coordonnées pro facultatives | — | |
 | 19 | Délais des rappels (formation à venir, bilan annuel) | 7 j, 15 janvier | Paramètres → Notifications | |
 | 20 | Notifications par e-mail et serveur SMTP | Désactivées (notifications internes uniquement) | `.env` + Paramètres → Notifications | |
-| 21 | Politique de mots de passe et durée d'inactivité de session | 12 caractères complexes ; 30 min | `.env` (`PASSWORD_MIN_LENGTH`, `SESSION_LIFETIME`) | |
+| 21 | Politique de mots de passe et durée d'inactivité de session | 8 caractères, lettres et chiffres (allégé ; d'abord 12 caractères complexes) ; 30 min | `.env` (`PASSWORD_MIN_LENGTH`, `SESSION_LIFETIME`) | |
 | 22 | Taille maximale et formats des pièces jointes | 10 Mo ; PDF, images, Word, Excel, OpenDocument, CSV | Paramètres → Exports ; `DocumentService` | |
 | 23 | Fréquence, rétention et copie hors site des sauvegardes | Quotidienne, 14 archives, copie hors site à organiser | `.env`, cron | |
 | 24 | Accès des responsables de structure aux agents de leur service | Autorisé (consultation) | Profils et droits | |
