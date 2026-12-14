@@ -45,7 +45,8 @@ class FicheProfilTest extends TestCase
         // L'agent voit l'invitation dans « Mon espace » et ouvre sa fiche, préremplie avec ce qui est connu
         $this->actingAs($agent)->get(route('espace.index'))->assertOk()->assertSee('Ma fiche de profil professionnel')->assertSee('Remplir ma fiche');
         $this->actingAs($agent)->get(route('espace.profil'))->assertOk()->assertSee('PRO-1')->assertSee('Gestionnaire')->assertSee('Mes diplômes')->assertSee('Mes besoins de formation')
-            ->assertDontSee('Formations continues');
+            ->assertDontSee('Formations continues')
+            ->assertSee('+ Ajouter un diplôme')->assertSee('+ Ajouter une compétence')->assertSee('diplomes[__N__][intitule]', false);
 
         // Brouillon incomplet : accepté, la RH n'est pas prévenue
         $this->actingAs($agent)->put(route('espace.profil.update'), ['localite' => '', 'action' => 'brouillon'])->assertRedirect(route('espace.profil'));
@@ -113,6 +114,9 @@ class FicheProfilTest extends TestCase
         $this->actingAs($chef)->post(route('profils.verifier', $a1))->assertForbidden();
         $this->actingAs($chef)->get(route('profils.export'))->assertForbidden();
 
+        // Ligne ajoutée avec « + Ajouter » (numéro élevé) : enregistrée comme les autres
+        $this->actingAs($a1->user)->put(route('espace.profil.update'), $this->donneesCompletes(['diplomes' => [7 => ['intitule' => 'Certificat', 'niveau' => 'autre', 'annee' => '2019', 'reconnaissance' => 'non']]]))->assertSessionHas('succes');
+        $this->assertSame('Certificat', collect($a1->fresh()->ficheProfil->diplomes)->last()['intitule']);
         // Plus de 3 besoins : refusé
         $this->actingAs($a1->user)->put(route('espace.profil.update'), $this->donneesCompletes(['besoins' => [3 => ['competence' => 'Quatrième']]]))->assertSessionHasErrors('besoins');
     }

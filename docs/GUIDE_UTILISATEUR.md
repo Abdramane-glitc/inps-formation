@@ -263,6 +263,7 @@ Remplace le formulaire Google « Fiche individuelle de profil professionnel » d
 2. **Mes diplômes** : une ligne par diplôme — intitulé, niveau (BAC, BTS / DUT, Licence, Master, Doctorat, Autre), année,
    reconnu par l'INPS (Oui / Non / Demande en cours).
 3. **Mes compétences** : une ligne par compétence, avec le niveau (Débutant / Autonome / Avancé).
+   Pour les diplômes et les compétences, le bouton **« + Ajouter »** ajoute une ligne ; les lignes laissées vides sont ignorées.
 4. **Mes besoins de formation** : trois priorités au plus, et le **parcours professionnel** en texte libre (facultatif).
 
 « Enregistrer sans envoyer » garde une fiche incomplète. « Envoyer ma fiche à la DRH » exige la localité, au moins une

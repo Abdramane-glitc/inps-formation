@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class FicheProfilController extends Controller
 {
     /** Lignes vides proposées en plus des lignes déjà remplies, et nombre minimal de lignes par liste. */
-    public const LIGNES_EN_PLUS = 2;
+    public const LIGNES_EN_PLUS = 1;
 
     public const LIGNES_MIN = ['diplomes' => 3, 'competences' => 4];
 

@@ -7,6 +7,9 @@
     $besoins = $fiche->lignes('besoins');
     $nbDiplomes = max(count($diplomes) + C::LIGNES_EN_PLUS, C::LIGNES_MIN['diplomes']);
     $nbCompetences = max(count($competences) + C::LIGNES_EN_PLUS, C::LIGNES_MIN['competences']);
+    // Une ligne de diplôme ou de compétence ; $i = numéro, ou « __N__ » dans le modèle copié par « + Ajouter » (app.js)
+    $ligneDiplome = fn ($i, array $d = []) => view('profils._ligne-diplome', ['i' => $i, 'd' => $d]);
+    $ligneCompetence = fn ($i, array $c = []) => view('profils._ligne-competence', ['i' => $i, 'c' => $c]);
 @endphp
 <x-layout titre="Ma fiche de profil">
     <x-entete titre="Ma fiche de profil professionnel"
@@ -45,32 +48,26 @@
         </x-carte>
 
         <x-carte titre="2. Mes diplômes">
-            <p class="aide mb-3">Une ligne par diplôme. Laissez les lignes vides si vous n'en avez pas besoin.</p>
+            <p class="aide mb-3">Une ligne par diplôme. Les lignes laissées vides sont ignorées.</p>
             @error('diplomes')<p class="text-erreur text-sm mb-3">{{ $message }}</p>@enderror
-            <div class="space-y-3">
-                @for ($i = 0; $i < $nbDiplomes; $i++)
-                    @php $d = $diplomes[$i] ?? []; $k = 'diplomes['.$i.']'; @endphp
-                    <div class="grid gap-3 md:grid-cols-[2fr_1fr_0.7fr_1.2fr] rounded-md border border-filet p-3">
-                        <x-champ :nom="$k.'[intitule]'" libelle="Intitulé du diplôme" :valeur="$d['intitule'] ?? null" />
-                        <x-champ :nom="$k.'[niveau]'" libelle="Niveau" type="select" :valeur="$d['niveau'] ?? null" :options="F::NIVEAUX_DIPLOME" vide="—" />
-                        <x-champ :nom="$k.'[annee]'" libelle="Année" :valeur="$d['annee'] ?? null" :attrs="['inputmode' => 'numeric', 'maxlength' => 4]" />
-                        <x-champ :nom="$k.'[reconnaissance]'" libelle="Reconnu par l'INPS ?" type="select" :valeur="$d['reconnaissance'] ?? null" :options="F::RECONNAISSANCES" vide="—" />
-                    </div>
-                @endfor
+            <div data-lignes data-max="20" data-suivant="{{ $nbDiplomes }}">
+                <div class="space-y-3" data-liste-lignes>
+                    @for ($i = 0; $i < $nbDiplomes; $i++){!! $ligneDiplome($i, $diplomes[$i] ?? []) !!}@endfor
+                </div>
+                <template data-modele-ligne>{!! $ligneDiplome('__N__') !!}</template>
+                <button type="button" class="btn btn-secondaire btn-petit mt-3" data-ajouter-ligne>+ Ajouter un diplôme</button>
             </div>
         </x-carte>
 
         <x-carte titre="3. Mes compétences">
             <p class="aide mb-3">Exemples : Excel, rédaction de courriers, comptabilité, anglais…</p>
             @error('competences')<p class="text-erreur text-sm mb-3">{{ $message }}</p>@enderror
-            <div class="grid gap-3 md:grid-cols-2">
-                @for ($i = 0; $i < $nbCompetences; $i++)
-                    @php $c = $competences[$i] ?? []; $k = 'competences['.$i.']'; @endphp
-                    <div class="grid gap-3 grid-cols-[2fr_1fr] rounded-md border border-filet p-3">
-                        <x-champ :nom="$k.'[competence]'" libelle="Compétence" :valeur="$c['competence'] ?? null" />
-                        <x-champ :nom="$k.'[niveau]'" libelle="Niveau" type="select" :valeur="$c['niveau'] ?? null" :options="F::NIVEAUX_COMPETENCE" vide="—" />
-                    </div>
-                @endfor
+            <div data-lignes data-max="30" data-suivant="{{ $nbCompetences }}">
+                <div class="grid gap-3 md:grid-cols-2" data-liste-lignes>
+                    @for ($i = 0; $i < $nbCompetences; $i++){!! $ligneCompetence($i, $competences[$i] ?? []) !!}@endfor
+                </div>
+                <template data-modele-ligne>{!! $ligneCompetence('__N__') !!}</template>
+                <button type="button" class="btn btn-secondaire btn-petit mt-3" data-ajouter-ligne>+ Ajouter une compétence</button>
             </div>
         </x-carte>
 

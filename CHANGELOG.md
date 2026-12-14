@@ -11,8 +11,10 @@
 - **Version simplifiée le jour même**, à la demande de la DRH : 4 parties (informations, diplômes en 4 cases, compétences
   avec niveau, 3 besoins de formation), parcours en une case libre facultative ; la RH vérifie la fiche d'un clic, sans
   avis diplôme par diplôme. Les fiches déjà remplies sont converties (migration `2026_12_14_000200`), rien n'est effacé.
+- Bouton **« + Ajouter un diplôme »** et **« + Ajouter une compétence »** : l'agent ajoute autant de lignes que nécessaire
+  (20 diplômes et 30 compétences au plus) ; les besoins de formation restent limités à 3 priorités.
 - Nouveau droit `profils.gerer` (RH et Administrateur), nouvelle table `fiches_profil` (migration `2026_12_14_000100`).
-- **220 tests réussis** (2762 assertions).
+- **220 tests réussis** (2767 assertions).
 
 ## [2.7.0] — 2026-11-29 — Structures de direction, immersions, diplômantes, accueil du responsable
 

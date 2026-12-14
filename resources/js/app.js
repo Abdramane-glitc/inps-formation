@@ -341,6 +341,28 @@ document.querySelectorAll('select[data-services-de]').forEach((srv) => {
     });
 });
 
+// Lignes répétables (14/12/2026, fiche de profil) : « + Ajouter » copie le modèle <template data-modele-ligne>
+// en remplaçant __N__ par le numéro suivant, sans enregistrer la page. data-max : nombre de lignes au plus.
+document.querySelectorAll('[data-lignes]').forEach((bloc) => {
+    const liste = bloc.querySelector('[data-liste-lignes]');
+    const modele = bloc.querySelector('template[data-modele-ligne]');
+    const bouton = bloc.querySelector('[data-ajouter-ligne]');
+    if (!liste || !modele || !bouton) return;
+    const max = Number(bloc.dataset.max || 50);
+    let suivant = Number(bloc.dataset.suivant || liste.children.length);
+    const majBouton = () => { bouton.hidden = liste.children.length >= max; };
+    majBouton();
+    bouton.addEventListener('click', () => {
+        if (liste.children.length >= max) return;
+        const html = modele.innerHTML.replaceAll('__N__', String(suivant));
+        suivant += 1;
+        liste.insertAdjacentHTML('beforeend', html);
+        const ligne = liste.lastElementChild;
+        ligne?.querySelector('input, select, textarea')?.focus();
+        majBouton();
+    });
+});
+
 // Liste dont le choix recharge la page (ex. année du plan) : pas de script en ligne (CSP)
 document.addEventListener('change', (e) => {
     const s = e.target.closest('select[data-soumission-auto]');
