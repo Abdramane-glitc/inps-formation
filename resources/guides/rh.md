@@ -120,7 +120,14 @@ Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS mis à la dis
 
 ![Gérer la bibliothèque : brouillons, publiés, archivés, supprimés](images/aide/rh/bibliotheque-gestion.png)
 
-**Gérer les documents** : bouton **« Gérer la bibliothèque »**, avec quatre onglets.
+**Propositions des responsables de structure** : un chef de service peut **proposer** un document. Vous recevez une notification, et la proposition apparaît dans l'onglet **Propositions** de « Gérer la bibliothèque ». Ouvrez-la, corrigez ses informations si besoin (**« Modifier »**), puis :
+
+- **« Publier »** : le document est visible par tout le personnel, et le responsable est prévenu ;
+- **« Refuser »** : indiquez le motif ; il est envoyé au responsable. Le document reste dans l'onglet **Refusés**.
+
+Seuls les documents validés par l'INPS doivent être publiés.
+
+**Gérer les documents** : bouton **« Gérer la bibliothèque »**, avec les onglets Propositions, Brouillons, Publiés, Archivés, Refusés et Supprimés.
 
 - **Modifier** : corrigez les informations, ou choisissez un nouveau fichier pour **remplacer** l'ancien (nouvelle édition d'un guide). L'ancienne version est gardée, mais n'est plus proposée.
 - **Archiver** : le document disparaît de la bibliothèque sans être supprimé. **« Publier de nouveau »** le remet en ligne.

@@ -80,6 +80,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/bibliotheque/{ressource}/archivage', [BibliothequeController::class, 'archiver'])->whereNumber('ressource')->name('bibliotheque.archiver');
         Route::delete('/bibliotheque/{ressource}', [BibliothequeController::class, 'destroy'])->whereNumber('ressource')->name('bibliotheque.destroy');
         Route::post('/bibliotheque/{id}/restauration', [BibliothequeController::class, 'restaurer'])->whereNumber('id')->name('bibliotheque.restaurer');
+        Route::post('/bibliotheque/{ressource}/refus', [BibliothequeController::class, 'refuser'])->whereNumber('ressource')->name('bibliotheque.refuser');
+    });
+    // Étape 3 : propositions du responsable de structure
+    Route::middleware('permission:bibliotheque.proposer')->group(function () {
+        Route::get('/bibliotheque/proposition', [BibliothequeController::class, 'proposerFormulaire'])->name('bibliotheque.proposer');
+        Route::post('/bibliotheque/propositions', [BibliothequeController::class, 'proposer'])->name('bibliotheque.proposer.store');
+        Route::get('/bibliotheque/mes-propositions', [BibliothequeController::class, 'mesPropositions'])->name('bibliotheque.propositions');
     });
     Route::middleware('permission:bibliotheque.consulter|bibliotheque.gerer')->group(function () {
         Route::get('/bibliotheque', [BibliothequeController::class, 'index'])->name('bibliotheque.index');

@@ -52,7 +52,7 @@ class BibliothequeController extends Controller
     public function show(Request $r, Ressource $ressource): View
     {
         $this->verifierAcces($r, $ressource);
-        $ressource->load(['type', 'domaine', 'document', 'createur', 'publicateur']);
+        $ressource->load(['type', 'domaine', 'document', 'createur', 'publicateur', 'proposant']);
 
         return view('bibliotheque.show', ['ressource' => $ressource, 'gerer' => $r->user()->aPermission('bibliotheque.gerer'),
             'versions' => $r->user()->aPermission('bibliotheque.gerer') ? $ressource->documents()->withTrashed()->latest('id')->get() : collect()]);
@@ -92,12 +92,44 @@ class BibliothequeController extends Controller
         ], 'inline');
     }
 
+    // ---------------------------------------------------------------- Propositions (responsable de structure, étape 3)
+
+    public function proposerFormulaire(): View
+    {
+        return view('bibliotheque.form', $this->donneesFormulaire(new Ressource) + ['proposition' => true]);
+    }
+
+    public function proposer(Request $r): RedirectResponse
+    {
+        $d = $this->valider($r, true);
+        $ressource = $this->service->proposer($d['champs'], $d['fichier'], $r->user());
+
+        return redirect()->route('bibliotheque.propositions')->with('succes', "« {$ressource->titre} » est envoyé à la RH. Vous serez prévenu de sa décision.");
+    }
+
+    public function mesPropositions(Request $r): View
+    {
+        return view('bibliotheque.propositions', [
+            'liste' => Ressource::with(['type', 'document'])->where('propose_par', $r->user()->id)->latest('id')->get(),
+        ]);
+    }
+
+    public function refuser(Request $r, Ressource $ressource): RedirectResponse
+    {
+        $d = $r->validate(['motif' => ['required', 'string', 'max:2000']], ['motif.required' => 'Indiquez le motif du refus : il est envoyé à la personne qui a proposé le document.']);
+        $this->service->refuser($ressource, $d['motif'], $r->user());
+
+        return redirect()->route('bibliotheque.gestion', ['onglet' => 'proposee'])->with('succes', 'Proposition refusée : la personne qui l\'a proposée est prévenue, avec le motif.');
+    }
+
     // ---------------------------------------------------------------- Gestion (RH)
 
     public function gestion(Request $r): View
     {
-        $onglet = in_array($r->query('onglet'), ['brouillon', 'publiee', 'archivee', 'supprimes'], true) ? $r->query('onglet') : 'brouillon';
-        $base = fn () => Ressource::query()->with(['type', 'domaine', 'document']);
+        $enAttente = Ressource::where('statut', 'proposee')->count();
+        $onglet = in_array($r->query('onglet'), ['proposee', 'brouillon', 'publiee', 'archivee', 'refusee', 'supprimes'], true)
+            ? $r->query('onglet') : ($enAttente ? 'proposee' : 'brouillon');
+        $base = fn () => Ressource::query()->with(['type', 'domaine', 'document', 'proposant']);
         $liste = $onglet === 'supprimes'
             ? $base()->onlyTrashed()->latest('deleted_at')->get()
             : $base()->where('statut', $onglet)->latest('updated_at')->get();
@@ -169,10 +201,12 @@ class BibliothequeController extends Controller
 
     // ---------------------------------------------------------------- Outils
 
-    /** Un document non publié n'est visible que par la RH (droit « gerer »). */
+    /** Un document non publié n'est visible que par la RH (droit « gerer ») et par la personne qui l'a proposé. */
     private function verifierAcces(Request $r, Ressource $ressource): void
     {
-        abort_unless($ressource->estPubliee() || $r->user()->aPermission('bibliotheque.gerer'), 404);
+        $u = $r->user();
+        abort_unless($ressource->estPubliee() || $u->aPermission('bibliotheque.gerer')
+            || ($ressource->propose_par !== null && $ressource->propose_par === $u->id), 404);
     }
 
     private function donneesFormulaire(Ressource $ressource): array

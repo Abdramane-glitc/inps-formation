@@ -2,13 +2,18 @@
 @php
     $r = $ressource;
     $nouveau = ! $r->exists;
-    $titre = $nouveau ? 'Ajouter un document' : 'Modifier le document';
+    $proposition ??= false; // étape 3 : formulaire du responsable de structure
+    $titre = $proposition ? 'Proposer un document' : ($nouveau ? 'Ajouter un document' : 'Modifier le document');
+    $retour = $proposition ? route('bibliotheque.index') : ($nouveau ? route('bibliotheque.gestion') : route('bibliotheque.show', $r));
+    $action = $proposition ? route('bibliotheque.proposer.store') : ($nouveau ? route('bibliotheque.store') : route('bibliotheque.update', $r));
 @endphp
 <x-layout :titre="$titre">
-    <p class="text-sm mb-3"><a href="{{ $nouveau ? route('bibliotheque.gestion') : route('bibliotheque.show', $r) }}">← Retour</a></p>
-    <x-entete :titre="$titre" sous-titre="Seuls les documents de l'INPS, validés par l'Institut, ont leur place dans la bibliothèque." />
+    <p class="text-sm mb-3"><a href="{{ $retour }}">← Retour</a></p>
+    <x-entete :titre="$titre" :sous-titre="$proposition
+        ? 'Proposez un document de l\'INPS utile au personnel (guide, manuel, support, rapport…). La RH le vérifie, puis le publie ou vous explique pourquoi elle ne le fait pas.'
+        : 'Seuls les documents de l\'INPS, validés par l\'Institut, ont leur place dans la bibliothèque.'" />
 
-    <form method="POST" action="{{ $nouveau ? route('bibliotheque.store') : route('bibliotheque.update', $r) }}" enctype="multipart/form-data" class="space-y-5 max-w-3xl">
+    <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="space-y-5 max-w-3xl">
         @csrf
         @unless ($nouveau) @method('PUT') @endunless
 
@@ -35,7 +40,9 @@
         </x-carte>
 
         <div class="flex flex-wrap gap-2">
-            @if ($nouveau)
+            @if ($proposition)
+                <button type="submit" class="btn btn-primaire">Envoyer à la RH</button>
+            @elseif ($nouveau)
                 <button type="submit" name="publier" value="1" class="btn btn-primaire">Ajouter et publier</button>
                 <button type="submit" class="btn btn-secondaire">Enregistrer en brouillon</button>
             @else

@@ -124,6 +124,14 @@ Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS (guides, manu
 
 > **Utile** : pensez-y pour orienter vos agents vers un guide ou un manuel avant de demander une formation.
 
+**Proposer un document** : votre service a produit un document utile au personnel (guide, manuel, note, support de formation…) ?
+
+1. Menu **Bibliothèque** › **« Proposer un document »**.
+2. Choisissez le fichier (PDF de préférence), remplissez le titre, le type, et si possible un résumé et des mots-clés.
+3. Cliquez sur **« Envoyer à la RH »**.
+
+La RH vérifie le document, puis le **publie** ou le **refuse** en expliquant pourquoi. Vous recevez une notification dans les deux cas. **« Mes propositions »** montre où en est chacune de vos propositions, avec le motif en cas de refus.
+
 ## 9. Notifications et recherche
 
 - La **cloche**, en haut à droite, affiche vos notifications : décision de la RH, précisions demandées, convocation de vos agents, évaluation à faire… Cliquez sur une notification pour ouvrir l'élément concerné.

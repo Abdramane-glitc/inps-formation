@@ -1,5 +1,9 @@
 {{-- Bibliothèque (24/12/2026) : fiche d'un document. --}}
-@php $r = $ressource; $doc = $r->document; @endphp
+@php
+    $r = $ressource;
+    $doc = $r->document;
+    $proposant = ! $gerer && $r->propose_par === auth()->id(); // étape 3 : la personne qui a proposé le document
+@endphp
 <x-layout :titre="$r->titre">
     <p class="text-sm mb-3 no-print"><a href="{{ route('bibliotheque.index') }}">← Bibliothèque</a>@if ($gerer) · <a href="{{ route('bibliotheque.gestion', ['onglet' => $r->statut]) }}">Gestion</a>@endif</p>
     <x-entete :titre="$r->titre" :sous-titre="collect([$r->auteur, $r->annee])->filter()->implode(' · ') ?: null">
@@ -8,12 +12,26 @@
     </x-entete>
 
     @if ($gerer && ! $r->estPubliee())
-        <div class="carte p-4 mb-4 flex flex-wrap items-center justify-between gap-3 {{ $r->statut === 'brouillon' ? 'border-alerte' : '' }}">
+        <div class="carte p-4 mb-4 flex flex-wrap items-center justify-between gap-3 {{ in_array($r->statut, ['brouillon', 'proposee'], true) ? 'border-alerte' : '' }}">
             <p class="text-sm">
-                @if ($r->statut === 'brouillon')<strong>Brouillon</strong> : ce document n'est pas encore visible par le personnel.
-                @else<strong>Archivé</strong> : ce document n'apparaît plus dans la bibliothèque.@endif
+                @switch($r->statut)
+                    @case('proposee')<strong>Proposé</strong> par {{ $r->proposant?->name ?? '—' }} le {{ $r->created_at->format('d/m/Y') }} : vérifiez le document, corrigez ses informations si besoin (« Modifier »), puis publiez-le ou refusez-le.@break
+                    @case('refusee')<strong>Proposition refusée</strong> le {{ $r->refusee_le?->format('d/m/Y') }}. Motif : {{ $r->motif_refus }}@break
+                    @case('brouillon')<strong>Brouillon</strong> : ce document n'est pas encore visible par le personnel.@break
+                    @default<strong>Archivé</strong> : ce document n'apparaît plus dans la bibliothèque.
+                @endswitch
             </p>
-            <x-action-form :url="route('bibliotheque.publier', $r)" :libelle="$r->statut === 'brouillon' ? 'Publier' : 'Publier de nouveau'" classe="btn btn-primaire" />
+            <div class="flex flex-wrap gap-2">
+                <x-action-form :url="route('bibliotheque.publier', $r)" :libelle="in_array($r->statut, ['brouillon', 'proposee'], true) ? 'Publier' : 'Publier de nouveau'" classe="btn btn-primaire" />
+                @if ($r->statut === 'proposee')<x-dialogue-motif id="refus" :url="route('bibliotheque.refuser', $r)" titre="Refuser la proposition" bouton="Refuser" libelle="Refuser" classe-bouton="btn btn-danger">Le motif est envoyé à {{ $r->proposant?->name ?? 'la personne qui a proposé le document' }}.</x-dialogue-motif>@endif
+            </div>
+        </div>
+    @elseif ($proposant && ! $r->estPubliee())
+        <div class="carte p-4 mb-4 {{ $r->statut === 'refusee' ? 'border-erreur' : 'border-alerte' }}">
+            <p class="text-sm">
+                @if ($r->statut === 'refusee')<strong>La RH n'a pas publié ce document.</strong> Motif : {{ $r->motif_refus }}
+                @else<strong>Votre proposition est en attente</strong> : la RH va la vérifier. Vous serez prévenu de sa décision.@endif
+            </p>
         </div>
     @endif
 

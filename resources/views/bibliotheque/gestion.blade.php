@@ -1,6 +1,6 @@
 {{-- Bibliothèque (24/12/2026) : gestion par la RH — brouillons, publiés, archivés, supprimés. --}}
 @php
-    $onglets = ['brouillon' => 'Brouillons', 'publiee' => 'Publiés', 'archivee' => 'Archivés', 'supprimes' => 'Supprimés'];
+    $onglets = ['proposee' => 'Propositions', 'brouillon' => 'Brouillons', 'publiee' => 'Publiés', 'archivee' => 'Archivés', 'refusee' => 'Refusés', 'supprimes' => 'Supprimés'];
 @endphp
 <x-layout titre="Gérer la bibliothèque">
     <p class="text-sm mb-3"><a href="{{ route('bibliotheque.index') }}">← Bibliothèque</a></p>
@@ -19,6 +19,8 @@
     <x-carte sans-marge>
         @if ($liste->isEmpty())
             <x-vide :message="match ($onglet) {
+                'proposee' => 'Aucune proposition en attente. Les documents proposés par les responsables de structure apparaissent ici.',
+                'refusee' => 'Aucune proposition refusée.',
                 'brouillon' => 'Aucun brouillon. Les documents ajoutés sans être publiés apparaissent ici.',
                 'publiee' => 'Aucun document publié pour le moment.',
                 'archivee' => 'Aucun document archivé.',
@@ -34,6 +36,7 @@
                                 <td>
                                     @if ($onglet === 'supprimes')<strong>{{ $r->titre }}</strong>@else<a href="{{ route('bibliotheque.show', $r) }}" class="font-semibold">{{ $r->titre }}</a>@endif
                                     @if ($r->auteur || $r->annee)<span class="block text-sm text-encre-3">{{ collect([$r->auteur, $r->annee])->filter()->implode(' · ') }}</span>@endif
+                                    @if ($r->proposant)<span class="block text-sm text-encre-3">Proposé par {{ $r->proposant->name }}</span>@endif
                                 </td>
                                 <td>{{ $r->type?->libelle ?? '—' }}</td>
                                 <td>{{ $r->domaine?->nom ?? '—' }}</td>
@@ -44,6 +47,7 @@
                                         <x-action-form :url="route('bibliotheque.restaurer', $r->id)" libelle="Restaurer" />
                                     @else
                                         @if ($r->statut !== 'publiee')<x-action-form :url="route('bibliotheque.publier', $r)" libelle="Publier" classe="btn btn-primaire btn-petit" />@endif
+                                        @if ($r->statut === 'proposee')<x-dialogue-motif :id="'refus-'.$r->id" :url="route('bibliotheque.refuser', $r)" titre="Refuser la proposition" bouton="Refuser" libelle="Refuser" />@endif
                                         <a class="btn btn-secondaire btn-petit" href="{{ route('bibliotheque.edit', $r) }}">Modifier</a>
                                     @endif
                                 </td>

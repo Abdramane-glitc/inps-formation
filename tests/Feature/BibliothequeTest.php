@@ -206,4 +206,63 @@ class BibliothequeTest extends TestCase
         $this->actingAs($rh)->get(route('bibliotheque.lire', $r))->assertNotFound();
         $this->actingAs($rh)->get(route('bibliotheque.pdf', $r))->assertNotFound();
     }
+
+    public function test_le_chef_de_service_propose_et_la_rh_publie(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $chef = $this->utilisateur('chef_service');
+        $agent = $this->utilisateur('agent');
+
+        $this->actingAs($chef)->get(route('bibliotheque.index'))->assertSee('Proposer un document')->assertDontSee('Ajouter un document');
+        $this->actingAs($chef)->post(route('bibliotheque.proposer.store'), $this->donnees(['publier' => '1']))->assertRedirect(route('bibliotheque.propositions'));
+        $r = Ressource::firstOrFail();
+        $this->assertSame('proposee', $r->statut, 'Une proposition n\'est jamais publiée directement, même avec « publier ».');
+        $this->assertSame($chef->id, $r->propose_par);
+
+        // La RH est prévenue ; l'agent ne voit rien ; le chef voit sa proposition en attente
+        $this->assertTrue($rh->fresh()->notifications()->where('data->titre', 'Document proposé pour la bibliothèque')->exists());
+        $this->actingAs($agent)->get(route('bibliotheque.show', $r))->assertNotFound();
+        $this->actingAs($chef)->get(route('bibliotheque.show', $r))->assertOk()->assertSee('Votre proposition est en attente');
+        $this->actingAs($chef)->get(route('bibliotheque.propositions'))->assertOk()->assertSee('En attente');
+        $this->actingAs($rh)->get(route('bibliotheque.gestion'))->assertOk()->assertSee('Proposé par')->assertSee('Refuser');
+
+        $this->actingAs($rh)->post(route('bibliotheque.publier', $r));
+        $this->assertSame('publiee', $r->fresh()->statut);
+        $this->assertTrue($chef->fresh()->notifications()->where('data->titre', 'Votre document est publié')->exists());
+        $this->actingAs($agent)->get(route('bibliotheque.show', $r))->assertOk();
+    }
+
+    public function test_la_rh_refuse_une_proposition_avec_un_motif(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $chef = $this->utilisateur('chef_service');
+        $autreChef = $this->utilisateur('chef_service');
+        $this->actingAs($chef)->post(route('bibliotheque.proposer.store'), $this->donnees());
+        $r = Ressource::firstOrFail();
+
+        // Un autre responsable ne voit pas la proposition ; il ne peut ni publier ni refuser
+        $this->actingAs($autreChef)->get(route('bibliotheque.show', $r))->assertNotFound();
+        $this->actingAs($chef)->post(route('bibliotheque.publier', $r))->assertForbidden();
+        $this->actingAs($chef)->post(route('bibliotheque.refuser', $r), ['motif' => 'x'])->assertForbidden();
+
+        $this->actingAs($rh)->post(route('bibliotheque.refuser', $r), ['motif' => ''])->assertSessionHasErrors('motif');
+        $this->actingAs($rh)->post(route('bibliotheque.refuser', $r), ['motif' => 'Version non validée par la direction.'])->assertSessionHas('succes');
+        $r->refresh();
+        $this->assertSame('refusee', $r->statut);
+        $this->assertSame($rh->id, $r->refusee_par);
+        $this->assertTrue($chef->fresh()->notifications()->where('data->titre', 'Proposition de document refusée')->exists());
+        $this->actingAs($chef)->get(route('bibliotheque.show', $r))->assertOk()->assertSee('Version non validée par la direction.');
+        $this->actingAs($chef)->get(route('bibliotheque.propositions'))->assertSee('Refusé');
+        // Un document déjà décidé ne se refuse plus
+        $this->actingAs($rh)->post(route('bibliotheque.refuser', $r), ['motif' => 'encore'])->assertSessionHas('erreur');
+    }
+
+    public function test_l_agent_ne_peut_pas_proposer(): void
+    {
+        $agent = $this->utilisateur('agent');
+        $this->actingAs($agent)->get(route('bibliotheque.index'))->assertDontSee('Proposer un document');
+        $this->actingAs($agent)->get(route('bibliotheque.proposer'))->assertForbidden();
+        $this->actingAs($agent)->post(route('bibliotheque.proposer.store'), $this->donnees())->assertForbidden();
+        $this->assertSame(0, Ressource::count());
+    }
 }

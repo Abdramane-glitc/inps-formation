@@ -279,4 +279,5 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   version retire logiquement l'ancienne, qui reste en base.
 - Nomenclature `type_ressource` (8 valeurs de départ), paramètre `bibliotheque.taille_max_mo` (groupe `bibliotheque`,
   50 par défaut), permissions `bibliotheque.consulter` (quatre rôles) et `bibliotheque.gerer` (Administrateur, RH).
-
+- Étape 3 (`2026_12_24_000200`) : statuts `proposee` et `refusee` ; colonnes `propose_par` (users), `motif_refus`,
+  `refusee_le`, `refusee_par` (users) ; permission `bibliotheque.proposer` (Administrateur, responsable de structure).

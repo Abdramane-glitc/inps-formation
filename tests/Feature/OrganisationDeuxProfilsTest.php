@@ -103,7 +103,7 @@ class OrganisationDeuxProfilsTest extends TestCase
         }
         $this->actingAs($chef)->post(route('formations.store'), ['intitule' => 'X', 'type' => 'interne', 'modalite' => 'presentiel',
             'date_debut' => '2026-11-02', 'date_fin' => '2026-11-02', 'places' => 5])->assertForbidden();
-        $this->assertEqualsCanonicalizing(['agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid', 'bibliotheque.consulter'],
+        $this->assertEqualsCanonicalizing(['agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid', 'bibliotheque.consulter', 'bibliotheque.proposer'],
             Role::where('code', 'chef_service')->firstOrFail()->permissions()->pluck('code')->all(), 'Le responsable de structure ne saisit pas de présences ; il évalue la mise en pratique (1.9.0).');
     }
 

@@ -32,6 +32,7 @@ class NotificationService
         'stage_a_suivre' => 'Stage ou immersion à suivre', // 29/11/2026
         'diplomante_a_mettre_a_jour' => 'Formations diplômantes à mettre à jour', // 29/11/2026
         'fiche_profil' => 'Fiche de profil professionnel', // 14/12/2026
+        'bibliotheque' => 'Bibliothèque', // 24/12/2026 : propositions de documents
         // Catégories des versions antérieures à 1.3.0 (plan annuel), conservées pour l'affichage des anciennes notifications
         'validation_attente' => 'Validation en attente',
         'plan_decision' => 'Décision sur le plan',

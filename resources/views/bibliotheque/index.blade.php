@@ -1,10 +1,16 @@
 {{-- Bibliothèque numérique (24/12/2026) : documents de l'INPS publiés, consultables par tout le personnel. --}}
-@php $gerer = auth()->user()->aPermission('bibliotheque.gerer'); @endphp
+@php
+    $gerer = auth()->user()->aPermission('bibliotheque.gerer');
+    $proposer = ! $gerer && auth()->user()->aPermission('bibliotheque.proposer');
+@endphp
 <x-layout titre="Bibliothèque">
     <x-entete titre="Bibliothèque" sous-titre="Guides, manuels, supports de formation, rapports et textes de l'INPS, à consulter et à télécharger.">
         @if ($gerer)
             <a class="btn btn-secondaire" href="{{ route('bibliotheque.gestion') }}">Gérer la bibliothèque</a>
             <a class="btn btn-primaire" href="{{ route('bibliotheque.create') }}">Ajouter un document</a>
+        @elseif ($proposer)
+            <a class="btn btn-secondaire" href="{{ route('bibliotheque.propositions') }}">Mes propositions</a>
+            <a class="btn btn-primaire" href="{{ route('bibliotheque.proposer') }}">Proposer un document</a>
         @endif
     </x-entete>
 

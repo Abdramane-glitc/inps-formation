@@ -17,13 +17,13 @@ class Ressource extends Model
 {
     use SoftDeletes;
 
-    public const STATUTS = ['brouillon' => 'Brouillon', 'publiee' => 'Publié', 'archivee' => 'Archivé'];
+    public const STATUTS = ['brouillon' => 'Brouillon', 'proposee' => 'Proposé, en attente de la RH', 'publiee' => 'Publié', 'archivee' => 'Archivé', 'refusee' => 'Refusé'];
 
     protected $fillable = ['titre', 'auteur', 'annee', 'type_id', 'domaine_id', 'resume', 'mots_cles'];
 
     protected function casts(): array
     {
-        return ['annee' => 'integer', 'publiee_le' => 'datetime'];
+        return ['annee' => 'integer', 'publiee_le' => 'datetime', 'refusee_le' => 'datetime'];
     }
 
     public function type(): BelongsTo
@@ -56,6 +56,12 @@ class Ressource extends Model
     public function publicateur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'publiee_par');
+    }
+
+    /** Étape 3 : responsable de structure qui a proposé le document. */
+    public function proposant(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'propose_par');
     }
 
     public function scopePubliees(Builder $q): Builder

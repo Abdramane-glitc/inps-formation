@@ -60,6 +60,7 @@ final class CataloguePermissions
         // 24/12/2026 : bibliothèque numérique (documents de l'INPS consultables par tout le personnel)
         'bibliotheque.consulter' => ['Bibliothèque', 'Consulter et télécharger les documents publiés dans la bibliothèque', false],
         'bibliotheque.gerer' => ['Bibliothèque', 'Ajouter, modifier, publier, archiver et supprimer les documents de la bibliothèque', false],
+        'bibliotheque.proposer' => ['Bibliothèque', 'Proposer un document à la RH pour la bibliothèque (la RH le publie ou le refuse)', false],
 
         'rapports.voir' => ['Rapports', 'Consulter et exporter les rapports statistiques', false],
 
@@ -108,7 +109,7 @@ final class CataloguePermissions
         ]],
         'chef_service' => ['Responsable de structure', 'Fait les demandes de formation de son service et suit les formations de ses agents.', [
             'agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid',
-            'bibliotheque.consulter',
+            'bibliotheque.consulter', 'bibliotheque.proposer',
         ]],
         'agent' => ['Agent', 'Consulte ses formations et ses convocations, et voit si son attestation est délivrée.', [
             'espace.personnel', 'bibliotheque.consulter',

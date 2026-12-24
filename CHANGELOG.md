@@ -24,9 +24,14 @@
   en téléchargement ; si le lecteur ne peut pas s'afficher, un bouton « Télécharger le document » est proposé.
   Nouvelle dépendance `pdfjs-dist` (et `postcss`, déjà utilisé) : **lancer `npm install` une fois** avant `npm run build`.
   Le build copie les fichiers annexes de PDF.js dans `public/build/pdfjs`.
-- Étapes suivantes prévues : propositions des chefs de service validées par la RH, supports de formation dans
-  « Mon espace », nouveautés et favoris.
-- **235 tests réussis**.
+- **Étape 3 (même jour) — propositions des responsables de structure** : bouton **« Proposer un document »** (droit
+  `bibliotheque.proposer`, donné au responsable de structure ; 35 droits en tout). La proposition n'est jamais publiée
+  directement : la RH est prévenue, la retrouve dans l'onglet **Propositions** de « Gérer la bibliothèque », peut corriger ses
+  informations, puis la **publie** ou la **refuse avec un motif** ; le responsable est prévenu dans les deux cas et suit ses
+  envois dans **« Mes propositions »**. Une proposition n'est visible que de la RH et de la personne qui l'a faite.
+  Nouvelle catégorie de notification « Bibliothèque ».
+- Étapes suivantes prévues : supports de formation dans « Mon espace », nouveautés et favoris.
+- **238 tests réussis**.
 
 ## [2.8.0] — 2026-12-14 — Fiche de profil professionnel
 
