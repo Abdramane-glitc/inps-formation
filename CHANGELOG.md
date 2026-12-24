@@ -1,5 +1,26 @@
 # Historique des versions
 
+## [2.9.0] — 2026-12-24 — Bibliothèque numérique (étape 1)
+
+- **Bibliothèque** : nouvelle entrée en bas du menu, au-dessus de « Aide », ouverte à **tout le personnel**. On y trouve les
+  documents de l'INPS (guides, manuels de procédures, supports de formation, rapports, textes réglementaires, modèles…) :
+  recherche (titre, auteur, résumé, mots-clés), filtres par type, thème et année, fiche de chaque document, téléchargement.
+- **Gestion par la RH** (droit `bibliotheque.gerer`, donné à la RH et à l'Administrateur) : « Ajouter un document » (fichier,
+  titre, type, thème, auteur ou service, année, résumé, mots-clés), « Ajouter et publier » ou « Enregistrer en brouillon »
+  (un brouillon est invisible pour le personnel), modifier, remplacer le fichier (l'ancienne version est gardée), archiver,
+  supprimer et restaurer (onglets Brouillons, Publiés, Archivés, Supprimés). Chaque action est inscrite au journal d'audit
+  (nouvelle catégorie « Bibliothèque »), y compris les téléchargements.
+- Les fichiers sont rangés dans le stockage sécurisé existant (dossier privé, vrai type vérifié, empreinte), jamais servis
+  par un lien public. Formats : PDF (conseillé), Word, Excel, PowerPoint et équivalents OpenDocument. Taille maximale
+  réglable dans **Paramètres › Bibliothèque** (50 Mo par défaut) ; le serveur doit l'accepter aussi (`upload_max_filesize`,
+  `post_max_size` de PHP).
+- Types de documents modifiables dans **Référentiels** (« Types de documents de la bibliothèque ») ; les thèmes sont les
+  domaines de formation existants.
+- Droit `bibliotheque.consulter` donné aux quatre rôles (34 droits en tout). Aucune fonctionnalité existante modifiée.
+- Étapes suivantes prévues : lecture des PDF dans l'application, propositions des chefs de service validées par la RH,
+  supports de formation dans « Mon espace », nouveautés et favoris.
+- **233 tests réussis**.
+
 ## [2.8.0] — 2026-12-14 — Fiche de profil professionnel
 
 - **Fiche individuelle de profil professionnel** (remplace le formulaire Google de la DRH) : l'agent la remplit dans

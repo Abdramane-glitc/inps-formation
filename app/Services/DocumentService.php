@@ -36,15 +36,25 @@ class DocumentService
         return (int) Parametre::valeur('documents.taille_max_ko', 10240);
     }
 
-    public function deposer(Model $objet, UploadedFile $fichier, array $meta, User $user): Document
+    /**
+     * @param  array<string, list<string>>|null  $types  types autorisés (extension => MIME réels) ; par défaut TYPES_AUTORISES
+     * @param  int|null  $tailleMaxKo  taille maximale ; par défaut le paramètre « documents.taille_max_ko »
+     *                                 (24/12/2026 : la bibliothèque passe ses propres limites)
+     */
+    public function deposer(Model $objet, UploadedFile $fichier, array $meta, User $user, ?array $types = null, ?int $tailleMaxKo = null): Document
     {
+        $types ??= self::TYPES_AUTORISES;
+        $enMo = $tailleMaxKo !== null;
+        $tailleMaxKo ??= self::tailleMaxKo();
         $ext = strtolower($fichier->getClientOriginalExtension());
         $mimeReel = (new \finfo(FILEINFO_MIME_TYPE))->file($fichier->getRealPath()) ?: 'application/octet-stream';
-        if (! isset(self::TYPES_AUTORISES[$ext]) || ! in_array($mimeReel, self::TYPES_AUTORISES[$ext], true)) {
+        if (! isset($types[$ext]) || ! in_array($mimeReel, $types[$ext], true)) {
             throw new RegleMetierException("Type de fichier refusé (extension « {$ext} », contenu détecté « {$mimeReel} »).");
         }
-        if ($fichier->getSize() > self::tailleMaxKo() * 1024) {
-            throw new RegleMetierException('Fichier trop volumineux (maximum '.self::tailleMaxKo().' Ko).');
+        if ($fichier->getSize() > $tailleMaxKo * 1024) {
+            $max = $enMo ? intdiv($tailleMaxKo, 1024).' Mo' : $tailleMaxKo.' Ko';
+
+            throw new RegleMetierException('Fichier trop volumineux (maximum '.$max.').');
         }
         $chemin = 'documents/'.now()->format('Y/m').'/'.Str::uuid()->toString().'.'.$ext;
         Storage::disk('prive')->putFileAs(dirname($chemin), $fichier, basename($chemin));

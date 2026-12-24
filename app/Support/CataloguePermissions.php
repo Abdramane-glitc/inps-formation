@@ -57,6 +57,9 @@ final class CataloguePermissions
         'evaluations.froid' => ['Évaluations', 'Indiquer, 3 à 6 mois après, si les agents de son service appliquent ce qu\'ils ont appris', false],
 
         'documents.confidentiels' => ['Documents', 'Accéder aux documents confidentiels', true],
+        // 24/12/2026 : bibliothèque numérique (documents de l'INPS consultables par tout le personnel)
+        'bibliotheque.consulter' => ['Bibliothèque', 'Consulter et télécharger les documents publiés dans la bibliothèque', false],
+        'bibliotheque.gerer' => ['Bibliothèque', 'Ajouter, modifier, publier, archiver et supprimer les documents de la bibliothèque', false],
 
         'rapports.voir' => ['Rapports', 'Consulter et exporter les rapports statistiques', false],
 
@@ -101,12 +104,14 @@ final class CataloguePermissions
             'organismes.voir', 'organismes.gerer', 'organismes.contrats', 'inscriptions.gerer',
             'attestations.emettre', 'documents.confidentiels', 'rapports.voir',
             'parametres.gerer', 'evaluations.gerer', 'diplomantes.gerer', 'stages.gerer', 'profils.gerer',
+            'bibliotheque.consulter', 'bibliotheque.gerer',
         ]],
         'chef_service' => ['Responsable de structure', 'Fait les demandes de formation de son service et suit les formations de ses agents.', [
             'agents.voir_service', 'besoins.voir_service', 'besoins.creer', 'actions.voir', 'evaluations.froid',
+            'bibliotheque.consulter',
         ]],
         'agent' => ['Agent', 'Consulte ses formations et ses convocations, et voit si son attestation est délivrée.', [
-            'espace.personnel',
+            'espace.personnel', 'bibliotheque.consulter',
         ]],
     ];
 

@@ -17,7 +17,7 @@ C'est votre page d'accueil. Choisissez l'**année** et, si besoin, filtrez par d
 
 - **En haut** : formations de l'année, agents formés, demandes reçues (en attente de votre décision), taux de participation.
 - **Autres activités** : budget du plan de l'année, stages, immersions, formations diplômantes, fiches de profil.
-- **Rapports et exports** : les rapports détaillés (voir partie 8).
+- **Rapports et exports** : les rapports détaillés (voir partie 9).
 
 Le chiffre à côté de **Demandes**, dans le menu, indique les demandes qui attendent votre décision. La **cloche** en haut à droite affiche vos notifications.
 
@@ -108,18 +108,38 @@ Menu **Formations diplômantes** : les licences, masters, doctorats… suivis pa
 
 Les **accès des agents** (mots de passe provisoires) sont donnés par le **service informatique**, pas par la RH.
 
-## 8. Rapports, organismes et formateurs
+## 8. La bibliothèque
+
+Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS mis à la disposition de **tout le personnel**. Seuls les documents **de l'INPS, validés par l'Institut**, y ont leur place. C'est la RH qui l'alimente.
+
+**Ajouter un document** : bouton **« Ajouter un document »**.
+
+1. Choisissez le **fichier** (PDF conseillé ; Word, Excel et PowerPoint acceptés ; 50 Mo au plus, réglable dans **Paramètres › Bibliothèque**).
+2. Remplissez le **titre** et le **type** (obligatoires), puis le **thème**, l'**auteur ou service**, l'**année**, un **résumé** et des **mots-clés** séparés par des virgules : ils servent à la recherche.
+3. **« Ajouter et publier »** : le document est aussitôt visible par tous. **« Enregistrer en brouillon »** : il reste invisible jusqu'à ce que vous cliquiez sur **« Publier »**.
+
+![Gérer la bibliothèque : brouillons, publiés, archivés, supprimés](images/aide/rh/bibliotheque-gestion.png)
+
+**Gérer les documents** : bouton **« Gérer la bibliothèque »**, avec quatre onglets.
+
+- **Modifier** : corrigez les informations, ou choisissez un nouveau fichier pour **remplacer** l'ancien (nouvelle édition d'un guide). L'ancienne version est gardée, mais n'est plus proposée.
+- **Archiver** : le document disparaît de la bibliothèque sans être supprimé. **« Publier de nouveau »** le remet en ligne.
+- **Supprimer** : en cas d'erreur. Le document va dans l'onglet **Supprimés**, d'où **« Restaurer »** le remet en place.
+
+Chaque ajout, publication, modification, suppression et chaque téléchargement est inscrit dans le journal d'audit. Les **types de documents** (Guide, Manuel, Rapport…) se modifient dans **Référentiels** ; les **thèmes** sont les domaines de formation.
+
+## 9. Rapports, organismes et formateurs
 
 - Menu **Rapports** : 10 rapports (formations par année, agents formés par service, agents sans formation, suivi des demandes, suivi des participants, prestataires…). Chacun se filtre, s'affiche avec sa règle de calcul, et s'exporte en **Excel** ou **PDF**.
 - Menus **Organismes** et **Formateurs** : coordonnées, contacts, formateurs internes (agents de l'INPS) ou externes, historique des prestations et appréciations.
 
-## 9. Corriger une erreur de saisie
+## 10. Corriger une erreur de saisie
 
 - Bouton **« Supprimer »** sur une demande (tant qu'aucune formation n'est programmée), une formation (non terminée, sans attestation) ou un agent (jamais inscrit). Sinon, l'application indique quoi faire à la place (annuler la formation, désactiver l'agent).
 - Dans les listes, cochez plusieurs lignes, puis **« Supprimer la sélection »**.
 - Les demandes et formations supprimées vont dans la **Corbeille**, d'où **« Restaurer »** les remet en place.
 
-## 10. Réglages réservés à la RH
+## 11. Réglages réservés à la RH
 
 Dans la rubrique **Administration** du menu :
 
@@ -129,7 +149,7 @@ Dans la rubrique **Administration** du menu :
 
 Modifiez ces réglages avec prudence : ils s'appliquent à tout le monde.
 
-## 11. En cas de problème
+## 12. En cas de problème
 
 | Problème | Que faire |
 |---|---|

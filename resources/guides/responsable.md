@@ -5,7 +5,8 @@ Avec l'application, vous :
 - **demandez des formations** pour les agents de votre structure, et suivez la réponse de la RH ;
 - voyez les **formations** de vos agents, les **participants** et le **plan de formation** de votre structure ;
 - **évaluez**, 3 à 6 mois après une formation, si vos agents appliquent ce qu'ils ont appris ;
-- consultez la **fiche de chacun de vos agents** (historique des formations) et leur **fiche de profil professionnel**.
+- consultez la **fiche de chacun de vos agents** (historique des formations) et leur **fiche de profil professionnel** ;
+- consultez les documents de la **bibliothèque** de l'INPS.
 
 Vous ne voyez que les agents et les formations de votre structure. Un directeur rattaché à une direction voit tous les services de sa direction.
 
@@ -117,12 +118,18 @@ Vos réponses restent modifiables : onglet **Faites** › **« Voir ou modifier 
 
 > **Utile** : les besoins de formation exprimés par vos agents dans leur fiche de profil peuvent vous aider à préparer vos prochaines demandes.
 
-## 8. Notifications et recherche
+## 8. La bibliothèque
+
+Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS (guides, manuels de procédures, supports de formation, rapports, textes…), publiés par la RH. Recherchez par mot, type, thème ou année, ouvrez un document pour lire son résumé, puis **« Télécharger »**.
+
+> **Utile** : pensez-y pour orienter vos agents vers un guide ou un manuel avant de demander une formation.
+
+## 9. Notifications et recherche
 
 - La **cloche**, en haut à droite, affiche vos notifications : décision de la RH, précisions demandées, convocation de vos agents, évaluation à faire… Cliquez sur une notification pour ouvrir l'élément concerné.
 - La zone **« Rechercher »**, en haut de chaque page, trouve un agent, une formation ou une demande de votre structure.
 
-## 9. En cas de problème
+## 10. En cas de problème
 
 | Problème | Que faire |
 |---|---|

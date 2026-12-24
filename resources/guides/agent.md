@@ -4,7 +4,8 @@ L'application Formation de l'INPS vous permet de **suivre vos formations depuis 
 - télécharger votre **convocation** ;
 - voir les formations que vous avez suivies et savoir si votre **attestation** est prête ;
 - voir vos **immersions** dans d'autres services et vos **formations diplômantes** ;
-- remplir votre **fiche de profil professionnel** (diplômes, compétences, besoins de formation) et l'envoyer à la DRH.
+- remplir votre **fiche de profil professionnel** (diplômes, compétences, besoins de formation) et l'envoyer à la DRH ;
+- consulter et télécharger les documents de la **bibliothèque** (guides, manuels, supports de formation…).
 
 La Direction des ressources humaines enregistre les formations : vous les consultez. La seule chose à remplir vous-même est votre fiche de profil.
 
@@ -88,7 +89,19 @@ La DRH vous demande de remplir une fiche avec vos diplômes, vos compétences et
 - Si la DRH vous **renvoie la fiche**, son message s'affiche en haut de la fiche : corrigez-la, puis envoyez-la de nouveau.
 - Quand la DRH l'a vérifiée, la fiche affiche **« Vérifiée »**. Vous pouvez encore la mettre à jour : elle sera de nouveau vérifiée.
 
-## 5. Changer son mot de passe
+## 5. La bibliothèque
+
+La **Bibliothèque** (en bas du menu) rassemble les documents de l'INPS : guides, manuels de procédures, supports de formation, rapports, textes réglementaires…
+
+1. Cliquez sur **Bibliothèque**, en bas du menu à gauche (sur téléphone, ouvrez d'abord le menu avec ☰).
+2. Tapez un mot dans **« Rechercher »** (titre, auteur ou mot-clé), ou choisissez un **type**, un **thème** ou une **année**, puis **« Rechercher »**.
+3. Cliquez sur un document pour lire son résumé, puis sur **« Télécharger »**.
+
+![La bibliothèque](images/aide/agent/bibliotheque.png)
+
+Les documents sont publiés par la RH. Un document manque ? Adressez-vous à la Direction des ressources humaines.
+
+## 6. Changer son mot de passe
 
 1. Cliquez sur **votre nom**, en haut à droite.
 2. Cliquez sur **« Changer mon mot de passe »**.
@@ -99,7 +112,7 @@ La DRH vous demande de remplir une fiche avec vos diplômes, vos compétences et
 
 Si vous étiez connecté sur un autre appareil, il sera déconnecté : reconnectez-vous avec le nouveau mot de passe.
 
-## 6. En cas de problème
+## 7. En cas de problème
 
 | Problème | Que faire |
 |---|---|

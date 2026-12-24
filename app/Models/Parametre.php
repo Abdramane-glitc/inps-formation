@@ -25,6 +25,7 @@ class Parametre extends Model
         'exports' => 'Paramètres d\'exportation',
         'conservation' => 'Durées de conservation',
         'stages' => 'Stages',
+        'bibliotheque' => 'Bibliothèque',
     ];
 
     public static function valeur(string $cle, mixed $defaut = null): mixed

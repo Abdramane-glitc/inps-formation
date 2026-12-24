@@ -22,6 +22,7 @@ final class JournalLisible
         'attestations' => ['Attestations', ['attestation.']],
         'stages' => ['Stages', ['stage.', 'export.stages']],
         'personnel' => ['Personnel et importations', ['agent.', 'import.', 'export.agents', 'export.historique_agent', 'profil.', 'export.profils']],
+        'bibliotheque' => ['Bibliothèque', ['ressource.']],
         'comptes' => ['Comptes utilisateurs', ['utilisateur.']],
         'administration' => ['Administration (paramètres, sauvegardes, documents, organismes…)', ['parametres.', 'referentiel.', 'systeme.', 'audit.', 'migration.', 'document.', 'organisme.', 'formateur.', 'export.rapport', 'export.emargement', 'corbeille.']],
     ];
@@ -54,7 +55,11 @@ final class JournalLisible
         'export.rapport' => 'Rapport exporté', 'export.plan' => 'Plan annuel exporté', 'plan.ajout' => 'Ajout au plan annuel', 'plan.modification' => 'Plan annuel modifié', 'plan.retrait' => 'Retrait du plan annuel', 'plan.programmation' => 'Formation du plan programmée', 'plan.validation' => 'Plan annuel validé', 'besoin.inscription_plan' => 'Demande inscrite au plan', 'besoin.retrait_plan' => 'Demande retirée du plan', 'export.emargement' => 'Liste des participants imprimée', 'export.agents' => 'Personnel exporté',
         'export.historique_agent' => 'Historique d\'un agent imprimé', 'corbeille.restauration' => 'Élément restauré',
         'profil.brouillon' => 'Fiche de profil enregistrée', 'profil.envoi' => 'Fiche de profil envoyée', 'profil.verification' => 'Fiche de profil vérifiée',
-        'profil.renvoi' => 'Fiche de profil renvoyée à l\'agent', 'export.profils' => 'Fiches de profil exportées',
+        'profil.renvoi' => 'Fiche de profil renvoyée à l\'agent',
+        'ressource.creation' => 'Document ajouté à la bibliothèque', 'ressource.modification' => 'Document de la bibliothèque modifié',
+        'ressource.nouvelle_version' => 'Nouvelle version d\'un document', 'ressource.publication' => 'Document publié',
+        'ressource.archivage' => 'Document archivé', 'ressource.suppression' => 'Document de la bibliothèque supprimé',
+        'ressource.restauration' => 'Document de la bibliothèque restauré', 'ressource.telechargement' => 'Document téléchargé', 'export.profils' => 'Fiches de profil exportées',
     ];
 
     /** @return list<string> préfixes de la catégorie */

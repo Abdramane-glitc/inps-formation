@@ -15,6 +15,7 @@ use App\Http\Controllers\AttestationController;
 use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\BesoinController;
+use App\Http\Controllers\BibliothequeController;
 use App\Http\Controllers\ConvocationController;
 use App\Http\Controllers\DiplomanteController;
 use App\Http\Controllers\DocumentController;
@@ -67,6 +68,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/tableau-de-bord', [TableauBordController::class, 'index'])->middleware('permission:tableau_bord.voir')->name('tableau-bord');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+
+    // 24/12/2026 : bibliothèque numérique — consultation par tout le personnel, gestion par la RH
+    Route::middleware('permission:bibliotheque.gerer')->group(function () {
+        Route::get('/bibliotheque/gestion', [BibliothequeController::class, 'gestion'])->name('bibliotheque.gestion');
+        Route::get('/bibliotheque/ajout', [BibliothequeController::class, 'create'])->name('bibliotheque.create');
+        Route::post('/bibliotheque', [BibliothequeController::class, 'store'])->name('bibliotheque.store');
+        Route::get('/bibliotheque/{ressource}/modification', [BibliothequeController::class, 'edit'])->whereNumber('ressource')->name('bibliotheque.edit');
+        Route::put('/bibliotheque/{ressource}', [BibliothequeController::class, 'update'])->whereNumber('ressource')->name('bibliotheque.update');
+        Route::post('/bibliotheque/{ressource}/publication', [BibliothequeController::class, 'publier'])->whereNumber('ressource')->name('bibliotheque.publier');
+        Route::post('/bibliotheque/{ressource}/archivage', [BibliothequeController::class, 'archiver'])->whereNumber('ressource')->name('bibliotheque.archiver');
+        Route::delete('/bibliotheque/{ressource}', [BibliothequeController::class, 'destroy'])->whereNumber('ressource')->name('bibliotheque.destroy');
+        Route::post('/bibliotheque/{id}/restauration', [BibliothequeController::class, 'restaurer'])->whereNumber('id')->name('bibliotheque.restaurer');
+    });
+    Route::middleware('permission:bibliotheque.consulter|bibliotheque.gerer')->group(function () {
+        Route::get('/bibliotheque', [BibliothequeController::class, 'index'])->name('bibliotheque.index');
+        Route::get('/bibliotheque/{ressource}', [BibliothequeController::class, 'show'])->whereNumber('ressource')->name('bibliotheque.show');
+        Route::get('/bibliotheque/{ressource}/fichier', [BibliothequeController::class, 'telecharger'])->whereNumber('ressource')->name('bibliotheque.telecharger');
+    });
 
     // 14/12/2026 : aide — guides d'utilisation par profil (ouverts à tout compte connecté)
     Route::get('/aide', [AideController::class, 'index'])->name('aide.index');

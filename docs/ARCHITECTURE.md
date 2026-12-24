@@ -47,7 +47,7 @@ Les fiches « demande » et « formation » affichent le parcours et la **procha
 
 ## Contrôle d'accès
 
-- Tables `roles`, `permissions`, `permission_role`, `role_user`. 32 permissions regroupées par module (`profils.gerer` ajoutée le 14/12/2026) ; **un seul rôle par compte** (11/11/2026).
+- Tables `roles`, `permissions`, `permission_role`, `role_user`. 34 permissions regroupées par module (`profils.gerer` ajoutée le 14/12/2026, `bibliotheque.consulter` et `bibliotheque.gerer` le 24/12/2026) ; **un seul rôle par compte** (11/11/2026).
   Rôles fournis : Administrateur (code technique `dsi`, verrouillé), Responsable RH (`responsable_drh`), Responsable de structure
   (`chef_service`), Agent (`agent`, comptes créés depuis Personnel). L'administrateur peut créer d'autres rôles.
 - Une permission non détenue = accès refusé. Chaque permission est aussi une « ability » Laravel (`@can('rapports.voir')`).

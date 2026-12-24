@@ -41,6 +41,8 @@ class ReferentielInitialSeeder extends Seeder
         $nomenclatures = [
             'statut_professionnel' => ['titulaire' => 'Titulaire', 'contractuel' => 'Contractuel', 'stagiaire' => 'Stagiaire'],
             'categorie_document' => ['programme' => 'Programme pédagogique', 'convocation' => 'Convocation', 'contrat' => 'Contrat / convention', 'presence' => 'Liste de présence', 'facture' => 'Facture / justificatif', 'rapport' => 'Rapport', 'evaluation' => 'Évaluation', 'attestation' => 'Attestation', 'justificatif' => 'Pièce justificative', 'autre' => 'Autre'],
+            // 24/12/2026 : types de documents de la bibliothèque
+            'type_ressource' => ['livre' => 'Livre / ouvrage', 'guide' => 'Guide', 'manuel' => 'Manuel de procédures', 'support' => 'Support de formation', 'rapport' => 'Rapport', 'texte' => 'Texte réglementaire', 'modele' => 'Modèle de document', 'autre' => 'Autre'],
         ];
         foreach ($nomenclatures as $type => $valeurs) {
             $o = 1;
@@ -72,6 +74,7 @@ class ReferentielInitialSeeder extends Seeder
 
             ['exports.pied_de_page', null, 'string', 'exports', 'Mention de pied de page des documents exportés', 'Exemple : « Document interne — diffusion restreinte ».', false],
             ['documents.taille_max_ko', '10240', 'int', 'exports', 'Taille maximale d\'un document déposé (Ko)', null, false],
+            ['bibliotheque.taille_max_mo', '50', 'int', 'bibliotheque', 'Taille maximale d\'un document de la bibliothèque (Mo)', 'Le serveur doit aussi l\'accepter : réglages PHP upload_max_filesize et post_max_size.', false],
 
             ['conservation.dossiers_formation_ans', null, 'int', 'conservation', 'Durée de conservation des dossiers de formation (années)', 'Facultatif, à titre indicatif : aucune suppression automatique n\'est faite.', false],
             ['conservation.documents_ans', null, 'int', 'conservation', 'Durée de conservation des pièces jointes (années)', 'Facultatif, à titre indicatif : aucune suppression automatique n\'est faite.', false],

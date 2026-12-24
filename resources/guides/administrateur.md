@@ -96,6 +96,8 @@ Ces réglages sont aussi ouverts à la RH :
 - **Textes et libellés** : textes des documents (attestation, convocation), nom de l'application et noms du menu, libellés des listes de choix. Un champ vidé revient au texte d'origine.
 - **Référentiels** : directions, services, domaines, années (une année doit être **ouverte** pour recevoir des demandes). Un élément utilisé ne se supprime pas : décochez **« Actif »**.
 
+**Bibliothèque** : la RH l'alimente (voir le guide de la RH). Deux droits : `bibliotheque.consulter` (tous les rôles) et `bibliotheque.gerer` (RH et Administrateur). La taille maximale d'un document se règle dans **Paramètres › Bibliothèque** (50 Mo par défaut) ; pour de gros fichiers, augmentez aussi `upload_max_filesize` et `post_max_size` dans la configuration PHP du serveur. Les fichiers sont dans le dossier privé (`storage/app/private/documents`) et sont inclus dans les sauvegardes : surveillez l'espace disque.
+
 ## 8. Mettre à jour l'application sur le serveur
 
 Après une nouvelle version (dans le dossier de l'application, sur le serveur) :

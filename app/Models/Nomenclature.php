@@ -20,6 +20,7 @@ class Nomenclature extends Model
     public const TYPES = [
         'statut_professionnel' => 'Statuts professionnels',
         'categorie_document' => 'Catégories de documents',
+        'type_ressource' => 'Types de documents de la bibliothèque',
         // Les listes « priorités », « types de formation », « axes du plan » et « catégories de dépenses »
         // ne sont plus utilisées depuis la version 1.4.0 ; leurs valeurs restent en base pour l'historique.
     ];

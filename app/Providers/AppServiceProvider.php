@@ -36,6 +36,7 @@ use App\Models\PlanLigne;
 use App\Models\PlanTriennal;
 use App\Models\Presence;
 use App\Models\RappelEnvoye;
+use App\Models\Ressource;
 use App\Models\Role;
 use App\Models\Seance;
 use App\Models\Service;
@@ -87,7 +88,7 @@ class AppServiceProvider extends ServiceProvider
             'session_changement' => SessionChangement::class, 'inscription_evenement' => InscriptionEvenement::class,
             'presence' => Presence::class,
             'attestation_intervenant' => AttestationIntervenant::class, 'diplomante' => FormationDiplomante::class, 'stage' => Stage::class,
-            'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class, 'fiche_profil' => FicheProfil::class,
+            'stage_affectation' => StageAffectation::class, 'stage_evaluation' => StageEvaluation::class, 'fiche_profil' => FicheProfil::class, 'ressource' => Ressource::class,
             'evaluation_acquis' => EvaluationAcquis::class,
             'evaluation_impact' => EvaluationImpact::class, 'import_ligne' => ImportLigne::class,
             'envoi_email' => EnvoiEmail::class, 'rappel' => RappelEnvoye::class, 'audit_log' => AuditLog::class,

@@ -118,8 +118,14 @@
                 @endif
             @endforeach
         </nav>
-        {{-- 14/12/2026 : Aide, ouverte à tous les comptes --}}
+        {{-- 14/12/2026 : Aide, ouverte à tous les comptes ; 24/12/2026 : Bibliothèque, ouverte à tout le personnel --}}
         <div class="border-t border-filet p-2">
+            @if ($p('bibliotheque.consulter', 'bibliotheque.gerer'))
+                @php $actifBiblio = request()->routeIs('bibliotheque.*'); @endphp
+                <a href="{{ route('bibliotheque.index') }}" class="lien-menu {{ $actifBiblio ? 'actif' : '' }}" title="{{ $M('bibliotheque') }}" @if ($actifBiblio) aria-current="page" @endif>
+                    <x-icone nom="bibliotheque" class="h-[18px] w-[18px]" /><span class="libelle-menu">{{ $M('bibliotheque') }}</span>
+                </a>
+            @endif
             @php $actifAide = request()->routeIs('aide.*'); @endphp
             <a href="{{ route('aide.index') }}" class="lien-menu {{ $actifAide ? 'actif' : '' }}" title="{{ $M('aide') }}" @if ($actifAide) aria-current="page" @endif>
                 <x-icone nom="aide" class="h-[18px] w-[18px]" /><span class="libelle-menu">{{ $M('aide') }}</span>

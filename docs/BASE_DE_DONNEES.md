@@ -268,3 +268,15 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   `niveau` (bac, bts_dut, licence, master, doctorat, autre), `annee`, `reconnaissance` (oui, non, en_cours), déduits des
   anciennes données ; `competences` : `competence`, `niveau` ; `besoins` : trois formations souhaitées. Les colonnes de la
   première version restent en base sans être saisies.
+
+## Version 2.9.0 (24/12/2026) : bibliothèque numérique
+
+- `ressources` : un document de la bibliothèque. `titre`, `auteur` (auteur ou service), `annee`, `type_id` (nomenclature
+  `type_ressource`), `domaine_id` (domaines de formation), `resume`, `mots_cles`, `statut` (`brouillon` | `publiee` |
+  `archivee`), `document_id` (version actuelle du fichier, table `documents`), `publiee_le`, `publiee_par`, `cree_par`,
+  horodatage et suppression logique (`deleted_at`, restauration possible).
+- Les fichiers sont des lignes de `documents` rattachées à la ressource (`documentable_type` = `ressource`) ; une nouvelle
+  version retire logiquement l'ancienne, qui reste en base.
+- Nomenclature `type_ressource` (8 valeurs de départ), paramètre `bibliotheque.taille_max_mo` (groupe `bibliotheque`,
+  50 par défaut), permissions `bibliotheque.consulter` (quatre rôles) et `bibliotheque.gerer` (Administrateur, RH).
+

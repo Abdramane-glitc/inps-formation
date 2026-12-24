@@ -88,7 +88,7 @@ class Personnalisation
         'agents' => 'Personnel', 'profils' => 'Fiches de profil', 'imports' => 'Importations', 'organismes' => 'Organismes', 'formateurs' => 'Formateurs',
         'rapports' => 'Rapports',
         'parametres' => 'Paramètres', 'textes' => 'Textes et libellés', 'referentiels' => 'Référentiels', 'utilisateurs' => 'Utilisateurs',
-        'roles' => 'Rôles et droits', 'audit' => 'Journal d\'audit', 'systeme' => 'Sauvegardes', 'corbeille' => 'Corbeille', 'aide' => 'Aide',
+        'roles' => 'Rôles et droits', 'audit' => 'Journal d\'audit', 'systeme' => 'Sauvegardes', 'corbeille' => 'Corbeille', 'bibliotheque' => 'Bibliothèque', 'aide' => 'Aide',
     ];
 
     /** Listes de choix dont les libellés sont modifiables : nom => [titre, liste d'origine (code => libellé)]. */
