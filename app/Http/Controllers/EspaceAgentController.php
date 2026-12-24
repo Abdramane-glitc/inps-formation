@@ -14,7 +14,7 @@ class EspaceAgentController extends Controller
     public function index(Request $r): View
     {
         $agent = $r->user()->agent;
-        $inscriptions = $agent ? $agent->inscriptions()->with(['session.action.domaine', 'attestation'])
+        $inscriptions = $agent ? $agent->inscriptions()->with(['session.action.domaine', 'session.action.ressources' => fn ($q) => $q->where('statut', 'publiee'), 'attestation'])
             ->join('sessions_formation', 'sessions_formation.id', '=', 'inscriptions.session_id')
             ->join('actions_formation', fn ($j) => $j->on('actions_formation.id', '=', 'sessions_formation.action_id')->whereNull('actions_formation.deleted_at'))
             ->orderByDesc('sessions_formation.date_debut')->select('inscriptions.*')->get() : collect();

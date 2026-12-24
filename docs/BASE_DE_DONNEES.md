@@ -281,3 +281,6 @@ Ces tables sont distinctes de celles du plan retiré en 1.3.0 (`plans_formation`
   50 par défaut), permissions `bibliotheque.consulter` (quatre rôles) et `bibliotheque.gerer` (Administrateur, RH).
 - Étape 3 (`2026_12_24_000200`) : statuts `proposee` et `refusee` ; colonnes `propose_par` (users), `motif_refus`,
   `refusee_le`, `refusee_par` (users) ; permission `bibliotheque.proposer` (Administrateur, responsable de structure).
+- Étapes 4 et 5 (`2026_12_24_000300`) : table `action_ressource` (supports d'une formation : `action_id`, `ressource_id`,
+  `ajoute_par`, unique par couple, suppression en cascade) ; table `ressource_favoris` (`user_id`, `ressource_id`, unique) ;
+  colonne `ressources.consultations` (lectures et téléchargements).

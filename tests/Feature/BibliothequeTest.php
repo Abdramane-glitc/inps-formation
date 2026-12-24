@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Agent;
 use App\Models\AuditLog;
 use App\Models\Document;
 use App\Models\Nomenclature;
 use App\Models\Parametre;
 use App\Models\Ressource;
+use App\Services\InscriptionService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -264,5 +266,68 @@ class BibliothequeTest extends TestCase
         $this->actingAs($agent)->get(route('bibliotheque.proposer'))->assertForbidden();
         $this->actingAs($agent)->post(route('bibliotheque.proposer.store'), $this->donnees())->assertForbidden();
         $this->assertSame(0, Ressource::count());
+    }
+
+    public function test_supports_de_formation_visibles_dans_mon_espace(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $agent = Agent::create(['matricule' => 'BIB-1', 'nom' => 'KONE', 'prenom' => 'Awa', 'service_id' => $this->service1->id]);
+        $agentUser = $this->utilisateur('agent', null, ['agent_id' => $agent->id]);
+        $session = $this->nouvelleFormation($rh, ['intitule' => 'Excel pour le suivi des dossiers']);
+        $formation = $session->action;
+        app(InscriptionService::class)->inscrire($session, [$agent->id], $rh);
+        $this->assertSame(1, $session->participantsActifs()->count());
+
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees(['titre' => 'Support Excel', 'publier' => '1']));
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees(['titre' => 'Brouillon caché']));
+        [$support, $brouillon] = [Ressource::where('titre', 'Support Excel')->first(), Ressource::where('titre', 'Brouillon caché')->first()];
+
+        // La fiche de la formation propose les documents publiés seulement
+        $this->actingAs($rh)->get(route('formations.show', $formation))->assertOk()->assertSee('Supports de formation')
+            ->assertSee('Support Excel')->assertDontSee('Brouillon caché');
+        $this->actingAs($rh)->post(route('formations.supports.ajouter', $formation), ['ressource_id' => $brouillon->id])->assertSessionHasErrors('ressource_id');
+        $this->actingAs($rh)->post(route('formations.supports.ajouter', $formation), ['ressource_id' => $support->id])->assertSessionHas('succes');
+        $this->assertTrue($formation->ressources()->whereKey($support->id)->exists());
+
+        // Le participant le retrouve dans « Mon espace »
+        $this->actingAs($agentUser)->get(route('espace.index'))->assertOk()->assertSee('Support Excel')->assertSee(route('bibliotheque.show', $support), false);
+        // Seule la RH (droit « actions.gerer ») ajoute ou retire un support
+        $this->actingAs($agentUser)->post(route('formations.supports.ajouter', $formation), ['ressource_id' => $support->id])->assertForbidden();
+
+        // Archivé : il disparaît de « Mon espace »
+        $this->actingAs($rh)->post(route('bibliotheque.archiver', $support));
+        $this->actingAs($agentUser)->get(route('espace.index'))->assertDontSee('Support Excel');
+
+        $this->actingAs($rh)->delete(route('formations.supports.retirer', [$formation, $support]))->assertSessionHas('succes');
+        $this->assertFalse($formation->ressources()->exists());
+    }
+
+    public function test_favoris_consultations_et_nouveautes(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $agent = $this->utilisateur('agent');
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees(['publier' => '1']));
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees(['titre' => 'Rapport annuel', 'publier' => '1']));
+        $r = Ressource::where('titre', 'like', 'Guide%')->firstOrFail();
+
+        $this->actingAs($agent)->get(route('bibliotheque.show', $r))->assertSee('Ajouter à mes favoris')->assertSee('Nouveau');
+        $this->actingAs($agent)->post(route('bibliotheque.favori', $r))->assertSessionHas('succes', 'Ajouté à vos favoris.');
+        $this->actingAs($agent)->get(route('bibliotheque.show', $r))->assertSee('Dans mes favoris');
+        $this->actingAs($agent)->get(route('bibliotheque.index', ['favoris' => 1]))->assertOk()
+            ->assertSee('Guide de l&#039;immatriculation', false)->assertDontSee('Rapport annuel');
+        // Les favoris sont personnels
+        $this->actingAs($rh)->get(route('bibliotheque.index', ['favoris' => 1]))->assertDontSee('Guide de l&#039;immatriculation', false);
+        $this->actingAs($agent)->post(route('bibliotheque.favori', $r))->assertSessionHas('succes', 'Retiré de vos favoris.');
+
+        // Chaque lecture et chaque téléchargement compte une consultation ; tri « les plus consultés »
+        $this->actingAs($agent)->get(route('bibliotheque.lire', $r));
+        $this->actingAs($agent)->get(route('bibliotheque.telecharger', $r));
+        $this->assertSame(2, $r->fresh()->consultations);
+        $this->actingAs($agent)->get(route('bibliotheque.index', ['tri' => 'consultes']))->assertOk()
+            ->assertSeeInOrder(['Guide de l&#039;immatriculation', 'Rapport annuel'], false);
+
+        // « Nouveau » : publié depuis moins de 30 jours
+        Ressource::whereKey($r->id)->update(['publiee_le' => now()->subDays(40)]);
+        $this->assertFalse($r->fresh()->estNouveau());
     }
 }

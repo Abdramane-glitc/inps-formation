@@ -28,7 +28,7 @@
                     <thead><tr><th>Formation</th><th>Dates</th><th>Horaires</th><th>Lieu</th><th>Convocation</th></tr></thead>
                     <tbody>@foreach ($aVenir as $i)
                         <tr>
-                            <td>{{ $i->session->action->intitule }}</td>
+                            <td>{{ $i->session->action->intitule }}@include('espace._supports', ['action' => $i->session->action])</td>
                             <td class="whitespace-nowrap">{{ date_fr($i->session->date_debut) }} – {{ date_fr($i->session->date_fin) }}</td>
                             <td class="whitespace-nowrap">{{ $i->session->heure_debut ? substr((string) $i->session->heure_debut, 0, 5).' – '.substr((string) $i->session->heure_fin, 0, 5) : '—' }}</td>
                             <td>{{ $i->session->lieu ?? '—' }}</td>
@@ -46,7 +46,7 @@
                     <thead><tr><th>Formation</th><th>Dates</th><th>Lieu</th><th>Suivie</th><th>Attestation</th></tr></thead>
                     <tbody>@foreach ($passees as $i)
                         <tr>
-                            <td>{{ $i->session->action->intitule }}<div class="text-xs text-encre-3">{{ $i->session->action->domaine?->nom }}</div></td>
+                            <td>{{ $i->session->action->intitule }}<div class="text-xs text-encre-3">{{ $i->session->action->domaine?->nom }}</div>@include('espace._supports', ['action' => $i->session->action])</td>
                             <td class="whitespace-nowrap">{{ date_fr($i->session->date_debut) }} – {{ date_fr($i->session->date_fin) }}</td>
                             <td>{{ $i->session->lieu ?? '—' }}</td>
                             <td>@if ($i->session->statut === S::Annulee)<x-badge texte="Formation annulée" couleur="rouge" />@elseif ($i->resultat === 'achevee')<x-badge texte="Oui" couleur="vert" />@elseif ($i->resultat === 'non_achevee')<x-badge texte="Non" couleur="gris" />@else<x-badge :statut="$i->statut" />@endif</td>

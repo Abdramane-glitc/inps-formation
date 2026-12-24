@@ -29,7 +29,7 @@
         @else
             <div class="overflow-x-auto">
                 <table>
-                    <thead><tr><th>Document</th><th>Type</th><th>Thème</th><th>Fichier</th><th>{{ $onglet === 'supprimes' ? 'Supprimé le' : 'Mis à jour' }}</th><th class="text-right">Actions</th></tr></thead>
+                    <thead><tr><th>Document</th><th>Type</th><th>Thème</th><th>Fichier</th><th class="text-right">Consult.</th><th>{{ $onglet === 'supprimes' ? 'Supprimé le' : 'Mis à jour' }}</th><th class="text-right">Actions</th></tr></thead>
                     <tbody>
                         @foreach ($liste as $r)
                             <tr>
@@ -41,6 +41,7 @@
                                 <td>{{ $r->type?->libelle ?? '—' }}</td>
                                 <td>{{ $r->domaine?->nom ?? '—' }}</td>
                                 <td class="whitespace-nowrap">{{ $r->document ? strtoupper($r->format()).' · '.$r->document->tailleLisible() : '—' }}</td>
+                                <td class="text-right tabular-nums">{{ $r->consultations }}</td>
                                 <td class="whitespace-nowrap">{{ ($onglet === 'supprimes' ? $r->deleted_at : $r->updated_at)->format('d/m/Y') }}</td>
                                 <td class="text-right whitespace-nowrap">
                                     @if ($onglet === 'supprimes')

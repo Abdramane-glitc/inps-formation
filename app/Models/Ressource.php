@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -23,7 +24,7 @@ class Ressource extends Model
 
     protected function casts(): array
     {
-        return ['annee' => 'integer', 'publiee_le' => 'datetime', 'refusee_le' => 'datetime'];
+        return ['annee' => 'integer', 'publiee_le' => 'datetime', 'refusee_le' => 'datetime', 'consultations' => 'integer'];
     }
 
     public function type(): BelongsTo
@@ -62,6 +63,24 @@ class Ressource extends Model
     public function proposant(): BelongsTo
     {
         return $this->belongsTo(User::class, 'propose_par');
+    }
+
+    /** Étape 4 : formations dont ce document est un support. */
+    public function formations(): BelongsToMany
+    {
+        return $this->belongsToMany(ActionFormation::class, 'action_ressource', 'ressource_id', 'action_id')->withTimestamps();
+    }
+
+    /** Étape 5 : utilisateurs qui ont mis ce document dans leurs favoris. */
+    public function favorisPar(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'ressource_favoris')->withTimestamps();
+    }
+
+    /** Publié depuis moins de 30 jours : badge « Nouveau ». */
+    public function estNouveau(): bool
+    {
+        return $this->estPubliee() && $this->publiee_le !== null && $this->publiee_le->gt(now()->subDays(30));
     }
 
     public function scopePubliees(Builder $q): Builder

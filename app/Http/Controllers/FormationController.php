@@ -99,7 +99,7 @@ class FormationController extends Controller
         $u = $r->user();
         abort_unless($formation->estVisiblePar($u), 403);
         $limite = ActionFormation::limiteAuPerimetre($u);
-        $formation->load(['domaine', 'organisme', 'besoin.service', 'besoin.direction', 'documents.categorie', 'session.formateurs.organisme', 'session.documents.categorie']);
+        $formation->load(['domaine', 'organisme', 'besoin.service', 'besoin.direction', 'documents.categorie', 'ressources.type', 'ressources.document', 'session.formateurs.organisme', 'session.documents.categorie']);
         $s = $formation->session;
         $participants = collect();
         $agentsDisponibles = collect();

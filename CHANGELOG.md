@@ -30,8 +30,14 @@
   informations, puis la **publie** ou la **refuse avec un motif** ; le responsable est prévenu dans les deux cas et suit ses
   envois dans **« Mes propositions »**. Une proposition n'est visible que de la RH et de la personne qui l'a faite.
   Nouvelle catégorie de notification « Bibliothèque ».
-- Étapes suivantes prévues : supports de formation dans « Mon espace », nouveautés et favoris.
-- **238 tests réussis**.
+- **Étape 4 (même jour) — supports de formation** : sur la fiche d'une formation, bloc **« Supports de formation »**
+  (droit `actions.gerer`) pour y joindre des documents publiés de la bibliothèque ; les participants les voient sous le nom de
+  la formation dans **Mon espace** (à venir et passées). Un document archivé n'y est plus montré. La fiche du document indique
+  les formations dont il est le support.
+- **Étape 5 (même jour) — favoris, nouveautés, consultations** : « ☆ Ajouter à mes favoris » sur chaque document et lien
+  « ★ Mes favoris » (favoris personnels) ; badge **« Nouveau »** (publié depuis moins de 30 jours) ; compteur de consultations
+  (lectures et téléchargements) affiché sur la fiche et dans la gestion ; tri par titre, les plus récents ou les plus consultés.
+- **240 tests réussis**.
 
 ## [2.8.0] — 2026-12-14 — Fiche de profil professionnel
 

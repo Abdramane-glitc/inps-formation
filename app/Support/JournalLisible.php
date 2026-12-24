@@ -60,7 +60,7 @@ final class JournalLisible
         'ressource.nouvelle_version' => 'Nouvelle version d\'un document', 'ressource.publication' => 'Document publié',
         'ressource.archivage' => 'Document archivé', 'ressource.suppression' => 'Document de la bibliothèque supprimé',
         'ressource.restauration' => 'Document de la bibliothèque restauré', 'ressource.telechargement' => 'Document téléchargé', 'ressource.lecture' => 'Document lu dans l\'application',
-        'ressource.proposition' => 'Document proposé pour la bibliothèque', 'ressource.refus' => 'Proposition de document refusée', 'export.profils' => 'Fiches de profil exportées',
+        'ressource.proposition' => 'Document proposé pour la bibliothèque', 'ressource.support_ajoute' => 'Support de formation ajouté', 'ressource.support_retire' => 'Support de formation retiré', 'ressource.refus' => 'Proposition de document refusée', 'export.profils' => 'Fiches de profil exportées',
     ];
 
     /** @return list<string> préfixes de la catégorie */

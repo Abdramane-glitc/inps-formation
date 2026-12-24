@@ -6,6 +6,7 @@ use App\Enums\StatutAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -118,6 +119,12 @@ class ActionFormation extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(SessionFormation::class, 'action_id')->orderBy('date_debut');
+    }
+
+    /** 24/12/2026 : supports de formation pris dans la bibliothèque (visibles par les participants dans « Mon espace »). */
+    public function ressources(): BelongsToMany
+    {
+        return $this->belongsToMany(Ressource::class, 'action_ressource', 'action_id', 'ressource_id')->withTimestamps()->orderBy('titre');
     }
 
     public function documents(): MorphMany

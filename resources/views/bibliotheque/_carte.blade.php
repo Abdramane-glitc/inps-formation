@@ -12,7 +12,9 @@
         <span class="block font-semibold text-encre leading-snug">{{ $r->titre }}</span>
         <span class="block text-sm text-encre-2 mt-0.5">{{ collect([$r->auteur, $r->annee])->filter()->implode(' · ') ?: '—' }}</span>
         <span class="flex flex-wrap gap-1 mt-2">
+            @if ($r->estNouveau())<x-badge texte="Nouveau" couleur="vert" />@endif
             @if ($r->type)<x-badge :texte="$r->type->libelle" couleur="bleu" />@endif
+            @if (in_array($r->id, $mesFavoris ?? [], true))<span class="text-sm text-alerte" title="Dans vos favoris" aria-label="Dans vos favoris">★</span>@endif
             @if (! empty($avecStatut) && ! $r->estPubliee())<x-badge :texte="$r->libelleStatut()" :couleur="$r->statut === 'brouillon' ? 'orange' : 'gris'" />@endif
         </span>
     </span>

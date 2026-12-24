@@ -122,6 +122,8 @@ Vos réponses restent modifiables : onglet **Faites** › **« Voir ou modifier 
 
 Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS (guides, manuels de procédures, supports de formation, rapports, textes…), publiés par la RH. Recherchez par mot, type, thème ou année, ouvrez un document pour lire son résumé, puis **« Lire »** (dans l'application, pour les PDF) ou **« Télécharger »**.
 
+Vous pouvez aussi mettre un document dans vos **favoris** (bouton sur sa fiche, puis lien « ★ Mes favoris »), et trier la liste par titre, par date ou par nombre de consultations.
+
 > **Utile** : pensez-y pour orienter vos agents vers un guide ou un manuel avant de demander une formation.
 
 **Proposer un document** : votre service a produit un document utile au personnel (guide, manuel, note, support de formation…) ?

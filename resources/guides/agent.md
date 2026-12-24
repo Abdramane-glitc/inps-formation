@@ -106,6 +106,12 @@ Dans la page de lecture (documents PDF) : les flèches **‹ ›** changent de p
 
 Les fichiers Word, Excel ou PowerPoint ne s'ouvrent pas dans l'application : utilisez **« Télécharger »**. Sur un appareil très ancien, si le document ne s'affiche pas, téléchargez-le.
 
+**Pour aller plus vite :**
+
+- **Favoris** : sur la fiche d'un document, **« ☆ Ajouter à mes favoris »**. Retrouvez-les avec le lien **« ★ Mes favoris »** de la bibliothèque.
+- **Trier** : par titre, les plus récents ou les plus consultés. Le badge **« Nouveau »** signale les documents publiés depuis moins d'un mois.
+- **Supports de vos formations** : si la RH a joint des documents à une formation (support de cours, guide…), ils apparaissent sous son nom dans **Mon espace** ; cliquez dessus pour les ouvrir.
+
 Les documents sont publiés par la RH. Un document manque ? Adressez-vous à la Direction des ressources humaines.
 
 ## 6. Changer son mot de passe

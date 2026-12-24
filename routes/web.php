@@ -82,6 +82,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/bibliotheque/{id}/restauration', [BibliothequeController::class, 'restaurer'])->whereNumber('id')->name('bibliotheque.restaurer');
         Route::post('/bibliotheque/{ressource}/refus', [BibliothequeController::class, 'refuser'])->whereNumber('ressource')->name('bibliotheque.refuser');
     });
+    // Étape 4 : supports de formation pris dans la bibliothèque (RH)
+    Route::middleware('permission:actions.gerer')->group(function () {
+        Route::post('/formations/{formation}/supports', [BibliothequeController::class, 'ajouterSupport'])->name('formations.supports.ajouter');
+        Route::delete('/formations/{formation}/supports/{ressource}', [BibliothequeController::class, 'retirerSupport'])->whereNumber('ressource')->name('formations.supports.retirer');
+    });
     // Étape 3 : propositions du responsable de structure
     Route::middleware('permission:bibliotheque.proposer')->group(function () {
         Route::get('/bibliotheque/proposition', [BibliothequeController::class, 'proposerFormulaire'])->name('bibliotheque.proposer');
@@ -94,6 +99,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/bibliotheque/{ressource}/fichier', [BibliothequeController::class, 'telecharger'])->whereNumber('ressource')->name('bibliotheque.telecharger');
         Route::get('/bibliotheque/{ressource}/lecture', [BibliothequeController::class, 'lire'])->whereNumber('ressource')->name('bibliotheque.lire');
         Route::get('/bibliotheque/{ressource}/pdf', [BibliothequeController::class, 'pdf'])->whereNumber('ressource')->name('bibliotheque.pdf');
+        Route::post('/bibliotheque/{ressource}/favori', [BibliothequeController::class, 'favori'])->whereNumber('ressource')->name('bibliotheque.favori');
     });
 
     // 14/12/2026 : aide — guides d'utilisation par profil (ouverts à tout compte connecté)

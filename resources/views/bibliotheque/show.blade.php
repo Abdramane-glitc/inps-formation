@@ -9,6 +9,7 @@
     <x-entete :titre="$r->titre" :sous-titre="collect([$r->auteur, $r->annee])->filter()->implode(' · ') ?: null">
         @if ($r->peutEtreLue())<a class="btn btn-primaire" href="{{ route('bibliotheque.lire', $r) }}">Lire</a>@endif
         @if ($doc)<a class="btn {{ $r->peutEtreLue() ? 'btn-secondaire' : 'btn-primaire' }}" href="{{ route('bibliotheque.telecharger', $r) }}" data-sans-chargement>Télécharger</a>@endif
+        @if ($r->estPubliee())<x-action-form :url="route('bibliotheque.favori', $r)" :libelle="$favori ? '★ Dans mes favoris' : '☆ Ajouter à mes favoris'" classe="btn btn-secondaire" />@endif
     </x-entete>
 
     @if ($gerer && ! $r->estPubliee())
@@ -58,7 +59,8 @@
                 <div><dt class="text-encre-3">Auteur ou service</dt><dd>{{ $r->auteur ?: '—' }}</dd></div>
                 <div><dt class="text-encre-3">Année</dt><dd>{{ $r->annee ?: '—' }}</dd></div>
                 <div><dt class="text-encre-3">Fichier</dt><dd>{{ $doc ? strtoupper($r->format()).' · '.$doc->tailleLisible() : 'Aucun' }}</dd></div>
-                @if ($r->publiee_le)<div><dt class="text-encre-3">Publié le</dt><dd>{{ $r->publiee_le->format('d/m/Y') }}</dd></div>@endif
+                @if ($r->publiee_le)<div><dt class="text-encre-3">Publié le</dt><dd>{{ $r->publiee_le->format('d/m/Y') }} @if ($r->estNouveau())<x-badge texte="Nouveau" couleur="vert" />@endif</dd></div>@endif
+                @if ($r->estPubliee())<div><dt class="text-encre-3">Consultations</dt><dd>{{ $r->consultations }}</dd></div>@endif
             </dl>
         </x-carte>
     </div>
@@ -74,6 +76,11 @@
                 Ajouté le {{ $r->created_at->format('d/m/Y') }}@if ($r->createur) par {{ $r->createur->name }}@endif.
                 @if ($r->publicateur) Publié par {{ $r->publicateur->name }}.@endif
             </p>
+            @if ($r->formations->isNotEmpty())
+                <p class="text-sm text-encre-2 mt-1">Support des formations :
+                    @foreach ($r->formations as $fo)<a href="{{ route('formations.show', $fo) }}">{{ $fo->intitule }}</a>@if (! $loop->last), @endif @endforeach
+                </p>
+            @endif
             @if ($versions->count() > 1)
                 <p class="text-sm text-encre-2 mt-1">Versions du fichier : {{ $versions->count() }} (la plus récente est en ligne ; les anciennes sont gardées).</p>
             @endif

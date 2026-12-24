@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActionFormation;
 use App\Models\Domaine;
 use App\Models\Nomenclature;
 use App\Models\Ressource;
@@ -10,6 +11,8 @@ use App\Services\BibliothequeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -28,14 +31,22 @@ class BibliothequeController extends Controller
         $f = $r->validate([
             'q' => ['nullable', 'string', 'max:100'], 'type' => ['nullable', 'integer'],
             'domaine' => ['nullable', 'integer'], 'annee' => ['nullable', 'integer'],
+            'favoris' => ['nullable', 'boolean'], 'tri' => ['nullable', 'in:titre,recents,consultes'],
         ]);
-        $filtre = array_filter($f, fn ($v) => $v !== null && $v !== '');
+        $u = $r->user();
+        $filtre = array_filter(Arr::except($f, ['tri']), fn ($v) => $v !== null && $v !== '' && $v !== false && $v !== '0');
         $total = Ressource::publiees()->count();
         $requete = Ressource::publiees()->with(['type', 'domaine', 'document'])
             ->recherche($f['q'] ?? null)
             ->when($f['type'] ?? null, fn ($q, $v) => $q->where('type_id', $v))
             ->when($f['domaine'] ?? null, fn ($q, $v) => $q->where('domaine_id', $v))
-            ->when($f['annee'] ?? null, fn ($q, $v) => $q->where('annee', $v));
+            ->when($f['annee'] ?? null, fn ($q, $v) => $q->where('annee', $v))
+            ->when($f['favoris'] ?? false, fn ($q) => $q->whereHas('favorisPar', fn ($w) => $w->whereKey($u->id)));
+        match ($f['tri'] ?? 'titre') {
+            'recents' => $requete->orderByDesc('publiee_le'),
+            'consultes' => $requete->orderByDesc('consultations'),
+            default => null,
+        };
 
         return view('bibliotheque.index', [
             'ressources' => $requete->orderBy('titre')->paginate(24)->withQueryString(),
@@ -46,15 +57,18 @@ class BibliothequeController extends Controller
             'domaines' => Domaine::actifs()->get(),
             'annees' => Ressource::publiees()->whereNotNull('annee')->distinct()->orderByDesc('annee')->pluck('annee'),
             'total' => $total,
+            'mesFavoris' => DB::table('ressource_favoris')->where('user_id', $u->id)->pluck('ressource_id')->all(),
+            'tri' => $f['tri'] ?? 'titre',
         ]);
     }
 
     public function show(Request $r, Ressource $ressource): View
     {
         $this->verifierAcces($r, $ressource);
-        $ressource->load(['type', 'domaine', 'document', 'createur', 'publicateur', 'proposant']);
+        $ressource->load(['type', 'domaine', 'document', 'createur', 'publicateur', 'proposant', 'formations']);
 
         return view('bibliotheque.show', ['ressource' => $ressource, 'gerer' => $r->user()->aPermission('bibliotheque.gerer'),
+            'favori' => $ressource->favorisPar()->whereKey($r->user()->id)->exists(),
             'versions' => $r->user()->aPermission('bibliotheque.gerer') ? $ressource->documents()->withTrashed()->latest('id')->get() : collect()]);
     }
 
@@ -64,6 +78,7 @@ class BibliothequeController extends Controller
         $doc = $ressource->document;
         abort_unless($doc && Storage::disk('prive')->exists($doc->chemin), 404);
         Audit::enregistrer('ressource.telechargement', $ressource, "Téléchargement de « {$ressource->titre} »");
+        $ressource->increment('consultations');
         $nom = mb_substr(str_replace(['/', '\\', '"'], '-', $ressource->titre), 0, 150).'.'.$ressource->format();
 
         return Storage::disk('prive')->download($doc->chemin, $nom, [
@@ -77,6 +92,7 @@ class BibliothequeController extends Controller
         $this->verifierAcces($r, $ressource);
         abort_unless($ressource->peutEtreLue(), 404);
         Audit::enregistrer('ressource.lecture', $ressource, "Lecture de « {$ressource->titre} » dans l'application");
+        $ressource->increment('consultations');
 
         return view('bibliotheque.lire', ['ressource' => $ressource]);
     }
@@ -90,6 +106,36 @@ class BibliothequeController extends Controller
         return Storage::disk('prive')->response($ressource->document->chemin, 'document.pdf', [
             'Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-store, private',
         ], 'inline');
+    }
+
+    /** Étape 5 : ajouter ou retirer un document de ses favoris. */
+    public function favori(Request $r, Ressource $ressource): RedirectResponse
+    {
+        $this->verifierAcces($r, $ressource);
+        $etat = $ressource->favorisPar()->toggle([$r->user()->id]);
+
+        return back()->with('succes', $etat['attached'] ? 'Ajouté à vos favoris.' : 'Retiré de vos favoris.');
+    }
+
+    // ---------------------------------------------------------------- Supports de formation (étape 4, RH)
+
+    public function ajouterSupport(Request $r, ActionFormation $formation): RedirectResponse
+    {
+        $d = $r->validate(['ressource_id' => ['required', 'integer', Rule::exists('ressources', 'id')->where('statut', 'publiee')->whereNull('deleted_at')]],
+            ['ressource_id.required' => 'Choisissez un document de la bibliothèque.', 'ressource_id.exists' => 'Seul un document publié peut servir de support.']);
+        $ressource = Ressource::findOrFail($d['ressource_id']);
+        $formation->ressources()->syncWithoutDetaching([$ressource->id => ['ajoute_par' => $r->user()->id]]);
+        Audit::enregistrer('ressource.support_ajoute', $formation, "Support « {$ressource->titre} » ajouté à la formation {$formation->reference}");
+
+        return redirect()->to(route('formations.show', $formation).'#supports')->with('succes', 'Support ajouté : les participants le retrouvent dans « Mon espace ».');
+    }
+
+    public function retirerSupport(ActionFormation $formation, Ressource $ressource): RedirectResponse
+    {
+        $formation->ressources()->detach($ressource->id);
+        Audit::enregistrer('ressource.support_retire', $formation, "Support « {$ressource->titre} » retiré de la formation {$formation->reference}");
+
+        return redirect()->to(route('formations.show', $formation).'#supports')->with('succes', 'Support retiré de la formation (il reste dans la bibliothèque).');
     }
 
     // ---------------------------------------------------------------- Propositions (responsable de structure, étape 3)

@@ -133,6 +133,10 @@ Seuls les documents validés par l'INPS doivent être publiés.
 - **Archiver** : le document disparaît de la bibliothèque sans être supprimé. **« Publier de nouveau »** le remet en ligne.
 - **Supprimer** : en cas d'erreur. Le document va dans l'onglet **Supprimés**, d'où **« Restaurer »** le remet en place.
 
+**Supports de formation** : sur la fiche d'une formation, le bloc **« Supports de formation »** permet d'**ajouter** un document publié de la bibliothèque (liste « Ajouter un document de la bibliothèque », puis **« Ajouter »**). Les participants le retrouvent sous le nom de la formation dans **Mon espace**. **« Retirer »** l'enlève de la formation sans le supprimer de la bibliothèque. Un document archivé n'est plus montré aux participants.
+
+**Consultations** : chaque lecture et chaque téléchargement est compté ; le nombre apparaît sur la fiche du document et dans « Gérer la bibliothèque » (colonne « Consult. »). Le personnel peut trier la bibliothèque par les plus consultés, et mettre des documents en favoris.
+
 Chaque ajout, publication, modification, suppression, chaque lecture et chaque téléchargement est inscrit dans le journal d'audit. Les **types de documents** (Guide, Manuel, Rapport…) se modifient dans **Référentiels** ; les **thèmes** sont les domaines de formation.
 
 ## 9. Rapports, organismes et formateurs

@@ -244,6 +244,42 @@
         </x-carte>
     @endif
 
+    {{-- 24/12/2026 : supports de formation pris dans la bibliothèque, visibles par les participants dans « Mon espace » --}}
+    @php
+        $supports = $a->ressources;
+        $supportsDispo = $gerer ? \App\Models\Ressource::publiees()->whereNotIn('id', $supports->pluck('id'))->orderBy('titre')->get(['id', 'titre']) : collect();
+    @endphp
+    @if ($gerer || $supports->where('statut', 'publiee')->isNotEmpty())
+        <x-carte titre="Supports de formation" icone="bibliotheque" class="mb-5" id="supports">
+            @if ($supports->isEmpty())
+                <p class="text-sm text-encre-2">Aucun support. Ajoutez des documents de la bibliothèque : les participants les retrouveront dans « Mon espace ».</p>
+            @else
+                <ul class="divide-y divide-filet">
+                    @foreach ($supports as $res)
+                        <li class="py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span><a href="{{ route('bibliotheque.show', $res) }}" class="font-semibold">{{ $res->titre }}</a>
+                                <span class="text-sm text-encre-3">{{ collect([$res->type?->libelle, $res->format() ? strtoupper($res->format()) : null])->filter()->implode(' · ') }}</span>
+                                @unless ($res->estPubliee())<x-badge :texte="$res->libelleStatut().' — non visible'" couleur="orange" />@endunless</span>
+                            @if ($gerer)<x-action-form :url="route('formations.supports.retirer', [$a, $res])" methode="DELETE" libelle="Retirer" confirmer="Retirer ce support de la formation ? Il reste dans la bibliothèque." />@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            @if ($gerer)
+                @if ($supportsDispo->isNotEmpty())
+                    <form method="POST" action="{{ route('formations.supports.ajouter', $a) }}" class="mt-3 flex flex-wrap items-end gap-2 no-print">
+                        @csrf
+                        <div class="grow min-w-[16rem]"><label for="support_res">Ajouter un document de la bibliothèque</label>
+                            <select id="support_res" name="ressource_id" required><option value="">— Choisir —</option>@foreach ($supportsDispo as $d)<option value="{{ $d->id }}">{{ $d->titre }}</option>@endforeach</select></div>
+                        <button class="btn btn-secondaire">Ajouter</button>
+                    </form>
+                @else
+                    <p class="text-sm text-encre-3 mt-3">Pour ajouter un support, publiez d'abord le document dans la <a href="{{ route('bibliotheque.index') }}">bibliothèque</a>.</p>
+                @endif
+            @endif
+        </x-carte>
+    @endif
+
     <x-documents :objet="$a" type="action" :documents="$a->documents" :categories="$categoriesDoc" :peut-deposer="$gerer" />
     @if ($s && $s->documents->isNotEmpty())
         {{-- Documents déposés sur la session avant la version 1.3.0 --}}
