@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Exceptions\RegleMetierException;
 use App\Services\SauvegardeService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -18,25 +19,43 @@ class SauvegardeRestaurationTest extends BaseTestCase
 {
     private const BASE_RESTAURATION = 'inps_formation_restore_test';
 
+    /** Vrai quand l'environnement permet le test : sinon rien n'est à nettoyer. */
+    private bool $pret = false;
+
     protected function setUp(): void
     {
         parent::setUp();
         if (! str_ends_with((string) config('database.connections.mysql.database'), '_test')) {
             $this->fail('Base de test requise.');
         }
-        exec('command -v '.escapeshellarg(config('inps.sauvegarde.mysqldump')), $o, $code);
-        if ($code !== 0) {
-            $this->markTestSkipped('mysqldump indisponible dans cet environnement.');
+        // mysqldump : chemin trouvé (Laragon sous Windows) ou programme connu du système (24/12/2026 : fonctionne aussi sous Windows)
+        $programme = SauvegardeService::programme('mysqldump');
+        $commande = \DIRECTORY_SEPARATOR === '\\' ? 'where ' : 'command -v ';
+        if (! is_file($programme)) {
+            exec($commande.escapeshellarg($programme).' 2>'.(\DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null'), $o, $code);
+            if ($code !== 0) {
+                $this->markTestSkipped('mysqldump indisponible dans cet environnement.');
+            }
         }
+        // Le compte MySQL doit pouvoir créer la base de restauration (souvent refusé sur un poste de développement)
+        try {
+            DB::statement('CREATE DATABASE IF NOT EXISTS `'.self::BASE_RESTAURATION.'`');
+            DB::statement('DROP DATABASE `'.self::BASE_RESTAURATION.'`');
+        } catch (QueryException) {
+            $this->markTestSkipped('Le compte MySQL n\'a pas le droit de créer la base '.self::BASE_RESTAURATION.'.');
+        }
+        $this->pret = true;
         config(['inps.sauvegarde.repertoire' => storage_path('framework/testing/sauvegardes'), 'inps.sauvegarde.mot_de_passe' => 'Phrase-De-Test-Chiffrement']);
         Artisan::call('migrate:fresh', ['--seed' => true, '--force' => true]);
     }
 
     protected function tearDown(): void
     {
-        DB::statement('DROP DATABASE IF EXISTS `'.self::BASE_RESTAURATION.'`');
-        File::deleteDirectory(storage_path('framework/testing/sauvegardes'));
-        Artisan::call('migrate:fresh', ['--seed' => true, '--force' => true]); // état propre pour les autres tests
+        if ($this->pret) {
+            DB::statement('DROP DATABASE IF EXISTS `'.self::BASE_RESTAURATION.'`');
+            File::deleteDirectory(storage_path('framework/testing/sauvegardes'));
+            Artisan::call('migrate:fresh', ['--seed' => true, '--force' => true]); // état propre pour les autres tests
+        }
         parent::tearDown();
     }
 

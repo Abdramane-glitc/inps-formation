@@ -41,7 +41,7 @@ class ComptesTestTest extends TestCase
             touch("$racine/bin/mysql/$v/bin/mysqldump.exe");
         }
         config(['inps.sauvegarde.mysqldump' => 'mysqldump']);
-        $this->assertSame("$racine/bin/mysql/mysql-8.4.3-winx64/bin/mysqldump.exe", str_replace('\\', '/', SauvegardeService::programme('mysqldump', $racine)), 'La version la plus récente.');
+        $this->assertSame(str_replace('\\', '/', "$racine/bin/mysql/mysql-8.4.3-winx64/bin/mysqldump.exe"), str_replace('\\', '/', SauvegardeService::programme('mysqldump', $racine)), 'La version la plus récente.');
         $this->assertSame('mysql', SauvegardeService::programme('mysql', $racine), 'Introuvable : le nom seul.');
         config(['inps.sauvegarde.mysqldump' => 'D:\\outils\\mysqldump.exe']);
         $this->assertSame('D:\\outils\\mysqldump.exe', SauvegardeService::programme('mysqldump', $racine), 'Le chemin de .env passe en premier.');
