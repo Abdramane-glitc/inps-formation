@@ -114,7 +114,7 @@ Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS mis à la dis
 
 **Ajouter un document** : bouton **« Ajouter un document »**.
 
-1. Choisissez le **fichier** (PDF conseillé ; Word, Excel et PowerPoint acceptés ; 50 Mo au plus, réglable dans **Paramètres › Bibliothèque**).
+1. Choisissez le **fichier** (PDF conseillé : il se lit directement dans l'application ; Word, Excel et PowerPoint acceptés, en téléchargement seulement ; 50 Mo au plus, réglable dans **Paramètres › Bibliothèque**).
 2. Remplissez le **titre** et le **type** (obligatoires), puis le **thème**, l'**auteur ou service**, l'**année**, un **résumé** et des **mots-clés** séparés par des virgules : ils servent à la recherche.
 3. **« Ajouter et publier »** : le document est aussitôt visible par tous. **« Enregistrer en brouillon »** : il reste invisible jusqu'à ce que vous cliquiez sur **« Publier »**.
 
@@ -126,7 +126,7 @@ Menu **Bibliothèque**, en bas à gauche : les documents de l'INPS mis à la dis
 - **Archiver** : le document disparaît de la bibliothèque sans être supprimé. **« Publier de nouveau »** le remet en ligne.
 - **Supprimer** : en cas d'erreur. Le document va dans l'onglet **Supprimés**, d'où **« Restaurer »** le remet en place.
 
-Chaque ajout, publication, modification, suppression et chaque téléchargement est inscrit dans le journal d'audit. Les **types de documents** (Guide, Manuel, Rapport…) se modifient dans **Référentiels** ; les **thèmes** sont les domaines de formation.
+Chaque ajout, publication, modification, suppression, chaque lecture et chaque téléchargement est inscrit dans le journal d'audit. Les **types de documents** (Guide, Manuel, Rapport…) se modifient dans **Référentiels** ; les **thèmes** sont les domaines de formation.
 
 ## 9. Rapports, organismes et formateurs
 

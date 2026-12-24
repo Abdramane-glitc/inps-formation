@@ -85,6 +85,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/bibliotheque', [BibliothequeController::class, 'index'])->name('bibliotheque.index');
         Route::get('/bibliotheque/{ressource}', [BibliothequeController::class, 'show'])->whereNumber('ressource')->name('bibliotheque.show');
         Route::get('/bibliotheque/{ressource}/fichier', [BibliothequeController::class, 'telecharger'])->whereNumber('ressource')->name('bibliotheque.telecharger');
+        Route::get('/bibliotheque/{ressource}/lecture', [BibliothequeController::class, 'lire'])->whereNumber('ressource')->name('bibliotheque.lire');
+        Route::get('/bibliotheque/{ressource}/pdf', [BibliothequeController::class, 'pdf'])->whereNumber('ressource')->name('bibliotheque.pdf');
     });
 
     // 14/12/2026 : aide — guides d'utilisation par profil (ouverts à tout compte connecté)

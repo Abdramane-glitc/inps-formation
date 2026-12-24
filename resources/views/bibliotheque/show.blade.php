@@ -3,7 +3,8 @@
 <x-layout :titre="$r->titre">
     <p class="text-sm mb-3 no-print"><a href="{{ route('bibliotheque.index') }}">← Bibliothèque</a>@if ($gerer) · <a href="{{ route('bibliotheque.gestion', ['onglet' => $r->statut]) }}">Gestion</a>@endif</p>
     <x-entete :titre="$r->titre" :sous-titre="collect([$r->auteur, $r->annee])->filter()->implode(' · ') ?: null">
-        @if ($doc)<a class="btn btn-primaire" href="{{ route('bibliotheque.telecharger', $r) }}" data-sans-chargement>Télécharger</a>@endif
+        @if ($r->peutEtreLue())<a class="btn btn-primaire" href="{{ route('bibliotheque.lire', $r) }}">Lire</a>@endif
+        @if ($doc)<a class="btn {{ $r->peutEtreLue() ? 'btn-secondaire' : 'btn-primaire' }}" href="{{ route('bibliotheque.telecharger', $r) }}" data-sans-chargement>Télécharger</a>@endif
     </x-entete>
 
     @if ($gerer && ! $r->estPubliee())

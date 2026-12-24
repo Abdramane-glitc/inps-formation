@@ -74,6 +74,7 @@
     <meta name="theme-color" content="#003B73">
     <title>{{ $titre ? $titre.' — ' : '' }}{{ $nomApplication }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('entete'){{-- 24/12/2026 : ressources propres à une page (ex. lecteur PDF de la bibliothèque) --}}
 </head>
 <body>
 <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] bg-white px-4 py-2 rounded border border-filet">Aller au contenu</a>

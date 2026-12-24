@@ -17,9 +17,16 @@
 - Types de documents modifiables dans **Référentiels** (« Types de documents de la bibliothèque ») ; les thèmes sont les
   domaines de formation existants.
 - Droit `bibliotheque.consulter` donné aux quatre rôles (34 droits en tout). Aucune fonctionnalité existante modifiée.
-- Étapes suivantes prévues : lecture des PDF dans l'application, propositions des chefs de service validées par la RH,
-  supports de formation dans « Mon espace », nouveautés et favoris.
-- **233 tests réussis**.
+- **Étape 2 (même jour) — lecture des PDF dans l'application** : bouton **« Lire »** sur la fiche d'un PDF. Le document
+  s'ouvre dans la page avec PDF.js (le lecteur de Firefox, installé avec l'application, sans accès Internet ; version
+  compatible avec les navigateurs plus anciens) : pages, zoom, pleine largeur, recherche dans le texte. Le fichier n'est
+  envoyé qu'aux comptes connectés autorisés, sans mise en cache ; chaque lecture est journalisée. Les autres formats restent
+  en téléchargement ; si le lecteur ne peut pas s'afficher, un bouton « Télécharger le document » est proposé.
+  Nouvelle dépendance `pdfjs-dist` (et `postcss`, déjà utilisé) : **lancer `npm install` une fois** avant `npm run build`.
+  Le build copie les fichiers annexes de PDF.js dans `public/build/pdfjs`.
+- Étapes suivantes prévues : propositions des chefs de service validées par la RH, supports de formation dans
+  « Mon espace », nouveautés et favoris.
+- **235 tests réussis**.
 
 ## [2.8.0] — 2026-12-14 — Fiche de profil professionnel
 

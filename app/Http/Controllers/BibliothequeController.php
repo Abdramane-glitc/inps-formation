@@ -71,6 +71,27 @@ class BibliothequeController extends Controller
         ]);
     }
 
+    /** Étape 2 (24/12/2026) : lecture d'un PDF dans l'application (PDF.js), sans le télécharger. */
+    public function lire(Request $r, Ressource $ressource): View
+    {
+        $this->verifierAcces($r, $ressource);
+        abort_unless($ressource->peutEtreLue(), 404);
+        Audit::enregistrer('ressource.lecture', $ressource, "Lecture de « {$ressource->titre} » dans l'application");
+
+        return view('bibliotheque.lire', ['ressource' => $ressource]);
+    }
+
+    /** Le PDF lui-même, pour le lecteur : affiché (« inline »), jamais mis en cache, réservé aux comptes autorisés. */
+    public function pdf(Request $r, Ressource $ressource): StreamedResponse
+    {
+        $this->verifierAcces($r, $ressource);
+        abort_unless($ressource->peutEtreLue() && Storage::disk('prive')->exists($ressource->document->chemin), 404);
+
+        return Storage::disk('prive')->response($ressource->document->chemin, 'document.pdf', [
+            'Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-store, private',
+        ], 'inline');
+    }
+
     // ---------------------------------------------------------------- Gestion (RH)
 
     public function gestion(Request $r): View

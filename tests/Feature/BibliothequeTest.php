@@ -163,4 +163,47 @@ class BibliothequeTest extends TestCase
         $this->actingAs($rh)->post(route('bibliotheque.publier', $r))->assertSessionHas('erreur');
         $this->assertSame('brouillon', $r->fresh()->statut);
     }
+
+    public function test_un_pdf_se_lit_dans_l_application(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $agent = $this->utilisateur('agent');
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees());
+        $r = Ressource::firstOrFail();
+
+        // Brouillon : ni lecture ni fichier pour l'agent
+        $this->actingAs($agent)->get(route('bibliotheque.lire', $r))->assertNotFound();
+        $this->actingAs($agent)->get(route('bibliotheque.pdf', $r))->assertNotFound();
+
+        $this->actingAs($rh)->post(route('bibliotheque.publier', $r));
+        $this->actingAs($agent)->get(route('bibliotheque.show', $r))->assertOk()->assertSee(route('bibliotheque.lire', $r), false);
+        $this->actingAs($agent)->get(route('bibliotheque.lire', $r))->assertOk()
+            ->assertSee('data-lecteur-pdf', false)
+            ->assertSee(route('bibliotheque.pdf', $r), false)
+            ->assertSee('Télécharger le document');
+        $reponse = $this->actingAs($agent)->get(route('bibliotheque.pdf', $r))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('inline', $reponse->headers->get('content-disposition'));
+        $this->assertTrue(AuditLog::where('action', 'ressource.lecture')->exists());
+
+        auth()->logout();
+        $this->get(route('bibliotheque.pdf', $r))->assertRedirect(route('login'));
+    }
+
+    public function test_un_fichier_word_se_telecharge_seulement(): void
+    {
+        $rh = $this->utilisateur('responsable_drh');
+        $chemin = tempnam(sys_get_temp_dir(), 'docx');
+        $zip = new \ZipArchive;
+        $zip->open($chemin, \ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml', '<Types/>');
+        $zip->addFromString('word/document.xml', '<document/>');
+        $zip->close();
+        $docx = new UploadedFile($chemin, 'note.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true);
+        $this->actingAs($rh)->post(route('bibliotheque.store'), $this->donnees(['fichier' => $docx, 'publier' => '1']))->assertSessionHas('succes');
+        $r = Ressource::firstOrFail();
+        $this->assertFalse($r->peutEtreLue());
+        $this->actingAs($rh)->get(route('bibliotheque.show', $r))->assertOk()->assertDontSee(route('bibliotheque.lire', $r), false)->assertSee('Télécharger');
+        $this->actingAs($rh)->get(route('bibliotheque.lire', $r))->assertNotFound();
+        $this->actingAs($rh)->get(route('bibliotheque.pdf', $r))->assertNotFound();
+    }
 }

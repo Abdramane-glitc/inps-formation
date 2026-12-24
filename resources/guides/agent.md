@@ -95,9 +95,16 @@ La **Bibliothèque** (en bas du menu) rassemble les documents de l'INPS : guides
 
 1. Cliquez sur **Bibliothèque**, en bas du menu à gauche (sur téléphone, ouvrez d'abord le menu avec ☰).
 2. Tapez un mot dans **« Rechercher »** (titre, auteur ou mot-clé), ou choisissez un **type**, un **thème** ou une **année**, puis **« Rechercher »**.
-3. Cliquez sur un document pour lire son résumé, puis sur **« Télécharger »**.
+3. Cliquez sur un document pour lire son résumé.
+4. **« Lire »** ouvre le document **dans l'application**, sans le télécharger. **« Télécharger »** l'enregistre sur votre appareil.
 
 ![La bibliothèque](images/aide/agent/bibliotheque.png)
+
+Dans la page de lecture (documents PDF) : les flèches **‹ ›** changent de page, **− / +** et **« Pleine largeur »** règlent la taille, et la case **« Rechercher dans le document »** trouve un mot (les flèches **↑ ↓** passent d'un résultat à l'autre).
+
+![Lecture d'un document dans l'application](images/aide/agent/bibliotheque-lecture.png)
+
+Les fichiers Word, Excel ou PowerPoint ne s'ouvrent pas dans l'application : utilisez **« Télécharger »**. Sur un appareil très ancien, si le document ne s'affiche pas, téléchargez-le.
 
 Les documents sont publiés par la RH. Un document manque ? Adressez-vous à la Direction des ressources humaines.
 

@@ -85,6 +85,12 @@ class Ressource extends Model
         return self::STATUTS[$this->statut] ?? $this->statut;
     }
 
+    /** Étape 2 : seuls les PDF s'ouvrent dans le lecteur intégré ; les autres formats se téléchargent. */
+    public function peutEtreLue(): bool
+    {
+        return $this->document !== null && $this->document->mime === 'application/pdf';
+    }
+
     /** Extension du fichier actuel (pdf, docx…), pour l'icône et l'affichage. */
     public function format(): ?string
     {
