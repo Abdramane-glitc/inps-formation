@@ -74,6 +74,10 @@ class ConvocationService
             $q->whereNull('convoque_le');
         }
         $liste = $q->get();
+        // Un PDF et un e-mail par agent : temps limite allongé, comme pour les exports (audit 24/12/2026)
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
         if ($liste->isEmpty()) {
             throw new RegleMetierException($etat['participants'] ? 'Tous les participants sont déjà convoqués.' : 'Ajoutez d\'abord les participants.');
         }

@@ -14,7 +14,6 @@ use App\Services\BesoinService;
 use App\Services\ConvocationService;
 use App\Services\InscriptionService;
 use App\Support\Roles;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -159,7 +158,7 @@ class AccesConvocationTest extends TestCase
 
         // Messagerie active (serveur simulé) : l'agent sans accès mais avec une adresse reçoit sa convocation par e-mail
         Parametre::where('cle', 'notifications.email_actif')->update(['valeur' => '1']);
-        Cache::forget('parametres.tous');
+        Parametre::viderCache();
         config(['mail.default' => 'smtp']);
         Mail::fake();
 
@@ -220,7 +219,7 @@ class AccesConvocationTest extends TestCase
         $this->assertSame('fanta.coulibaly@exemple.invalid', $compte->email);
 
         Parametre::where('cle', 'notifications.email_actif')->update(['valeur' => '1']);
-        Cache::forget('parametres.tous');
+        Parametre::viderCache();
         config(['mail.default' => 'smtp']);
         Mail::fake();
 
@@ -261,7 +260,7 @@ class AccesConvocationTest extends TestCase
         $s = $this->nouvelleFormation($rh, ['date_debut' => today()->addDays(10)->toDateString(), 'date_fin' => today()->addDays(10)->toDateString()]);
         app(InscriptionService::class)->inscrire($s, [$a->id], $rh);
         Parametre::where('cle', 'notifications.email_actif')->update(['valeur' => '1']);
-        Cache::forget('parametres.tous');
+        Parametre::viderCache();
         config(['mail.default' => 'log']);
 
         $this->actingAs($rh)->post(route('formations.convoquer', $s->action_id))

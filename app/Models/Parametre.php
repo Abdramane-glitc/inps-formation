@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Once;
 
 /**
  * Paramètres institutionnels. Lecture via Parametre::valeur('cle', défaut) avec cache court.
@@ -30,8 +31,9 @@ class Parametre extends Model
 
     public static function valeur(string $cle, mixed $defaut = null): mixed
     {
-        $tous = Cache::remember('parametres.tous', 300, fn () => static::query()->get(['cle', 'valeur', 'type'])
-            ->mapWithKeys(fn ($p) => [$p->cle => [$p->valeur, $p->type]])->all());
+        // Lu une seule fois par requête (audit 24/12/2026)
+        $tous = once(fn () => Cache::remember('parametres.tous', 300, fn () => static::query()->get(['cle', 'valeur', 'type'])
+            ->mapWithKeys(fn ($p) => [$p->cle => [$p->valeur, $p->type]])->all()));
 
         if (! array_key_exists($cle, $tous) || $tous[$cle][0] === null || $tous[$cle][0] === '') {
             return $defaut;
@@ -49,5 +51,6 @@ class Parametre extends Model
     public static function viderCache(): void
     {
         Cache::forget('parametres.tous');
+        Once::flush(); // la valeur gardée en mémoire pour la requête est relue
     }
 }

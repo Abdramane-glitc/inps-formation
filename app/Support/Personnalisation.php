@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Once;
 
 /**
  * Textes et libellés modifiables sans toucher au code (11/11/2026, Administration › Textes et libellés).
@@ -108,17 +109,18 @@ class Personnalisation
         ];
     }
 
-    /** Toutes les valeurs enregistrées (clé => valeur), en cache. */
+    /** Toutes les valeurs enregistrées (clé => valeur), en cache ; lues une seule fois par requête (audit 24/12/2026). */
     public static function valeurs(): array
     {
-        return Cache::rememberForever('personnalisations', fn () => Schema::hasTable('personnalisations')
+        return once(fn () => Cache::rememberForever('personnalisations', fn () => Schema::hasTable('personnalisations')
             ? DB::table('personnalisations')->whereNotNull('valeur')->where('valeur', '!=', '')->pluck('valeur', 'cle')->all()
-            : []);
+            : []));
     }
 
     public static function viderCache(): void
     {
         Cache::forget('personnalisations');
+        Once::flush(); // la valeur gardée en mémoire pour la requête est relue
     }
 
     /** Valeur personnalisée d'une clé, ou le texte d'origine. */
